@@ -9,6 +9,7 @@ Projektname im Code: `flutter_template` (in `pubspec.yaml`, Android/iOS-Bundle-I
 Beim Ableiten einer neuen App müssen Name und Bundle-ID umbenannt werden.
 
 Plattformen: Android, iOS, Web. Toolchain: Flutter 3.44 (stable), Dart 3.12, Lints via `flutter_lints` (`analysis_options.yaml`).
+Stack: `go_router` (Navigation), `flutter_riverpod` 3 ohne Codegen (State), `shared_preferences` (Key-Value-Speicher).
 
 ## Befehle
 
@@ -33,10 +34,14 @@ Feature-first. Jedes Feature hat seinen eigenen Ordner unter `lib/features/<name
 - `lib/app/router/app_router.dart` – `GoRouter`-Konfiguration (go_router). `errorBuilder` zeigt `NotFoundScreen`.
 - `lib/core/theme/` – `AppTheme.light`/`.dark` aus einer Seed-Farbe (`AppTheme.seedColor`), Abstände `AppSpacing`, Radien `AppRadius`. Barrel-Import: `core/theme/theme.dart`. Neue App: nur `seedColor` ändern.
 - `lib/core/` – sonst feature-übergreifende Widgets und Utils.
+- `lib/core/storage/preferences_provider.dart` – `preferencesProvider` liefert `SharedPreferencesWithCache`. Wird in `main.dart` per `overrideWithValue` gesetzt, in Tests über `test/test_app.dart`.
 - `lib/features/<name>/presentation/` – Screens und Widgets des Features.
-- `test/` – spiegelt `lib/` (z. B. `test/app/router_test.dart`).
+- `lib/features/<name>/application/` – Riverpod-Provider/Notifier des Features (Beispiel: `themeModeProvider`).
+- `test/` – spiegelt `lib/`. Widget-Tests starten die App über `buildTestApp()` aus `test/test_app.dart` (In-Memory-Prefs, ProviderScope).
 
 Neue Seite: 1) Wert in `AppRoute` ergänzen, 2) `GoRoute` in `app_router.dart`, 3) Screen unter `features/`. Navigieren immer mit `context.goNamed(AppRoute.x.name)`, nie mit hartkodierten Strings.
+
+State: Provider als `NotifierProvider` mit `Notifier<T>` (Riverpod 3), kein Codegen. Screens mit State sind `ConsumerWidget`. Lesen mit `ref.watch`, Aktionen über `ref.read(x.notifier).methode()`. Persistenz im Notifier selbst über `preferencesProvider`.
 
 Layout: Abstände nur über `AppSpacing`, Radien über `AppRadius`, Farben nur über `Theme.of(context).colorScheme`. Keine losen Zahlen oder `Colors.x` in Screens.
 
