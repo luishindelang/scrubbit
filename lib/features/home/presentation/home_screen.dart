@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../app/router/routes.dart';
+import '../../../core/l10n/l10n.dart';
 import '../../../core/theme/theme.dart';
 
 class HomeScreen extends StatelessWidget {
@@ -9,15 +10,16 @@ class HomeScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final textTheme = Theme.of(context).textTheme;
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Home'),
+        title: Text(l10n.homeTitle),
         actions: [
           IconButton(
             icon: const Icon(Icons.settings),
-            tooltip: 'Einstellungen',
+            tooltip: l10n.settingsTooltip,
             onPressed: () => context.goNamed(AppRoute.settings.name),
           ),
         ],
@@ -25,22 +27,22 @@ class HomeScreen extends StatelessWidget {
       body: ListView(
         padding: const EdgeInsets.all(AppSpacing.md),
         children: [
-          Text('Überschrift', style: textTheme.headlineMedium),
+          Text(l10n.demoHeadline, style: textTheme.headlineMedium),
           const SizedBox(height: AppSpacing.sm),
-          Text('Fließtext im Standard-Stil.', style: textTheme.bodyMedium),
+          Text(l10n.demoBody, style: textTheme.bodyMedium),
           const SizedBox(height: AppSpacing.lg),
-          const Card(
+          Card(
             child: Padding(
-              padding: EdgeInsets.all(AppSpacing.md),
-              child: Text('Eine Karte'),
+              padding: const EdgeInsets.all(AppSpacing.md),
+              child: Text(l10n.demoCard),
             ),
           ),
           const SizedBox(height: AppSpacing.lg),
-          const TextField(decoration: InputDecoration(hintText: 'Eingabe')),
+          TextField(decoration: InputDecoration(hintText: l10n.demoInputHint)),
           const SizedBox(height: AppSpacing.lg),
-          FilledButton(onPressed: () {}, child: const Text('Primär')),
+          FilledButton(onPressed: () {}, child: Text(l10n.demoPrimary)),
           const SizedBox(height: AppSpacing.sm),
-          OutlinedButton(onPressed: () {}, child: const Text('Sekundär')),
+          OutlinedButton(onPressed: () {}, child: Text(l10n.demoSecondary)),
         ],
       ),
     );

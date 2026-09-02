@@ -1,0 +1,35 @@
+{
+  "@@locale": "de",
+
+  "appTitle": "Flutter Template",
+
+  "homeTitle": "Home",
+  "settingsTitle": "Einstellungen",
+  "settingsTooltip": "Einstellungen",
+
+  "demoHeadline": "Überschrift",
+  "demoBody": "Fließtext im Standard-Stil.",
+  "demoCard": "Eine Karte",
+  "demoInputHint": "Eingabe",
+  "demoPrimary": "Primär",
+  "demoSecondary": "Sekundär",
+
+  "themeSection": "Design",
+  "themeSystem": "System",
+  "themeLight": "Hell",
+  "themeDark": "Dunkel",
+
+  "languageSection": "Sprache",
+  "languageSystem": "System",
+  "languageDe": "Deutsch",
+  "languageEn": "English",
+
+  "notFoundTitle": "Seite nicht gefunden",
+  "notFoundBody": "Kein Treffer für: {path}",
+  "@notFoundBody": {
+    "placeholders": {
+      "path": { "type": "String" }
+    }
+  },
+  "notFoundBackHome": "Zur Startseite"
+}
