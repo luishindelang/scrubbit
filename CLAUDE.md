@@ -9,13 +9,15 @@ Projektname im Code: `flutter_template` (in `pubspec.yaml`, Android/iOS-Bundle-I
 Beim Ableiten einer neuen App müssen Name und Bundle-ID umbenannt werden.
 
 Plattformen: Android, iOS, Web. Toolchain: Flutter 3.44 (stable), Dart 3.12, Lints via `flutter_lints` (`analysis_options.yaml`).
-Stack: `go_router` (Navigation), `flutter_riverpod` 3 ohne Codegen (State), `shared_preferences` (Key-Value-Speicher).
+Stack: `go_router` (Navigation), `flutter_riverpod` 3 ohne Codegen (State), `shared_preferences` (Key-Value-Speicher), `supabase_flutter` (Backend: Auth, DB, Storage).
+Backend ist eine selbst gehostete Supabase-Instanz (Docker, separates Projekt). Dieses Repo enthält nur den Client.
 
 ## Befehle
 
 ```bash
 flutter pub get                 # Abhängigkeiten holen
-flutter run                     # App starten (Gerät/Emulator wählen mit -d <id>)
+flutter run                     # App starten, ohne Backend
+flutter run --dart-define=SUPABASE_URL=http://10.0.2.2:8000 --dart-define=SUPABASE_KEY=<key>   # mit Backend
 flutter analyze                 # Lint + statische Analyse
 flutter test                    # alle Tests
 flutter test test/app/router_test.dart      # eine Testdatei
@@ -36,6 +38,9 @@ Feature-first. Jedes Feature hat seinen eigenen Ordner unter `lib/features/<name
 - `lib/app/router/app_router.dart` – `GoRouter`-Konfiguration (go_router). `errorBuilder` zeigt `NotFoundScreen`.
 - `lib/core/theme/` – `AppTheme.light`/`.dark` aus einer Seed-Farbe (`AppTheme.seedColor`), Abstände `AppSpacing`, Radien `AppRadius`. Barrel-Import: `core/theme/theme.dart`. Neue App: nur `seedColor` ändern.
 - `lib/core/` – sonst feature-übergreifende Widgets und Utils.
+- `lib/core/config/env.dart` – `Env.supabaseUrl`/`Env.supabaseKey` aus `--dart-define`. Fehlen sie, startet die App ohne Backend (`Env.hasSupabase == false`, `Supabase.initialize` wird übersprungen).
+- `lib/core/network/` – `supabaseProvider` (der `SupabaseClient`), `AppException` (sealed: Network/Authentication/NotFound/Permission/Server/Unknown), `mapException`, `guard()`. Barrel: `core/network/network.dart`.
+- `lib/features/auth/application/auth_provider.dart` – `authStateProvider`, `currentUserProvider`, `isLoggedInProvider`, `AuthRepository` (signIn/signUp/signOut).
 - `lib/core/storage/preferences_provider.dart` – `preferencesProvider` liefert `SharedPreferencesWithCache`. Wird in `main.dart` per `overrideWithValue` gesetzt, in Tests über `test/test_app.dart`.
 - `lib/features/<name>/presentation/` – Screens und Widgets des Features.
 - `lib/features/<name>/application/` – Riverpod-Provider/Notifier des Features (Beispiel: `themeModeProvider`).
@@ -44,6 +49,8 @@ Feature-first. Jedes Feature hat seinen eigenen Ordner unter `lib/features/<name
 Neue Seite: 1) Wert in `AppRoute` ergänzen, 2) `GoRoute` in `app_router.dart`, 3) Screen unter `features/`. Navigieren immer mit `context.goNamed(AppRoute.x.name)`, nie mit hartkodierten Strings.
 
 State: Provider als `NotifierProvider` mit `Notifier<T>` (Riverpod 3), kein Codegen. Screens mit State sind `ConsumerWidget`. Lesen mit `ref.watch`, Aktionen über `ref.read(x.notifier).methode()`. Persistenz im Notifier selbst über `preferencesProvider`.
+
+Backend-Zugriff: Pro Feature ein Repository unter `features/<name>/data/`, das den Client über `ref.watch(supabaseProvider)` bekommt und jeden Aufruf in `guard(() => ...)` wickelt. Screens fangen nur `AppException` und zeigen `e.message`. Nie `Supabase.instance` direkt in Screens. Eigene `AuthenticationException` heißt so, weil Supabase `AuthException` schon belegt; bei Import-Kollision `hide AuthException` auf dem Supabase-Import.
 
 Layout: Abstände nur über `AppSpacing`, Radien über `AppRadius`, Farben nur über `Theme.of(context).colorScheme`. Keine losen Zahlen oder `Colors.x` in Screens.
 
