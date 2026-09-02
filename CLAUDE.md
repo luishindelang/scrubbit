@@ -17,17 +17,25 @@ flutter pub get                 # Abhängigkeiten holen
 flutter run                     # App starten (Gerät/Emulator wählen mit -d <id>)
 flutter analyze                 # Lint + statische Analyse
 flutter test                    # alle Tests
-flutter test test/widget_test.dart          # eine Testdatei
-flutter test --plain-name "Counter"         # einen Test nach Name
+flutter test test/app/router_test.dart      # eine Testdatei
+flutter test --plain-name "startet auf Home"         # einen Test nach Name
 dart format .                   # Formatieren
 flutter build apk|ios|web       # Release-Build
 ```
 
 ## Struktur
 
-- `lib/main.dart` – Einstiegspunkt, aktuell noch die Flutter-Counter-Demo.
-- `test/` – Widget-Tests (`flutter_test`).
-- `android/`, `ios/`, `web/` – Plattform-Runner, normalerweise nicht anfassen außer für Bundle-ID, Icons, Permissions.
+Feature-first. Jedes Feature hat seinen eigenen Ordner unter `lib/features/<name>/` mit Unterordnern nach Schicht (`presentation/`, später `data/`, `domain/`).
+
+- `lib/main.dart` – nur `runApp(App())`.
+- `lib/app/app.dart` – `MaterialApp.router`, Theme, Router-Anbindung.
+- `lib/app/router/routes.dart` – Enum `AppRoute` mit Pfad + Name aller Routen. Einzige Quelle für Pfade.
+- `lib/app/router/app_router.dart` – `GoRouter`-Konfiguration (go_router). `errorBuilder` zeigt `NotFoundScreen`.
+- `lib/core/` – feature-übergreifende Widgets und Utils.
+- `lib/features/<name>/presentation/` – Screens und Widgets des Features.
+- `test/` – spiegelt `lib/` (z. B. `test/app/router_test.dart`).
+
+Neue Seite: 1) Wert in `AppRoute` ergänzen, 2) `GoRoute` in `app_router.dart`, 3) Screen unter `features/`. Navigieren immer mit `context.goNamed(AppRoute.x.name)`, nie mit hartkodierten Strings.
 
 ## Hinweise für Änderungen am Template
 
