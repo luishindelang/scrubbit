@@ -1,8 +1,9 @@
 import 'package:flutter/material.dart';
 
+import '../core/theme/theme.dart';
 import 'router/app_router.dart';
 
-/// Wurzel-Widget der App. Hier hängen Router und (später) Theme.
+/// Wurzel-Widget der App. Hier hängen Router und Theme.
 class App extends StatelessWidget {
   const App({super.key});
 
@@ -11,7 +12,9 @@ class App extends StatelessWidget {
     return MaterialApp.router(
       title: 'Flutter Template',
       debugShowCheckedModeBanner: false,
-      theme: ThemeData(colorSchemeSeed: Colors.blue, useMaterial3: true),
+      theme: AppTheme.light,
+      darkTheme: AppTheme.dark,
+      themeMode: ThemeMode.system,
       routerConfig: appRouter,
     );
   }

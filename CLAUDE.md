@@ -31,11 +31,14 @@ Feature-first. Jedes Feature hat seinen eigenen Ordner unter `lib/features/<name
 - `lib/app/app.dart` – `MaterialApp.router`, Theme, Router-Anbindung.
 - `lib/app/router/routes.dart` – Enum `AppRoute` mit Pfad + Name aller Routen. Einzige Quelle für Pfade.
 - `lib/app/router/app_router.dart` – `GoRouter`-Konfiguration (go_router). `errorBuilder` zeigt `NotFoundScreen`.
-- `lib/core/` – feature-übergreifende Widgets und Utils.
+- `lib/core/theme/` – `AppTheme.light`/`.dark` aus einer Seed-Farbe (`AppTheme.seedColor`), Abstände `AppSpacing`, Radien `AppRadius`. Barrel-Import: `core/theme/theme.dart`. Neue App: nur `seedColor` ändern.
+- `lib/core/` – sonst feature-übergreifende Widgets und Utils.
 - `lib/features/<name>/presentation/` – Screens und Widgets des Features.
 - `test/` – spiegelt `lib/` (z. B. `test/app/router_test.dart`).
 
 Neue Seite: 1) Wert in `AppRoute` ergänzen, 2) `GoRoute` in `app_router.dart`, 3) Screen unter `features/`. Navigieren immer mit `context.goNamed(AppRoute.x.name)`, nie mit hartkodierten Strings.
+
+Layout: Abstände nur über `AppSpacing`, Radien über `AppRadius`, Farben nur über `Theme.of(context).colorScheme`. Keine losen Zahlen oder `Colors.x` in Screens.
 
 ## Hinweise für Änderungen am Template
 
