@@ -1,3 +1,5 @@
+[![CI](https://github.com/luishindelang/flutter-template/actions/workflows/ci.yml/badge.svg)](https://github.com/luishindelang/flutter-template/actions/workflows/ci.yml)
+
 # flutter_template
 
 A new Flutter project.

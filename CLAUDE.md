@@ -24,6 +24,8 @@ dart format .                   # Formatieren
 flutter build apk|ios|web       # Release-Build
 ```
 
+CI (`.github/workflows/ci.yml`) läuft bei Push auf `main` und bei PRs: `dart format --set-exit-if-changed`, `flutter analyze --fatal-infos`, `flutter test`. Vor dem Push müssen alle drei lokal grün sein.
+
 ## Struktur
 
 Feature-first. Jedes Feature hat seinen eigenen Ordner unter `lib/features/<name>/` mit Unterordnern nach Schicht (`presentation/`, später `data/`, `domain/`).
