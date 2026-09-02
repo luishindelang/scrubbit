@@ -1,8 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../core/config/env.dart';
 import '../../../core/l10n/l10n.dart';
 import '../../../core/theme/theme.dart';
+import '../../auth/application/auth_provider.dart';
 import '../application/locale_provider.dart';
 import '../application/theme_mode_provider.dart';
 
@@ -65,6 +67,17 @@ class SettingsScreen extends ConsumerWidget {
             onSelectionChanged: (selection) =>
                 ref.read(localeProvider.notifier).set(selection.first),
           ),
+          // Nur mit Backend gibt es ein Konto, von dem man sich abmelden kann.
+          if (Env.hasSupabase) ...[
+            const SizedBox(height: AppSpacing.lg),
+            Text(l10n.accountSection, style: titleStyle),
+            const SizedBox(height: AppSpacing.sm),
+            OutlinedButton.icon(
+              icon: const Icon(Icons.logout),
+              label: Text(l10n.logoutButton),
+              onPressed: () => ref.read(authRepositoryProvider).signOut(),
+            ),
+          ],
         ],
       ),
     );

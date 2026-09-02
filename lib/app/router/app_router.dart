@@ -1,29 +1,79 @@
+import 'package:flutter/foundation.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../core/config/env.dart';
+import '../../features/auth/application/auth_provider.dart';
+import '../../features/auth/presentation/login_screen.dart';
 import '../../features/home/presentation/home_screen.dart';
 import '../../features/not_found/presentation/not_found_screen.dart';
 import '../../features/settings/presentation/settings_screen.dart';
 import 'routes.dart';
 
+/// Startpfad. In Tests überschreiben, um direkt auf einer Seite zu landen.
+final initialLocationProvider = Provider<String>((ref) => AppRoute.home.path);
+
 /// Zentrale Router-Konfiguration.
 /// Neue Seite hinzufügen: 1) Eintrag in [AppRoute], 2) GoRoute hier.
-final GoRouter appRouter = GoRouter(
-  initialLocation: AppRoute.home.path,
-  debugLogDiagnostics: true,
-  errorBuilder: (context, state) => NotFoundScreen(path: state.uri.toString()),
-  routes: [
-    GoRoute(
-      path: AppRoute.home.path,
-      name: AppRoute.home.name,
-      builder: (context, state) => const HomeScreen(),
-      routes: [
-        // Unterroute: erscheint als '/settings', hat Zurück-Pfeil zu Home.
-        GoRoute(
-          path: AppRoute.settings.path.substring(1),
-          name: AppRoute.settings.name,
-          builder: (context, state) => const SettingsScreen(),
-        ),
-      ],
+final routerProvider = Provider<GoRouter>((ref) {
+  // Login-Status als Listenable, damit der Router bei Login/Logout neu
+  // auswertet, ohne selbst neu gebaut zu werden (sonst geht der Verlauf
+  // verloren). Ohne Backend bleibt der Wert einfach false.
+  final loggedIn = ValueNotifier<bool>(false);
+  ref.onDispose(loggedIn.dispose);
+  if (Env.hasSupabase) {
+    ref.listen(
+      isLoggedInProvider,
+      (_, next) => loggedIn.value = next,
+      fireImmediately: true,
+    );
+  }
+
+  return GoRouter(
+    initialLocation: ref.watch(initialLocationProvider),
+    debugLogDiagnostics: kDebugMode,
+    refreshListenable: loggedIn,
+    redirect: (context, state) => authRedirect(
+      hasSupabase: Env.hasSupabase,
+      loggedIn: loggedIn.value,
+      location: state.matchedLocation,
     ),
-  ],
-);
+    errorBuilder: (context, state) =>
+        NotFoundScreen(path: state.uri.toString()),
+    routes: [
+      GoRoute(
+        path: AppRoute.login.path,
+        name: AppRoute.login.name,
+        builder: (context, state) => const LoginScreen(),
+      ),
+      GoRoute(
+        path: AppRoute.home.path,
+        name: AppRoute.home.name,
+        builder: (context, state) => const HomeScreen(),
+        routes: [
+          // Unterroute: erscheint als '/settings', hat Zurück-Pfeil zu Home.
+          GoRoute(
+            path: AppRoute.settings.path.substring(1),
+            name: AppRoute.settings.name,
+            builder: (context, state) => const SettingsScreen(),
+          ),
+        ],
+      ),
+    ],
+  );
+});
+
+/// Entscheidet, ob umgeleitet wird. Reine Funktion, damit testbar.
+/// Gibt `null` zurück, wenn die Route bleiben darf.
+@visibleForTesting
+String? authRedirect({
+  required bool hasSupabase,
+  required bool loggedIn,
+  required String location,
+}) {
+  if (!hasSupabase) return null;
+  final onLogin = location == AppRoute.login.path;
+  if (!loggedIn) return onLogin ? null : AppRoute.login.path;
+  if (onLogin) return AppRoute.home.path;
+  return null;
+}

@@ -24,6 +24,17 @@
   "languageDe": "Deutsch",
   "languageEn": "English",
 
+  "accountSection": "Konto",
+  "logoutButton": "Abmelden",
+
+  "loginTitle": "Anmelden",
+  "emailLabel": "E-Mail",
+  "passwordLabel": "Passwort",
+  "loginButton": "Anmelden",
+  "signUpButton": "Konto erstellen",
+  "emailInvalid": "Bitte eine gültige E-Mail eingeben.",
+  "passwordTooShort": "Mindestens 6 Zeichen.",
+
   "notFoundTitle": "Seite nicht gefunden",
   "notFoundBody": "Kein Treffer für: {path}",
   "@notFoundBody": {

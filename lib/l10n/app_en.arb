@@ -24,6 +24,17 @@
   "languageDe": "Deutsch",
   "languageEn": "English",
 
+  "accountSection": "Account",
+  "logoutButton": "Sign out",
+
+  "loginTitle": "Sign in",
+  "emailLabel": "Email",
+  "passwordLabel": "Password",
+  "loginButton": "Sign in",
+  "signUpButton": "Create account",
+  "emailInvalid": "Please enter a valid email.",
+  "passwordTooShort": "At least 6 characters.",
+
   "notFoundTitle": "Page not found",
   "notFoundBody": "No match for: {path}",
   "@notFoundBody": {

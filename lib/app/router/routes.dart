@@ -2,7 +2,8 @@
 /// Navigieren mit `context.goNamed(AppRoute.settings.name)`.
 enum AppRoute {
   home('/'),
-  settings('/settings');
+  settings('/settings'),
+  login('/login');
 
   const AppRoute(this.path);
 
