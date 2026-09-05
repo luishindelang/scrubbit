@@ -31,10 +31,21 @@ Skills unter `.claude/skills/` sind die Rezepte. Claude wählt sie selbst, wenn 
 | Daten aus Supabase | `supabase-repository` |
 | Vor Commit / vor "fertig" | `check`, dann `review` |
 | Direkt nach "Use this template" | `rename-app` |
+| Anleitungen veraltet oder zu lang | `docs-audit` |
 
-Jede Code-Änderung endet mit `check` (format, analyze, test) und `review` (Agent `flutter-reviewer` prüft Regeln und Kommentare). Erst dann ist sie fertig. Ein Hook formatiert `.dart`-Dateien und generiert l10n nach jedem Speichern (`.claude/settings.json`).
+Jede Code-Änderung endet mit `check` (format, analyze, test, docs_check) und `review` (Agent `flutter-reviewer` prüft Regeln, Kommentare, Anleitungen). Erst dann ist sie fertig. Hooks (`.claude/settings.json`): nach jedem Speichern wird formatiert und l10n generiert; vor jedem `git commit` läuft `tool/docs_check.dart` und blockiert bei Verstoß.
 
 Ordner mit eigenen Regeln haben eine eigene `CLAUDE.md`: `lib/app`, `lib/core`, `lib/features`, `test`. Dort steht, was hinein gehört und wann man es anfasst.
+
+## Anleitungen pflegen
+
+Gilt für alle `CLAUDE.md`, `SKILL.md` und Agent-Dateien. Jede Zeile kostet in jeder Sitzung Tokens.
+
+- **Nur was der Code nicht sagt.** Wo, wann, warum, welche Falle. Keine Dateilisten, kein "was tut Funktion X".
+- **Löschen ist billig, anhängen ist teuer.** Veraltetes wird gelöscht oder ersetzt, nie daneben ergänzt. Git hat die alte Fassung.
+- **Neue Zeile nur mit Grund.** Vor dem Anhängen fragen: Welche alte Zeile wird dadurch überflüssig? Meist gibt es eine.
+- **Anleitung ist Teil der Änderung.** Wer Code ändert, prüft die MD, die den Ort beschreibt, im selben Schritt.
+- **Limits** (`tool/docs_check.dart`): Wurzel 120 Zeilen, Ziel 50–100. Ordner-MD 30. Skill 60. Agent 80. Ist ein Limit erreicht, wird gekürzt, nicht erhöht. Jeder Pfad in Backticks muss existieren.
 
 ## Befehle
 

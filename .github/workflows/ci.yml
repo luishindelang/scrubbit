@@ -33,3 +33,6 @@ jobs:
 
       - name: Test
         run: flutter test
+
+      - name: Docs check
+        run: dart run tool/docs_check.dart

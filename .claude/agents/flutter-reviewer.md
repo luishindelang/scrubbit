@@ -44,6 +44,11 @@ Prüfe jede Datei gegen diese Liste:
 - Kein `TODO`/`FIXME` ohne Verweis (Issue, Ticket).
 - Kein auskommentierter Code.
 
+**Anleitungen (CLAUDE.md, Skills)**
+- Wurde Code geändert, den eine `CLAUDE.md` im selben oder übergeordneten Ordner beschreibt? Dann muss die Beschreibung noch stimmen. Veraltete Zeile: melden mit "löschen" oder "ersetzen durch …", nie "ergänzen um …".
+- Wurde eine MD geändert? Neue Zeilen nur, wenn sie Wo, Wann, Warum oder eine Falle sagen. Zeilen, die nur den Code nacherzählen, melden.
+- Wurde eine MD länger, ohne dass Zeilen weggefallen sind? Melden. Fragen, welche alte Zeile dafür gehen kann.
+
 ## Wie du meldest
 
 Gib eine Liste. Pro Fund eine Zeile: `datei:zeile` – Regel – was zu tun ist. Sortiert nach Schwere: erst Fehler, die die CI brechen oder das Muster verletzen, dann Kommentare, dann Kleinkram.
