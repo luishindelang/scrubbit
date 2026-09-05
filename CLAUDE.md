@@ -21,7 +21,7 @@ Nach "Use this template" mit Skill `rename-app` ausfüllen. Solange hier noch di
 
 ## Arbeitsweise
 
-Skills unter `.claude/skills/` sind die Rezepte. Claude wählt sie selbst, wenn die Aufgabe passt; `/name` ist die Abkürzung für den Nutzer.
+Skills unter `.claude/skills/` sind die Rezepte. Claude wählt sie selbst, wenn die Aufgabe passt; `/name` ist die Abkürzung für den Nutzer. Skills und Agents werden beim Sitzungsstart geladen. Fehlt ein Agent-Typ (z. B. nach Änderung an `.claude/`): `general-purpose`-Agent starten und ihm die Agent-Datei als erste Anweisung geben.
 
 | Aufgabe | Skill |
 |---|---|

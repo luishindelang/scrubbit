@@ -7,5 +7,6 @@ Alles, was mehr als ein Feature braucht. Kein Feature-Wissen hier drin. Wenn etw
 - `network/` – `supabaseProvider`, `AppException`, `mapException`, `guard()`. Neue Fehlerart: Subklasse von `AppException` plus Zweig in `mapException` plus Test.
 - `storage/preferences_provider.dart` – `SharedPreferencesWithCache`. Persistenz läuft immer hierüber.
 - `theme/` – `AppTheme`, `AppSpacing`, `AppRadius`. Sieht ein Widget falsch aus, wird HIER das Component-Theme geändert, nicht der Screen.
+  Falle: Buttons haben laut Theme volle Breite (`minimumSize`). In einer `Row` in `Expanded` oder `SizedBox(width:)` wickeln, sonst "infinite width".
 
 Eigene Widgets (`core/widgets/`, noch leer) nur, wenn Material nichts dafür hat und mindestens zwei Features es brauchen. Keine Wrapper um Standard-Widgets.

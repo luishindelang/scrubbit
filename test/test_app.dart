@@ -9,6 +9,15 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:shared_preferences_platform_interface/in_memory_shared_preferences_async.dart';
 import 'package:shared_preferences_platform_interface/shared_preferences_async_platform_interface.dart';
 
+/// Leerer In-Memory-Speicher für Provider-Tests mit `ProviderContainer`.
+Future<SharedPreferencesWithCache> buildTestPrefs() async {
+  SharedPreferencesAsyncPlatform.instance =
+      InMemorySharedPreferencesAsync.empty();
+  return SharedPreferencesWithCache.create(
+    cacheOptions: const SharedPreferencesWithCacheOptions(),
+  );
+}
+
 /// Baut die App mit leerem In-Memory-Speicher für Widget-Tests.
 /// Systemsprache ist im Test immer Deutsch, damit Texte vorhersagbar sind.
 /// [initialLocation] legt fest, auf welcher Seite die App startet.
@@ -18,11 +27,7 @@ Future<Widget> buildTestApp({String? initialLocation}) async {
       .localesTestValue = const [
     Locale('de'),
   ];
-  SharedPreferencesAsyncPlatform.instance =
-      InMemorySharedPreferencesAsync.empty();
-  final prefs = await SharedPreferencesWithCache.create(
-    cacheOptions: const SharedPreferencesWithCacheOptions(),
-  );
+  final prefs = await buildTestPrefs();
   return ProviderScope(
     overrides: [
       preferencesProvider.overrideWithValue(prefs),

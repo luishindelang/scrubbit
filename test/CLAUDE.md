@@ -5,7 +5,7 @@ Spiegelt `lib/`. Jede Datei unter `lib/features` oder `lib/core` mit Logik hat h
 Vier Arten, von billig nach teuer. Harte Funktionalität immer mit den ersten zwei:
 
 - `unit` – reine Dart-Funktionen und Klassen mit `test()`. Beispiel: `authRedirect`, `mapException`.
-- `provider` – Notifier/Provider über `ProviderContainer` mit `overrides`. Repositories durch Fakes ersetzen (eigene Klasse im Test, kein Mock-Paket).
+- `provider` – Notifier/Provider über `ProviderContainer` mit `overrides`; Prefs über `buildTestPrefs()` aus `test_app.dart`. Repositories durch Fakes ersetzen (eigene Klasse im Test, kein Mock-Paket).
 - `widget` – Screens über `buildTestApp(initialLocation:)` aus `test_app.dart`: In-Memory-Prefs, `ProviderScope`, Sprache `de`. Prüft Verhalten bei Eingabe und Klick, nicht Aussehen.
 - `integration` – echte Abläufe über mehrere Screens unter `integration_test/`. Nur bei Bedarf, läuft nicht in CI.
 

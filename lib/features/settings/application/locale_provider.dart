@@ -5,9 +5,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/storage/preferences_provider.dart';
 
 /// Vom Nutzer gewählte Sprache. `null` heißt: Systemsprache nehmen.
-///
-/// Lesen:   `ref.watch(localeProvider)`
-/// Setzen:  `ref.read(localeProvider.notifier).set(const Locale('en'))`
 final localeProvider = NotifierProvider<LocaleNotifier, Locale?>(
   LocaleNotifier.new,
 );
