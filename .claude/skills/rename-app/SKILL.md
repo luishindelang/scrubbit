@@ -17,7 +17,6 @@ Argumente vom Nutzer holen, wenn nicht genannt:
    - `pubspec.yaml` (`name:`)
    - alle `package:flutter_template/` Imports in `lib/` und `test/` (`grep -rl "package:flutter_template" lib test`)
    - `web/index.html`, `web/manifest.json` (Titel/Name)
-   - `.idea/modules.xml`, falls vorhanden
 
 2. **Bundle-ID** `com.example.flutter_template` → neu:
    - `android/app/build.gradle.kts` (`namespace`, `applicationId`)
