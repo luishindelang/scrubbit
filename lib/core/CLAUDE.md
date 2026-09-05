@@ -1,0 +1,11 @@
+# lib/core
+
+Alles, was mehr als ein Feature braucht. Kein Feature-Wissen hier drin. Wenn etwas nur ein Feature nutzt, gehört es in dessen Ordner.
+
+- `config/env.dart` – `--dart-define`-Werte. Neue Env-Variable: hier ein `String.fromEnvironment`, nirgends sonst.
+- `l10n/l10n.dart` – `context.l10n`. Nicht anfassen.
+- `network/` – `supabaseProvider`, `AppException`, `mapException`, `guard()`. Neue Fehlerart: Subklasse von `AppException` plus Zweig in `mapException` plus Test.
+- `storage/preferences_provider.dart` – `SharedPreferencesWithCache`. Persistenz läuft immer hierüber.
+- `theme/` – `AppTheme`, `AppSpacing`, `AppRadius`. Sieht ein Widget falsch aus, wird HIER das Component-Theme geändert, nicht der Screen.
+
+Eigene Widgets (`core/widgets/`, noch leer) nur, wenn Material nichts dafür hat und mindestens zwei Features es brauchen. Keine Wrapper um Standard-Widgets.

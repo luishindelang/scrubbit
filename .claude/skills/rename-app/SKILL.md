@@ -1,0 +1,37 @@
+---
+name: rename-app
+description: Benennt die aus dem Template abgeleitete App um (Paketname, Bundle-ID, Anzeigename, Seed-Farbe). Nutzen direkt nach "Use this template", wenn das Projekt noch flutter_template / com.example heißt.
+---
+
+# App umbenennen
+
+Argumente vom Nutzer holen, wenn nicht genannt:
+- Dart-Paketname (snake_case), z. B. `meine_app`
+- Bundle-ID (reverse domain), z. B. `de.beispiel.meineapp`
+- Anzeigename, z. B. `Meine App`
+- optional Seed-Farbe als Hex
+
+## Schritte
+
+1. **Paketname** `flutter_template` → neu:
+   - `pubspec.yaml` (`name:`)
+   - alle `package:flutter_template/` Imports in `lib/` und `test/` (`grep -rl "package:flutter_template" lib test`)
+   - `web/index.html`, `web/manifest.json` (Titel/Name)
+   - `.idea/modules.xml`, falls vorhanden
+
+2. **Bundle-ID** `com.example.flutter_template` → neu:
+   - `android/app/build.gradle.kts` (`namespace`, `applicationId`)
+   - `android/app/src/main/kotlin/com/example/flutter_template/MainActivity.kt`: Package-Zeile ändern UND Datei in den neuen Ordnerpfad verschieben (`android/app/src/main/kotlin/<de/beispiel/meineapp>/`), alten Ordner löschen.
+   - `ios/Runner.xcodeproj/project.pbxproj` (`PRODUCT_BUNDLE_IDENTIFIER`, alle Vorkommen inkl. RunnerTests)
+
+3. **Anzeigename**:
+   - `android/app/src/main/AndroidManifest.xml` (`android:label`)
+   - `ios/Runner/Info.plist` (`CFBundleDisplayName`, `CFBundleName`)
+   - `lib/l10n/app_de.arb` und `app_en.arb` (`appTitle`)
+   - `web/manifest.json` (`name`, `short_name`), `web/index.html` (`<title>`)
+
+4. **Seed-Farbe** (optional): `AppTheme.seedColor` in `lib/core/theme/app_theme.dart`.
+
+5. **Aufräumen**: `README.md` Titel und Badge-URL auf das neue Repo. In `CLAUDE.md` den Block "Diese App" ausfüllen und die Zeile über das Umbenennen entfernen.
+
+6. `flutter clean && flutter pub get`, dann Skill `check`. Danach `git grep -n "flutter_template\|com.example"` muss leer sein (außer `build/`).
