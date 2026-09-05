@@ -49,3 +49,4 @@ lib/l10n/generated/
 
 # Claude Code: persönliche Einstellungen
 .claude/settings.local.json
+.claude/.tests-locked

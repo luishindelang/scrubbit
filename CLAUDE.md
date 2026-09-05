@@ -25,13 +25,16 @@ Skills unter `.claude/skills/` sind die Rezepte. Claude wählt sie selbst, wenn 
 
 | Aufgabe | Skill |
 |---|---|
-| Neue Funktion der App | `new-feature` |
+| Neue Funktion der App | `new-feature` (Plan → Tests → Code → Review) |
+| Bug oder kleine Korrektur | `fix-bug` (roter Test → Fix → Review) |
 | Nur eine neue Seite | `new-screen` |
 | Sichtbarer Text | `add-text` |
 | Daten aus Supabase | `supabase-repository` |
 | Vor Commit / vor "fertig" | `check`, dann `review` |
 | Direkt nach "Use this template" | `rename-app` |
 | Anleitungen veraltet oder zu lang | `docs-audit` |
+
+Tests kommen vor dem Code. Bei Features und Bugs schreibt Agent `test-writer` die Tests aus dem Plan, dann baut Agent `implementer`, bis `flutter test` grün ist. Solange gebaut wird, liegt `.claude/.tests-locked` und ein Hook blockiert jeden Schreibzugriff auf `test/`. Ein Test wird nie angepasst, damit Code grün wird; ist er falsch, wird das gemeldet und der Nutzer entscheidet.
 
 Jede Code-Änderung endet mit `check` (format, analyze, test, docs_check) und `review` (Agent `flutter-reviewer` prüft Regeln, Kommentare, Anleitungen). Erst dann ist sie fertig. Hooks (`.claude/settings.json`): nach jedem Speichern wird formatiert und l10n generiert; vor jedem `git commit` läuft `tool/docs_check.dart` und blockiert bei Verstoß.
 

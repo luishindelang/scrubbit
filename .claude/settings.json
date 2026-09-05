@@ -9,6 +9,15 @@
             "command": "sh .claude/hooks/pre-commit.sh"
           }
         ]
+      },
+      {
+        "matcher": "Edit|Write|MultiEdit",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "sh .claude/hooks/pre-edit.sh"
+          }
+        ]
       }
     ],
     "PostToolUse": [

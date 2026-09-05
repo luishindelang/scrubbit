@@ -6,7 +6,7 @@
 
 input=$(cat)
 file=$(printf '%s' "$input" | sed -n 's/.*"file_path":"\([^"]*\)".*/\1/p' | head -n 1)
-file=$(printf '%s' "$file" | sed 's#\\\\#/#g')
+file=$(printf '%s' "$file" | tr '\\' '/')
 
 case "$file" in
   *.dart)

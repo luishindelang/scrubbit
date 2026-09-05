@@ -1,37 +1,49 @@
 ---
 name: new-feature
-description: Legt ein neues Feature komplett an (Ordner, Route, Screen, Provider, optional Repository, Tests, Texte). Nutzen, wenn eine neue Funktion der App gebaut werden soll, die mehr als eine einzelne Seite ist.
+description: Ablauf für jede neue Funktion der App, von der Idee bis zum grünen Test. Plan mit Test-Tabelle, dann Tests durch test-writer, dann Code durch implementer bis alles grün ist, dann Review. Nutzen, sobald der Nutzer ein Feature, eine Erweiterung oder mehr als eine Seite will.
 ---
 
-# Neues Feature anlegen
+# Neues Feature: Plan → Tests → Code → Review
 
-Argument: Feature-Name in snake_case, z. B. `todos`. Fehlt er, aus der Aufgabe ableiten.
+Kein Schritt wird übersprungen. Der Nutzer will sich auf das Ergebnis verlassen können, ohne alles selbst zu prüfen.
 
-## Schritte
+## 1. Plan (Plan-Modus)
 
-1. **Ordner** unter `lib/features/<name>/`:
-   - `presentation/` – Screens und Widgets nur für dieses Feature.
-   - `application/` – Riverpod-Provider und Notifier.
-   - `data/` – nur wenn das Feature ans Backend geht: Repository + Modell.
-   - `domain/` – nur wenn es eigene Fachlogik ohne Flutter gibt.
-   Leere Ordner nicht anlegen.
+In den Plan-Modus wechseln. Der Plan enthält genau diese Abschnitte:
 
-2. **Route**: Wert in `AppRoute` (`lib/app/router/routes.dart`) ergänzen, dann `GoRoute` in `lib/app/router/app_router.dart`. Screen aus `presentation/` einhängen. Pfad und Name nur dort, nie im Screen.
+- **Ziel** in zwei Sätzen. Was kann der Nutzer danach, was er vorher nicht konnte.
+- **Struktur**: Feature-Ordner `lib/features/<name>/` mit den Schichten, die gebraucht werden (`presentation`, `application`, `data`, `domain`). Route in `AppRoute`. Neue l10n-Keys.
+- **Öffentliche Namen**: jede Klasse, jeder Provider, jede Methode, die entsteht. Die Tests werden gegen diese Namen geschrieben.
+- **Test-Tabelle** (Pflicht). Pro Zeile: Testname | Art | was bewiesen wird.
+  - `unit`: reine Dart-Logik (domain, Mapping, Validierung, Redirects).
+  - `provider`: Notifier/Provider mit `ProviderContainer` und gefaktem Repository.
+  - `widget`: Screen über `buildTestApp`, Verhalten bei Eingabe und Klick.
+  - `integration` (nur bei Bedarf): echter Ablauf über mehrere Screens unter `integration_test/`, läuft nicht in CI.
+  Jede harte Funktionalität hat mindestens einen `unit`- oder `provider`-Test. UI-Tests nur für Verhalten, nicht für Aussehen.
+- **Nicht im Scope**: was bewusst weggelassen wird.
 
-3. **Screen**: `ConsumerWidget`, Texte über `context.l10n`, Abstände über `AppSpacing`, keine Farben, kein Styling. Navigation mit `context.goNamed(AppRoute.x.name)`.
+Plan dem Nutzer vorlegen. Erst nach Freigabe weiter.
 
-4. **State**: `NotifierProvider` mit `Notifier<T>` in `application/`. Für Laden/Speichern aus der UI: `AsyncValue<T>` als State, Aktionen über `AsyncValue.guard` wie in `lib/features/auth/application/login_controller.dart`.
+## 2. Tests zuerst
 
-5. **Backend** (nur wenn nötig): Skill `supabase-repository` anwenden.
+Agent `test-writer` starten. Ihm Test-Tabelle und öffentliche Namen geben. Ergebnis prüfen: Jede Zeile der Tabelle hat einen Test. Fehlt einer, nachfordern.
 
-6. **Texte**: Skill `add-text` für jeden sichtbaren String. Beide ARB-Dateien.
+## 3. Bauen bis grün
 
-7. **Tests** unter `test/features/<name>/`, gespiegelt zu `lib/`. Widget-Test über `buildTestApp(initialLocation: AppRoute.x.path)` aus `test/test_app.dart`. Mindestens: Screen rendert, Kern-Aktion tut, was sie soll. Provider, die `supabaseProvider` lesen, im Test nicht auslösen.
+```bash
+touch .claude/.tests-locked
+```
 
-8. **Abschluss**: Skill `check`, dann Skill `review`. Erst danach "fertig" melden.
+Agent `implementer` starten mit Plan und Testliste. Er baut, bis `flutter test` grün ist, und darf Tests nicht ändern (Hook blockiert).
 
-## Nicht tun
+Meldet er einen Test als falsch: selbst prüfen. Ist der Test wirklich falsch, Sperre lösen, Test korrigieren, dem Nutzer sagen warum, Sperre wieder setzen, `implementer` erneut. Ist der Test richtig, `implementer` mit Erklärung erneut starten.
 
-- Keine neuen Dependencies ohne Rückfrage.
-- Keine Verzeichnisse außerhalb von `lib/features/<name>/` anlegen, außer Router und ARB.
-- Keine Demo-Inhalte aus `home_screen.dart` kopieren.
+```bash
+rm .claude/.tests-locked
+```
+
+Sperre immer lösen, auch bei Abbruch.
+
+## 4. Review und Abschluss
+
+Skill `check`, dann Skill `review`. Danach dem Nutzer melden: Ziel erreicht ja/nein, Tests grün ja/nein, was aus dem Plan abweicht.
