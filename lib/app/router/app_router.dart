@@ -7,9 +7,6 @@ import '../../features/auth/application/auth_provider.dart';
 import '../../features/auth/presentation/login_screen.dart';
 import '../../features/home/presentation/home_screen.dart';
 import '../../features/not_found/presentation/not_found_screen.dart';
-import '../../features/notes/presentation/note_detail_screen.dart';
-import '../../features/notes/presentation/note_edit_screen.dart';
-import '../../features/notes/presentation/notes_screen.dart';
 import '../../features/settings/presentation/settings_screen.dart';
 import 'routes.dart';
 
@@ -59,25 +56,6 @@ final routerProvider = Provider<GoRouter>((ref) {
             path: AppRoute.settings.path.substring(1),
             name: AppRoute.settings.name,
             builder: (context, state) => const SettingsScreen(),
-          ),
-          GoRoute(
-            path: AppRoute.notes.path.substring(1),
-            name: AppRoute.notes.name,
-            builder: (context, state) => const NotesScreen(),
-            routes: [
-              // 'new' muss vor ':id' stehen, sonst fängt ':id' das 'new'.
-              GoRoute(
-                path: 'new',
-                name: AppRoute.noteNew.name,
-                builder: (context, state) => const NoteEditScreen(),
-              ),
-              GoRoute(
-                path: ':id',
-                name: AppRoute.noteDetail.name,
-                builder: (context, state) =>
-                    NoteDetailScreen(id: state.pathParameters['id']!),
-              ),
-            ],
           ),
         ],
       ),

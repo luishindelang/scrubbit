@@ -3,9 +3,6 @@
 enum AppRoute {
   home('/'),
   settings('/settings'),
-  notes('/notes'),
-  noteNew('/notes/new'),
-  noteDetail('/notes/:id'),
   login('/login');
 
   const AppRoute(this.path);
