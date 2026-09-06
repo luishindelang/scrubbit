@@ -5,7 +5,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 ## Was das hier ist
 
 Ein Flutter-App-Template (GitHub Template Repository). Neue Apps entstehen aus diesem Repo per "Use this template".
-Plattformen: Android, iOS, Web. Toolchain: Flutter 3.44 (stable), Dart 3.12, Lints via `flutter_lints`.
+Plattformen: Android, iOS, Web, Windows (braucht Visual Studio Build Tools mit C++-Desktop, siehe `flutter doctor`). Toolchain: Flutter 3.44 (stable), Dart 3.12, Lints via `flutter_lints`.
 Stack: `go_router` (Navigation), `flutter_riverpod` 3 ohne Codegen (State), `shared_preferences` (Key-Value-Speicher), `supabase_flutter` (Backend: Auth, DB, Storage), `flutter_localizations` + `intl` mit `gen-l10n` (Sprachen: de, en).
 Backend ist eine selbst gehostete Supabase-Instanz (Docker, separates Projekt `../supabase`). Dieses Repo enthält nur den Client.
 
@@ -62,7 +62,7 @@ flutter test                    # alle Tests
 flutter test test/app/router_test.dart      # eine Testdatei
 flutter test --plain-name "startet auf Home"         # einen Test nach Name
 dart format .                   # Formatieren
-flutter build apk|ios|web       # Release-Build
+flutter build apk|ios|web|windows   # Release-Build
 ```
 
 CI (`.github/workflows/ci.yml`) läuft bei Push auf `main` und bei PRs: `dart format --set-exit-if-changed`, `flutter analyze --fatal-infos`, `flutter test`. Vor dem Push müssen alle drei lokal grün sein.

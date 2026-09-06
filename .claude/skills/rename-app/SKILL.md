@@ -22,10 +22,12 @@ Argumente vom Nutzer holen, wenn nicht genannt:
    - `android/app/build.gradle.kts` (`namespace`, `applicationId`)
    - `android/app/src/main/kotlin/com/example/flutter_template/MainActivity.kt`: Package-Zeile ändern UND Datei in den neuen Ordnerpfad verschieben (`android/app/src/main/kotlin/<de/beispiel/meineapp>/`), alten Ordner löschen.
    - `ios/Runner.xcodeproj/project.pbxproj` (`PRODUCT_BUNDLE_IDENTIFIER`, alle Vorkommen inkl. RunnerTests)
+   - `windows/CMakeLists.txt` (`project(...)`, `BINARY_NAME`), `windows/runner/Runner.rc` (`CompanyName`, `FileDescription`, `InternalName`, `OriginalFilename`, `ProductName`, `LegalCopyright`)
 
 3. **Anzeigename**:
    - `android/app/src/main/AndroidManifest.xml` (`android:label`)
    - `ios/Runner/Info.plist` (`CFBundleDisplayName`, `CFBundleName`)
+   - `windows/runner/main.cpp` (`window.Create(L"..."`, Fenstertitel)
    - `lib/l10n/app_de.arb` und `app_en.arb` (`appTitle`)
    - `web/manifest.json` (`name`, `short_name`), `web/index.html` (`<title>`)
 
