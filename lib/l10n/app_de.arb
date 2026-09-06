@@ -7,6 +7,16 @@
   "settingsTitle": "Einstellungen",
   "settingsTooltip": "Einstellungen",
 
+  "notesTitle": "Notizen",
+  "notesTooltip": "Notizen",
+  "notesEmpty": "Noch keine Notizen",
+  "noteNewTitle": "Neue Notiz",
+  "noteTitleLabel": "Titel",
+  "noteBodyLabel": "Text",
+  "noteSaveButton": "Speichern",
+  "noteTitleRequired": "Titel darf nicht leer sein",
+  "noteDeleteTooltip": "Löschen",
+
   "demoHeadline": "Überschrift",
   "demoBody": "Fließtext im Standard-Stil.",
   "demoCard": "Eine Karte",

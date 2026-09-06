@@ -46,4 +46,4 @@ Sperre immer lösen, auch bei Abbruch.
 
 ## 4. Review und Abschluss
 
-Skill `check`, dann Skill `review`. Danach dem Nutzer melden: Ziel erreicht ja/nein, Tests grün ja/nein, was aus dem Plan abweicht.
+Skill `check`, dann Skill `review`. Nicht committen. Dem Nutzer melden: Ziel erreicht ja/nein, Tests grün ja/nein, was aus dem Plan abweicht, und den `flutter run`-Befehl für seine Plattform. Er prüft Diff und App. Commit erst auf sein Wort.

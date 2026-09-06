@@ -7,6 +7,16 @@
   "settingsTitle": "Settings",
   "settingsTooltip": "Settings",
 
+  "notesTitle": "Notes",
+  "notesTooltip": "Notes",
+  "notesEmpty": "No notes yet",
+  "noteNewTitle": "New note",
+  "noteTitleLabel": "Title",
+  "noteBodyLabel": "Text",
+  "noteSaveButton": "Save",
+  "noteTitleRequired": "Title must not be empty",
+  "noteDeleteTooltip": "Delete",
+
   "demoHeadline": "Headline",
   "demoBody": "Body text in the default style.",
   "demoCard": "A card",

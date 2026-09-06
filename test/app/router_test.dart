@@ -18,6 +18,13 @@ void main() {
     expect(find.text('Einstellungen'), findsWidgets);
   });
 
+  testWidgets('Notiz-Icon öffnet Notizen', (tester) async {
+    await tester.pumpWidget(await buildTestApp());
+    await tester.tap(find.byIcon(Icons.notes));
+    await tester.pumpAndSettle();
+    expect(find.text('Notizen'), findsWidgets);
+  });
+
   testWidgets('unbekannter Pfad zeigt NotFound', (tester) async {
     await tester.pumpWidget(
       await buildTestApp(initialLocation: '/gibt-es-nicht'),

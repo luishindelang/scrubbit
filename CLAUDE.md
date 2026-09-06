@@ -36,7 +36,7 @@ Skills unter `.claude/skills/` sind die Rezepte. Claude wählt sie selbst, wenn 
 
 Tests kommen vor dem Code. Bei Features und Bugs schreibt Agent `test-writer` die Tests aus dem Plan, dann baut Agent `implementer`, bis `flutter test` grün ist. Solange gebaut wird, liegt `.claude/.tests-locked` und ein Hook blockiert jeden Schreibzugriff auf `test/`. Ein Test wird nie angepasst, damit Code grün wird; ist er falsch, wird das gemeldet und der Nutzer entscheidet.
 
-Jede Code-Änderung endet mit `check` (format, analyze, test, docs_check) und `review` (Agent `flutter-reviewer` prüft Regeln, Kommentare, Anleitungen). Erst dann ist sie fertig. Hooks (`.claude/settings.json`): nach jedem Speichern wird formatiert und l10n generiert; vor jedem `git commit` läuft `tool/docs_check.dart` und blockiert bei Verstoß.
+Jede Code-Änderung endet mit `check` (format, analyze, test, docs_check) und `review` (Agent `flutter-reviewer` prüft Regeln, Kommentare, Anleitungen). Dann bleibt sie uncommittet liegen: Der Nutzer sieht den Diff im Editor und startet die App selbst. Committet wird erst, wenn er es sagt. Hooks (`.claude/settings.json`): nach jedem Speichern wird formatiert und l10n generiert; vor jedem `git commit` läuft `tool/docs_check.dart` und blockiert bei Verstoß.
 
 Ordner mit eigenen Regeln haben eine eigene `CLAUDE.md`: `lib/app`, `lib/core`, `lib/features`, `test`. Dort steht, was hinein gehört und wann man es anfasst.
 

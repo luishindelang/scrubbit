@@ -29,4 +29,4 @@ rm .claude/.tests-locked
 
 ## 4. Abschluss
 
-Skill `check`, dann Skill `review`. Dem Nutzer melden: Ursache in einem Satz, Fix in einem Satz, Testname.
+Skill `check`, dann Skill `review`. Nicht committen. Dem Nutzer melden: Ursache in einem Satz, Fix in einem Satz, Testname. Commit erst auf sein Wort.

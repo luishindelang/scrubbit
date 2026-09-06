@@ -28,6 +28,11 @@ class _HomeScreenState extends State<HomeScreen> {
         title: Text(l10n.homeTitle),
         actions: [
           IconButton(
+            icon: const Icon(Icons.notes),
+            tooltip: l10n.notesTooltip,
+            onPressed: () => context.goNamed(AppRoute.notes.name),
+          ),
+          IconButton(
             icon: const Icon(Icons.settings),
             tooltip: l10n.settingsTooltip,
             onPressed: () => context.goNamed(AppRoute.settings.name),
