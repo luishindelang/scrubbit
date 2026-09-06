@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/config/env.dart';
 import '../../../core/l10n/l10n.dart';
 import '../../../core/theme/theme.dart';
+import '../../../core/widgets/content_width.dart';
 import '../../auth/application/auth_provider.dart';
 import '../application/locale_provider.dart';
 import '../application/theme_mode_provider.dart';
@@ -20,65 +21,67 @@ class SettingsScreen extends ConsumerWidget {
 
     return Scaffold(
       appBar: AppBar(title: Text(l10n.settingsTitle)),
-      body: ListView(
-        padding: const EdgeInsets.all(AppSpacing.md),
-        children: [
-          Text(l10n.themeSection, style: titleStyle),
-          const SizedBox(height: AppSpacing.sm),
-          SegmentedButton<ThemeMode>(
-            segments: [
-              ButtonSegment(
-                value: ThemeMode.system,
-                label: Text(l10n.themeSystem),
-                icon: const Icon(Icons.brightness_auto),
-              ),
-              ButtonSegment(
-                value: ThemeMode.light,
-                label: Text(l10n.themeLight),
-                icon: const Icon(Icons.light_mode),
-              ),
-              ButtonSegment(
-                value: ThemeMode.dark,
-                label: Text(l10n.themeDark),
-                icon: const Icon(Icons.dark_mode),
-              ),
-            ],
-            selected: {themeMode},
-            onSelectionChanged: (selection) =>
-                ref.read(themeModeProvider.notifier).set(selection.first),
-          ),
-          const SizedBox(height: AppSpacing.lg),
-          Text(l10n.languageSection, style: titleStyle),
-          const SizedBox(height: AppSpacing.sm),
-          // `null` steht für Systemsprache.
-          SegmentedButton<Locale?>(
-            segments: [
-              ButtonSegment(value: null, label: Text(l10n.languageSystem)),
-              ButtonSegment(
-                value: const Locale('de'),
-                label: Text(l10n.languageDe),
-              ),
-              ButtonSegment(
-                value: const Locale('en'),
-                label: Text(l10n.languageEn),
-              ),
-            ],
-            selected: {locale},
-            onSelectionChanged: (selection) =>
-                ref.read(localeProvider.notifier).set(selection.first),
-          ),
-          // Nur mit Backend gibt es ein Konto, von dem man sich abmelden kann.
-          if (Env.hasSupabase) ...[
-            const SizedBox(height: AppSpacing.lg),
-            Text(l10n.accountSection, style: titleStyle),
+      body: ContentWidth(
+        child: ListView(
+          padding: const EdgeInsets.all(AppSpacing.md),
+          children: [
+            Text(l10n.themeSection, style: titleStyle),
             const SizedBox(height: AppSpacing.sm),
-            OutlinedButton.icon(
-              icon: const Icon(Icons.logout),
-              label: Text(l10n.logoutButton),
-              onPressed: () => ref.read(authRepositoryProvider).signOut(),
+            SegmentedButton<ThemeMode>(
+              segments: [
+                ButtonSegment(
+                  value: ThemeMode.system,
+                  label: Text(l10n.themeSystem),
+                  icon: const Icon(Icons.brightness_auto),
+                ),
+                ButtonSegment(
+                  value: ThemeMode.light,
+                  label: Text(l10n.themeLight),
+                  icon: const Icon(Icons.light_mode),
+                ),
+                ButtonSegment(
+                  value: ThemeMode.dark,
+                  label: Text(l10n.themeDark),
+                  icon: const Icon(Icons.dark_mode),
+                ),
+              ],
+              selected: {themeMode},
+              onSelectionChanged: (selection) =>
+                  ref.read(themeModeProvider.notifier).set(selection.first),
             ),
+            const SizedBox(height: AppSpacing.lg),
+            Text(l10n.languageSection, style: titleStyle),
+            const SizedBox(height: AppSpacing.sm),
+            // `null` steht für Systemsprache.
+            SegmentedButton<Locale?>(
+              segments: [
+                ButtonSegment(value: null, label: Text(l10n.languageSystem)),
+                ButtonSegment(
+                  value: const Locale('de'),
+                  label: Text(l10n.languageDe),
+                ),
+                ButtonSegment(
+                  value: const Locale('en'),
+                  label: Text(l10n.languageEn),
+                ),
+              ],
+              selected: {locale},
+              onSelectionChanged: (selection) =>
+                  ref.read(localeProvider.notifier).set(selection.first),
+            ),
+            // Nur mit Backend gibt es ein Konto, von dem man sich abmelden kann.
+            if (Env.hasSupabase) ...[
+              const SizedBox(height: AppSpacing.lg),
+              Text(l10n.accountSection, style: titleStyle),
+              const SizedBox(height: AppSpacing.sm),
+              OutlinedButton.icon(
+                icon: const Icon(Icons.logout),
+                label: Text(l10n.logoutButton),
+                onPressed: () => ref.read(authRepositoryProvider).signOut(),
+              ),
+            ],
           ],
-        ],
+        ),
       ),
     );
   }

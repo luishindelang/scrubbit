@@ -8,5 +8,6 @@ Alles, was mehr als ein Feature braucht. Kein Feature-Wissen hier drin. Wenn etw
 - `storage/preferences_provider.dart` – `SharedPreferencesWithCache`. Persistenz läuft immer hierüber.
 - `theme/` – `AppTheme`, `AppSpacing`, `AppRadius`. Sieht ein Widget falsch aus, wird HIER das Component-Theme geändert, nicht der Screen.
   Falle: Buttons haben laut Theme volle Breite (`minimumSize`). In einer `Row` in `Expanded` oder `SizedBox(width:)` wickeln, sonst "infinite width".
+- `widgets/content_width.dart` – `ContentWidth` begrenzt den Body auf `AppSpacing.contentMaxWidth` (Formulare: `formMaxWidth`). Jeder Screen wickelt seinen Body darin ein, sonst läuft der Inhalt auf Desktop und Web über die volle Breite.
 
-Eigene Widgets (`core/widgets/`, noch leer) nur, wenn Material nichts dafür hat und mindestens zwei Features es brauchen. Keine Wrapper um Standard-Widgets.
+Eigene Widgets (`core/widgets/`) nur, wenn Material nichts dafür hat und mindestens zwei Features es brauchen. Keine Wrapper um Standard-Widgets.

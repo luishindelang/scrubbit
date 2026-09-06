@@ -6,6 +6,11 @@ abstract final class AppSpacing {
   static const double lg = 24;
   static const double xl = 32;
   static const double xxl = 48;
+
+  /// Breitere Fenster (Desktop, Web) zeigen Inhalt nicht über die volle
+  /// Breite. Siehe `core/widgets/content_width.dart`.
+  static const double contentMaxWidth = 600;
+  static const double formMaxWidth = 400;
 }
 
 /// Feste Eckenradien.

@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/l10n/l10n.dart';
 import '../../../core/network/network.dart';
 import '../../../core/theme/theme.dart';
+import '../../../core/widgets/content_width.dart';
 import '../application/login_controller.dart';
 
 /// E-Mail + Passwort. Nach Erfolg leitet der Router automatisch weiter.
@@ -52,8 +53,8 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
       body: Center(
         child: SingleChildScrollView(
           padding: const EdgeInsets.all(AppSpacing.lg),
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 400),
+          child: ContentWidth(
+            maxWidth: AppSpacing.formMaxWidth,
             child: Form(
               key: _formKey,
               child: AutofillGroup(
