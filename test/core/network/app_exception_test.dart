@@ -30,6 +30,17 @@ void main() {
       expect(e, isA<PermissionException>());
     });
 
+    test(
+      'PostgrestException P0001 wird ValidationException mit Code als message',
+      () {
+        final e = mapException(
+          const PostgrestException(message: 'invalid_code', code: 'P0001'),
+        );
+        expect(e, isA<ValidationException>());
+        expect(e.message, 'invalid_code');
+      },
+    );
+
     test('Sonstiges wird Unknown', () {
       expect(mapException(StateError('x')), isA<UnknownException>());
     });

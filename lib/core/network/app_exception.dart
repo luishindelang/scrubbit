@@ -39,6 +39,12 @@ class UnknownException extends AppException {
   const UnknownException([super.message = 'Unbekannter Fehler.']);
 }
 
+/// Bewusstes `raise exception` einer DB-Funktion. [message] ist dann ein
+/// Code für die UI (z. B. `invalid_code`), kein Nutzertext.
+class ValidationException extends AppException {
+  const ValidationException(super.message);
+}
+
 /// Übersetzt beliebige Fehler in eine [AppException].
 AppException mapException(Object error) {
   return switch (error) {
@@ -48,6 +54,7 @@ AppException mapException(Object error) {
     PostgrestException e => switch (e.code) {
       'PGRST116' => const NotFoundException(),
       '42501' => const PermissionException(),
+      'P0001' => ValidationException(e.message),
       _ => ServerException(e.message),
     },
     StorageException e => ServerException(e.message),
