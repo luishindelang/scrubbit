@@ -11,6 +11,10 @@ abstract final class AppSpacing {
   /// Breite. Siehe `core/widgets/content_width.dart`.
   static const double contentMaxWidth = 600;
   static const double formMaxWidth = 400;
+
+  /// Breite für einen Knopf in `ListTile.trailing`. Nötig, weil Buttons laut
+  /// Theme sonst die volle Breite nehmen und der Tile-Layout damit scheitert.
+  static const double tileActionWidth = 120;
 }
 
 /// Feste Eckenradien.

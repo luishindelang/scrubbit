@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_riverpod/misc.dart';
 import 'package:flutter_template/app/app.dart';
 import 'package:flutter_template/app/router/app_router.dart';
 import 'package:flutter_template/app/router/routes.dart';
@@ -21,7 +22,12 @@ Future<SharedPreferencesWithCache> buildTestPrefs() async {
 /// Baut die App mit leerem In-Memory-Speicher für Widget-Tests.
 /// Systemsprache ist im Test immer Deutsch, damit Texte vorhersagbar sind.
 /// [initialLocation] legt fest, auf welcher Seite die App startet.
-Future<Widget> buildTestApp({String? initialLocation}) async {
+/// [overrides] werden zusätzlich an `ProviderScope.overrides` angehängt,
+/// z. B. um ein Repository durch einen Fake zu ersetzen.
+Future<Widget> buildTestApp({
+  String? initialLocation,
+  List<Override> overrides = const [],
+}) async {
   TestWidgetsFlutterBinding.ensureInitialized()
       .platformDispatcher
       .localesTestValue = const [
@@ -34,6 +40,7 @@ Future<Widget> buildTestApp({String? initialLocation}) async {
       initialLocationProvider.overrideWithValue(
         initialLocation ?? AppRoute.home.path,
       ),
+      ...overrides,
     ],
     child: const App(),
   );
