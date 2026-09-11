@@ -3,12 +3,13 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/l10n/l10n.dart';
 import '../../../core/network/network.dart';
+import '../../../core/theme/theme.dart';
 import '../../../core/widgets/content_width.dart';
 import '../application/household_provider.dart';
 import 'widgets/join_or_create_view.dart';
 import 'widgets/my_household_view.dart';
 
-/// Eigener Haushalt oder Anlegen/Beitreten, wenn noch keiner da ist.
+/// Alle eigenen Haushalte als Karten, darunter immer Anlegen/Beitreten.
 class HouseholdScreen extends ConsumerWidget {
   const HouseholdScreen({super.key});
 
@@ -41,10 +42,27 @@ class HouseholdScreen extends ConsumerWidget {
             ),
           ),
           data: (list) {
-            final mine = ref.watch(myHouseholdProvider);
-            return mine != null
-                ? MyHouseholdView(household: mine)
-                : JoinOrCreateView(households: list);
+            final mine = ref.watch(myHouseholdsProvider);
+            final others = [
+              for (final h in list)
+                if (!h.isMine) h,
+            ];
+            // Column statt ListView: alles wird gebaut, auch was erst nach
+            // dem Scrollen sichtbar ist. Der Inhalt ist kurz, die Lazy-Liste
+            // lohnt nicht.
+            return SingleChildScrollView(
+              padding: const EdgeInsets.all(AppSpacing.md),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  for (final h in mine) ...[
+                    MyHouseholdView(household: h),
+                    const SizedBox(height: AppSpacing.lg),
+                  ],
+                  JoinOrCreateView(households: others),
+                ],
+              ),
+            );
           },
         ),
       ),

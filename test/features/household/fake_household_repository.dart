@@ -14,6 +14,7 @@ class FakeHouseholdRepository implements HouseholdRepository {
     Map<String, List<JoinRequest>>? requests,
     Map<String, String>? codes,
     this.error,
+    this.membersError,
   }) : households = households ?? [],
        membersByHousehold = members ?? {},
        requests = requests ?? {},
@@ -24,6 +25,10 @@ class FakeHouseholdRepository implements HouseholdRepository {
   Map<String, List<JoinRequest>> requests;
   Map<String, String> codes;
   Object? error;
+
+  /// Wirft nur in [members], damit der Ladefehler der Mitgliederliste
+  /// getrennt vom Rest testbar ist.
+  Object? membersError;
   final List<String> calls = [];
 
   @override
@@ -155,6 +160,7 @@ class FakeHouseholdRepository implements HouseholdRepository {
   @override
   Future<List<HouseholdMember>> members(String hid) async {
     calls.add('members:$hid');
+    if (membersError != null) throw membersError!;
     if (error != null) throw error!;
     return membersByHousehold[hid] ?? [];
   }

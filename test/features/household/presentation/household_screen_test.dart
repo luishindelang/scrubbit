@@ -53,7 +53,7 @@ void main() {
       await pump(tester, fake);
 
       expect(find.text('Neuen Haushalt anlegen'), findsOneWidget);
-      expect(find.text('Haushalt beitreten'), findsOneWidget);
+      expect(find.text('Andere Haushalte'), findsOneWidget);
       expect(find.text('WG Offen'), findsOneWidget);
       expect(find.text('3 Mitglieder'), findsOneWidget);
       expect(find.text('WG Anfrage'), findsOneWidget);
@@ -120,7 +120,7 @@ void main() {
     expect(find.text('Meine WG'), findsOneWidget);
     expect(find.text('Besitzer'), findsOneWidget);
     expect(find.text('Verlassen'), findsOneWidget);
-    expect(find.text('Neuen Haushalt anlegen'), findsNothing);
+    expect(find.text('Neuen Haushalt anlegen'), findsOneWidget);
   });
 
   testWidgets('Verlassen ruft leave', (tester) async {
@@ -247,7 +247,7 @@ void main() {
     );
     await pump(tester, fake);
 
-    expect(find.text('Einladungs-Code'), findsOneWidget);
+    expect(find.text('Mitglied hinzufügen'), findsOneWidget);
     expect(find.text('ABCDEF12'), findsOneWidget);
     expect(find.text('Mitglieder'), findsOneWidget);
     expect(find.text('Anna'), findsOneWidget);
@@ -417,7 +417,7 @@ void main() {
     );
     await pump(tester, fake);
 
-    expect(find.text('Einladungs-Code'), findsNothing);
+    expect(find.text('Mitglied hinzufügen'), findsNothing);
     expect(find.text('Anna'), findsOneWidget);
     expect(find.text('Bob'), findsOneWidget);
     expect(find.text('Verlassen'), findsOneWidget);
@@ -445,5 +445,114 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(fake.calls, contains('withdrawRequest:req-1'));
+  });
+
+  testWidgets('zwei eigene Haushalte zeigen zwei Karten', (tester) async {
+    final fake = FakeHouseholdRepository(
+      households: [
+        Household(
+          id: 'h1',
+          name: 'WG Eins',
+          joinMode: HouseholdJoinMode.open,
+          memberCount: 2,
+          myStatus: MembershipStatus.owner,
+        ),
+        Household(
+          id: 'h2',
+          name: 'WG Zwei',
+          joinMode: HouseholdJoinMode.open,
+          memberCount: 3,
+          myStatus: MembershipStatus.member,
+        ),
+      ],
+    );
+    await pump(tester, fake);
+
+    expect(find.text('WG Eins'), findsOneWidget);
+    expect(find.text('WG Zwei'), findsOneWidget);
+    expect(find.text('Besitzer'), findsOneWidget);
+    expect(find.text('Mitglied'), findsOneWidget);
+  });
+
+  testWidgets(
+    'mit Haushalt: andere Haushalte stehen darunter, eigener nicht in der Liste',
+    (tester) async {
+      final fake = FakeHouseholdRepository(
+        households: [
+          Household(
+            id: 'own-1',
+            name: 'Meine WG',
+            joinMode: HouseholdJoinMode.open,
+            memberCount: 2,
+            myStatus: MembershipStatus.owner,
+          ),
+          Household(
+            id: 'foreign-1',
+            name: 'Fremde WG',
+            joinMode: HouseholdJoinMode.request,
+            memberCount: 5,
+            myStatus: MembershipStatus.none,
+          ),
+        ],
+      );
+      await pump(tester, fake);
+
+      expect(find.text('Meine WG'), findsOneWidget);
+      expect(find.text('Fremde WG'), findsOneWidget);
+      expect(find.widgetWithText(OutlinedButton, 'Anfragen'), findsOneWidget);
+      expect(find.text('Andere Haushalte'), findsOneWidget);
+    },
+  );
+
+  testWidgets('mit Haushalt: Anfragen aus der Liste ruft request', (
+    tester,
+  ) async {
+    final fake = FakeHouseholdRepository(
+      households: [
+        Household(
+          id: 'own-1',
+          name: 'Meine WG',
+          joinMode: HouseholdJoinMode.open,
+          memberCount: 2,
+          myStatus: MembershipStatus.owner,
+        ),
+        Household(
+          id: 'foreign-1',
+          name: 'Fremde WG',
+          joinMode: HouseholdJoinMode.request,
+          memberCount: 5,
+          myStatus: MembershipStatus.none,
+        ),
+      ],
+    );
+    await pump(tester, fake);
+
+    await tester.ensureVisible(find.widgetWithText(OutlinedButton, 'Anfragen'));
+    await tester.tap(find.widgetWithText(OutlinedButton, 'Anfragen'));
+    await tester.pumpAndSettle();
+
+    expect(fake.calls, contains('request:foreign-1'));
+    expect(find.text('Angefragt'), findsOneWidget);
+  });
+
+  testWidgets('Fehler beim Laden der Mitglieder zeigt Text in der Karte', (
+    tester,
+  ) async {
+    final fake = FakeHouseholdRepository(
+      households: [
+        Household(
+          id: 'h1',
+          name: 'Meine WG',
+          joinMode: HouseholdJoinMode.open,
+          memberCount: 2,
+          myStatus: MembershipStatus.member,
+        ),
+      ],
+      membersError: const ServerException('kaputt'),
+    );
+    await pump(tester, fake);
+
+    expect(find.text('Meine WG'), findsOneWidget);
+    expect(find.text('kaputt'), findsOneWidget);
   });
 }

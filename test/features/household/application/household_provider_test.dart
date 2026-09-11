@@ -17,38 +17,41 @@ void main() {
     return container;
   }
 
-  test('myHouseholdProvider liefert den eigenen Haushalt oder null', () async {
-    final own = Household(
-      id: '1',
-      name: 'WG Nord',
-      joinMode: HouseholdJoinMode.open,
-      memberCount: 2,
-      myStatus: MembershipStatus.owner,
-    );
-    final other = Household(
-      id: '2',
-      name: 'WG Süd',
-      joinMode: HouseholdJoinMode.open,
-      memberCount: 4,
-      myStatus: MembershipStatus.none,
-    );
-    final fake = FakeHouseholdRepository(households: [other, own]);
-    final container = buildContainer(fake);
-    final sub = container.listen(householdsProvider, (prev, next) {});
-    addTearDown(sub.close);
+  test(
+    'myHouseholdsProvider liefert alle eigenen Haushalte in Reihenfolge',
+    () async {
+      final owned = Household(
+        id: '1',
+        name: 'WG Eins',
+        joinMode: HouseholdJoinMode.open,
+        memberCount: 2,
+        myStatus: MembershipStatus.owner,
+      );
+      final joined = Household(
+        id: '2',
+        name: 'WG Zwei',
+        joinMode: HouseholdJoinMode.open,
+        memberCount: 4,
+        myStatus: MembershipStatus.member,
+      );
+      final foreign = Household(
+        id: '3',
+        name: 'WG Fremd',
+        joinMode: HouseholdJoinMode.open,
+        memberCount: 1,
+        myStatus: MembershipStatus.none,
+      );
+      final fake = FakeHouseholdRepository(
+        households: [owned, joined, foreign],
+      );
+      final container = buildContainer(fake);
+      final sub = container.listen(householdsProvider, (prev, next) {});
+      addTearDown(sub.close);
+      await container.read(householdsProvider.future);
 
-    await container.read(householdsProvider.future);
-
-    expect(container.read(myHouseholdProvider), own);
-
-    final fakeWithoutOwn = FakeHouseholdRepository(households: [other]);
-    final container2 = buildContainer(fakeWithoutOwn);
-    final sub2 = container2.listen(householdsProvider, (prev, next) {});
-    addTearDown(sub2.close);
-    await container2.read(householdsProvider.future);
-
-    expect(container2.read(myHouseholdProvider), isNull);
-  });
+      expect(container.read(myHouseholdsProvider), [owned, joined]);
+    },
+  );
 
   test(
     'create ruft Repository mit getrimmtem Namen und lädt Liste neu',

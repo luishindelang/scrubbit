@@ -61,12 +61,30 @@ class HouseholdRepository {
             as String,
   );
 
+  // Zwei Abfragen statt Join: household_members und profiles zeigen beide
+  // nur auf auth.users, PostgREST kennt keine Verbindung zwischen ihnen.
   Future<List<HouseholdMember>> members(String householdId) => guard(() async {
     final rows = await _client
         .from('household_members')
-        .select('user_id, role, profiles(display_name)')
+        .select('user_id, role')
         .eq('household_id', householdId);
-    return [for (final row in rows) HouseholdMember.fromJson(row)];
+    final ids = [for (final row in rows) row['user_id'] as String];
+    final profiles = ids.isEmpty
+        ? const <Map<String, dynamic>>[]
+        : await _client
+              .from('profiles')
+              .select('id, display_name')
+              .inFilter('id', ids);
+    final names = {
+      for (final p in profiles) p['id'] as String: p['display_name'] as String,
+    };
+    return [
+      for (final row in rows)
+        HouseholdMember.fromJson({
+          ...row,
+          'display_name': names[row['user_id']],
+        }),
+    ];
   });
 
   Future<void> removeMember(String householdId, String userId) => guard(
