@@ -6,8 +6,9 @@ import '../../../../core/theme/theme.dart';
 import '../../application/household_provider.dart';
 import '../../data/household.dart';
 
-/// Ohne eigenen Haushalt: per Code beitreten, neu anlegen oder aus der
-/// Liste beitreten bzw. anfragen.
+/// Unterer Abschnitt des scrollenden Screens, immer sichtbar: per Code
+/// beitreten, neu anlegen oder einem der anderen Haushalte beitreten bzw.
+/// dort anfragen.
 class JoinOrCreateView extends ConsumerStatefulWidget {
   const JoinOrCreateView({super.key, required this.households});
 
@@ -37,71 +38,66 @@ class _JoinOrCreateViewState extends ConsumerState<JoinOrCreateView> {
     final titleStyle = Theme.of(context).textTheme.titleMedium;
     final busy = state.isLoading;
 
-    // Column statt ListView: alles wird gebaut, auch was erst nach dem
-    // Scrollen sichtbar ist. Der Inhalt ist kurz, die Lazy-Liste lohnt nicht.
-    return SingleChildScrollView(
-      padding: const EdgeInsets.all(AppSpacing.md),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Text(l10n.householdJoinByCodeTitle, style: titleStyle),
-          const SizedBox(height: AppSpacing.sm),
-          TextField(
-            controller: _code,
-            decoration: InputDecoration(hintText: l10n.householdCodeHint),
-            textCapitalization: TextCapitalization.characters,
-            textInputAction: TextInputAction.done,
-          ),
-          const SizedBox(height: AppSpacing.sm),
-          FilledButton(
-            onPressed: busy ? null : () => controller.joinByCode(_code.text),
-            child: Text(l10n.householdJoinButton),
-          ),
-          const SizedBox(height: AppSpacing.lg),
-          Text(l10n.householdCreateTitle, style: titleStyle),
-          const SizedBox(height: AppSpacing.sm),
-          TextField(
-            controller: _name,
-            decoration: InputDecoration(hintText: l10n.householdNameHint),
-            textInputAction: TextInputAction.done,
-          ),
-          const SizedBox(height: AppSpacing.sm),
-          SegmentedButton<HouseholdJoinMode>(
-            segments: [
-              ButtonSegment(
-                value: HouseholdJoinMode.open,
-                label: Text(l10n.householdJoinModeOpen),
-              ),
-              ButtonSegment(
-                value: HouseholdJoinMode.request,
-                label: Text(l10n.householdJoinModeRequest),
-              ),
-            ],
-            selected: {_joinMode},
-            onSelectionChanged: (selection) =>
-                setState(() => _joinMode = selection.first),
-          ),
-          const SizedBox(height: AppSpacing.sm),
-          FilledButton(
-            onPressed: busy
-                ? null
-                : () => controller.create(_name.text, _joinMode),
-            child: Text(l10n.householdCreateButton),
-          ),
-          const SizedBox(height: AppSpacing.lg),
-          Text(l10n.householdJoinTitle, style: titleStyle),
-          const SizedBox(height: AppSpacing.sm),
-          if (widget.households.isEmpty)
-            Text(l10n.householdsEmpty)
-          else
-            for (final h in widget.households)
-              ListTile(
-                title: Text(h.name),
-                subtitle: Text(l10n.householdMembers(h.memberCount)),
-                trailing: _JoinAction(household: h, busy: busy),
-              ),
-        ],
-      ),
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Text(l10n.householdJoinByCodeTitle, style: titleStyle),
+        const SizedBox(height: AppSpacing.sm),
+        TextField(
+          controller: _code,
+          decoration: InputDecoration(hintText: l10n.householdCodeHint),
+          textCapitalization: TextCapitalization.characters,
+          textInputAction: TextInputAction.done,
+        ),
+        const SizedBox(height: AppSpacing.sm),
+        FilledButton(
+          onPressed: busy ? null : () => controller.joinByCode(_code.text),
+          child: Text(l10n.householdJoinButton),
+        ),
+        const SizedBox(height: AppSpacing.lg),
+        Text(l10n.householdCreateTitle, style: titleStyle),
+        const SizedBox(height: AppSpacing.sm),
+        TextField(
+          controller: _name,
+          decoration: InputDecoration(hintText: l10n.householdNameHint),
+          textInputAction: TextInputAction.done,
+        ),
+        const SizedBox(height: AppSpacing.sm),
+        SegmentedButton<HouseholdJoinMode>(
+          segments: [
+            ButtonSegment(
+              value: HouseholdJoinMode.open,
+              label: Text(l10n.householdJoinModeOpen),
+            ),
+            ButtonSegment(
+              value: HouseholdJoinMode.request,
+              label: Text(l10n.householdJoinModeRequest),
+            ),
+          ],
+          selected: {_joinMode},
+          onSelectionChanged: (selection) =>
+              setState(() => _joinMode = selection.first),
+        ),
+        const SizedBox(height: AppSpacing.sm),
+        FilledButton(
+          onPressed: busy
+              ? null
+              : () => controller.create(_name.text, _joinMode),
+          child: Text(l10n.householdCreateButton),
+        ),
+        const SizedBox(height: AppSpacing.lg),
+        Text(l10n.householdOthersTitle, style: titleStyle),
+        const SizedBox(height: AppSpacing.sm),
+        if (widget.households.isEmpty)
+          Text(l10n.householdsEmpty)
+        else
+          for (final h in widget.households)
+            ListTile(
+              title: Text(h.name),
+              subtitle: Text(l10n.householdMembers(h.memberCount)),
+              trailing: _JoinAction(household: h, busy: busy),
+            ),
+      ],
     );
   }
 }

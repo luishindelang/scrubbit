@@ -7,8 +7,9 @@ import '../../../../core/theme/theme.dart';
 import '../../application/household_provider.dart';
 import '../../data/household.dart';
 
-/// Der eigene Haushalt: Karte mit Rolle, für den Owner Code, Mitglieder
-/// und offene Anfragen, für Mitglieder nur die Mitgliederliste.
+/// Ein eigener Haushalt als Abschnitt im scrollenden Screen: Karte mit Rolle,
+/// für den Owner Code, Mitglieder und offene Anfragen, für Mitglieder nur
+/// die Mitgliederliste.
 class MyHouseholdView extends ConsumerWidget {
   const MyHouseholdView({super.key, required this.household});
 
@@ -21,64 +22,57 @@ class MyHouseholdView extends ConsumerWidget {
     final isOwner = household.myStatus == MembershipStatus.owner;
     final titleStyle = Theme.of(context).textTheme.titleMedium;
 
-    // Column statt ListView: alles wird gebaut, auch was erst nach dem
-    // Scrollen sichtbar ist. Der Inhalt ist kurz, die Lazy-Liste lohnt nicht.
-    return SingleChildScrollView(
-      padding: const EdgeInsets.all(AppSpacing.md),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Card(
-            child: Padding(
-              padding: const EdgeInsets.all(AppSpacing.md),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    household.name,
-                    style: Theme.of(context).textTheme.titleLarge,
-                  ),
-                  const SizedBox(height: AppSpacing.xs),
-                  Text(
-                    isOwner
-                        ? l10n.householdRoleOwner
-                        : l10n.householdRoleMember,
-                  ),
-                  const SizedBox(height: AppSpacing.md),
-                  OutlinedButton(
-                    onPressed: busy
-                        ? null
-                        : () => ref
-                              .read(householdControllerProvider.notifier)
-                              .leave(household.id),
-                    child: Text(l10n.householdLeaveButton),
-                  ),
-                ],
-              ),
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Card(
+          child: Padding(
+            padding: const EdgeInsets.all(AppSpacing.md),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  household.name,
+                  style: Theme.of(context).textTheme.titleLarge,
+                ),
+                const SizedBox(height: AppSpacing.xs),
+                Text(
+                  isOwner ? l10n.householdRoleOwner : l10n.householdRoleMember,
+                ),
+                const SizedBox(height: AppSpacing.md),
+                OutlinedButton(
+                  onPressed: busy
+                      ? null
+                      : () => ref
+                            .read(householdControllerProvider.notifier)
+                            .leave(household.id),
+                  child: Text(l10n.householdLeaveButton),
+                ),
+              ],
             ),
           ),
-          if (isOwner) ...[
-            const SizedBox(height: AppSpacing.lg),
-            Text(l10n.householdCodeTitle, style: titleStyle),
-            const SizedBox(height: AppSpacing.sm),
-            _CodeSection(householdId: household.id, busy: busy),
-          ],
+        ),
+        if (isOwner) ...[
           const SizedBox(height: AppSpacing.lg),
-          Text(l10n.householdMembersTitle, style: titleStyle),
+          Text(l10n.householdAddMemberTitle, style: titleStyle),
           const SizedBox(height: AppSpacing.sm),
-          _MembersSection(
-            householdId: household.id,
-            canRemove: isOwner,
-            busy: busy,
-          ),
-          if (isOwner) ...[
-            const SizedBox(height: AppSpacing.lg),
-            Text(l10n.householdRequestsTitle, style: titleStyle),
-            const SizedBox(height: AppSpacing.sm),
-            _RequestsSection(householdId: household.id, busy: busy),
-          ],
+          _CodeSection(householdId: household.id, busy: busy),
         ],
-      ),
+        const SizedBox(height: AppSpacing.lg),
+        Text(l10n.householdMembersTitle, style: titleStyle),
+        const SizedBox(height: AppSpacing.sm),
+        _MembersSection(
+          householdId: household.id,
+          canRemove: isOwner,
+          busy: busy,
+        ),
+        if (isOwner) ...[
+          const SizedBox(height: AppSpacing.lg),
+          Text(l10n.householdRequestsTitle, style: titleStyle),
+          const SizedBox(height: AppSpacing.sm),
+          _RequestsSection(householdId: household.id, busy: busy),
+        ],
+      ],
     );
   }
 }

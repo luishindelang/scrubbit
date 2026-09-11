@@ -15,13 +15,13 @@ final householdsProvider = FutureProvider.autoDispose<List<Household>>((ref) {
   return ref.watch(householdRepositoryProvider).list();
 });
 
-/// Der Haushalt, in dem der Nutzer Mitglied oder Besitzer ist, sonst null.
-final myHouseholdProvider = Provider.autoDispose<Household?>((ref) {
+/// Alle Haushalte, in denen der Nutzer Mitglied oder Besitzer ist.
+final myHouseholdsProvider = Provider.autoDispose<List<Household>>((ref) {
   final households = ref.watch(householdsProvider).value ?? const [];
-  for (final h in households) {
-    if (h.isMine) return h;
-  }
-  return null;
+  return [
+    for (final h in households)
+      if (h.isMine) h,
+  ];
 });
 
 final householdMembersProvider = FutureProvider.autoDispose
@@ -90,32 +90,35 @@ class HouseholdController extends Notifier<AsyncValue<void>> {
 
   HouseholdRepository get _repository => ref.read(householdRepositoryProvider);
 
-  // [householdId]: welcher Haushalt betroffen ist; ohne Angabe der eigene.
+  // [householdId]: welcher Haushalt betroffen ist; ohne Angabe alle eigenen.
   Future<void> _run(
     Future<void> Function() action, {
     String? householdId,
   }) async {
     state = const AsyncLoading();
     state = await AsyncValue.guard(action);
-    // Jede Aktion ändert die Liste, den eigenen Status oder Details des
+    // Jede Aktion ändert die Liste, den eigenen Status oder Details eines
     // eigenen Haushalts. Nach dem invalidate sofort lesen, sonst lädt
     // Riverpod erst im nächsten Event-Loop-Durchlauf; wer die Aktion
     // awaitet, soll die frischen Daten schon sehen. Ladefehler zeigt der
     // Screen über die jeweiligen Provider.
-    final id = householdId ?? ref.read(myHouseholdProvider)?.id;
+    final ids = householdId != null
+        ? [householdId]
+        : [for (final h in ref.read(myHouseholdsProvider)) h.id];
     ref.invalidate(householdsProvider);
     ref.read(householdsProvider);
     ref.invalidate(householdMembersProvider);
     ref.invalidate(householdRequestsProvider);
     ref.invalidate(householdCodeProvider);
-    if (id == null) return;
     // Nur neu laden, was gerade jemand anzeigt.
-    for (final provider in [
-      householdMembersProvider(id),
-      householdRequestsProvider(id),
-      householdCodeProvider(id),
-    ]) {
-      if (ref.exists(provider)) ref.read(provider);
+    for (final id in ids) {
+      for (final provider in [
+        householdMembersProvider(id),
+        householdRequestsProvider(id),
+        householdCodeProvider(id),
+      ]) {
+        if (ref.exists(provider)) ref.read(provider);
+      }
     }
   }
 }
