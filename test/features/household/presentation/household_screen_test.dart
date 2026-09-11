@@ -534,4 +534,25 @@ void main() {
     expect(fake.calls, contains('request:foreign-1'));
     expect(find.text('Angefragt'), findsOneWidget);
   });
+
+  testWidgets('Fehler beim Laden der Mitglieder zeigt Text in der Karte', (
+    tester,
+  ) async {
+    final fake = FakeHouseholdRepository(
+      households: [
+        Household(
+          id: 'h1',
+          name: 'Meine WG',
+          joinMode: HouseholdJoinMode.open,
+          memberCount: 2,
+          myStatus: MembershipStatus.member,
+        ),
+      ],
+      membersError: const ServerException('kaputt'),
+    );
+    await pump(tester, fake);
+
+    expect(find.text('Meine WG'), findsOneWidget);
+    expect(find.text('kaputt'), findsOneWidget);
+  });
 }
