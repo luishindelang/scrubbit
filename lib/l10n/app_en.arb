@@ -71,6 +71,8 @@
   "themePreviewSecondary": "Secondary button",
   "themePreviewTertiary": "Tertiary button",
   "themePreviewError": "Error text",
+  "themePreviewBody": "Body text in the default style.",
+  "themePreviewSubtitle": "With subtitle",
 
   "languageSection": "Language",
   "languageSystem": "System",
