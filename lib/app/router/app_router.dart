@@ -9,6 +9,7 @@ import '../../features/home/presentation/home_screen.dart';
 import '../../features/household/presentation/household_screen.dart';
 import '../../features/not_found/presentation/not_found_screen.dart';
 import '../../features/settings/presentation/settings_screen.dart';
+import '../../features/settings/presentation/themes_screen.dart';
 import 'routes.dart';
 
 /// Startpfad. In Tests überschreiben, um direkt auf einer Seite zu landen.
@@ -62,6 +63,11 @@ final routerProvider = Provider<GoRouter>((ref) {
                 path: 'household',
                 name: AppRoute.household.name,
                 builder: (context, state) => const HouseholdScreen(),
+              ),
+              GoRoute(
+                path: 'themes',
+                name: AppRoute.themes.name,
+                builder: (context, state) => const ThemesScreen(),
               ),
             ],
           ),

@@ -28,6 +28,18 @@
   "themeLight": "Light",
   "themeDark": "Dark",
 
+  "themesTitle": "Themes",
+  "themeDefaultName": "Default",
+  "themeNew": "New theme",
+  "themeEdit": "Edit",
+  "themeDelete": "Delete",
+  "themeNameHint": "Name",
+  "themeNameRequired": "Please enter a name.",
+  "themeColorLabel": "Color",
+  "themeHexHint": "Hex, e.g. 3F51B5",
+  "themeHexInvalid": "Invalid color.",
+  "themeSave": "Save",
+
   "languageSection": "Language",
   "languageSystem": "System",
   "languageDe": "Deutsch",

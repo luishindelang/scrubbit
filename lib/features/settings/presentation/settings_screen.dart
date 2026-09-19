@@ -51,6 +51,13 @@ class SettingsScreen extends ConsumerWidget {
               onSelectionChanged: (selection) =>
                   ref.read(themeModeProvider.notifier).set(selection.first),
             ),
+            const SizedBox(height: AppSpacing.sm),
+            ListTile(
+              leading: const Icon(Icons.palette_outlined),
+              title: Text(l10n.themesTitle),
+              trailing: const Icon(Icons.chevron_right),
+              onTap: () => context.goNamed(AppRoute.themes.name),
+            ),
             const SizedBox(height: AppSpacing.lg),
             Text(l10n.languageSection, style: titleStyle),
             const SizedBox(height: AppSpacing.sm),

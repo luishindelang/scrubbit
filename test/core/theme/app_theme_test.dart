@@ -38,4 +38,16 @@ void main() {
       expect(theme.inputDecorationTheme.filled, isTrue);
     }
   });
+
+  test('fromSeed baut Theme aus der Seed-Farbe', () {
+    final light = AppTheme.fromSeed(Colors.red, Brightness.light);
+    final dark = AppTheme.fromSeed(Colors.red, Brightness.dark);
+
+    expect(
+      light.colorScheme.primary,
+      isNot(AppTheme.light.colorScheme.primary),
+    );
+    expect(light.brightness, Brightness.light);
+    expect(dark.brightness, Brightness.dark);
+  });
 }

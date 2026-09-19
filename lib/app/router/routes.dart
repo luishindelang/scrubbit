@@ -4,6 +4,7 @@ enum AppRoute {
   home('/'),
   settings('/settings'),
   household('/settings/household'),
+  themes('/settings/themes'),
   login('/login');
 
   const AppRoute(this.path);

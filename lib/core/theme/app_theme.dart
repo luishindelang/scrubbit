@@ -3,8 +3,9 @@ import 'package:flutter/material.dart';
 
 import 'app_spacing.dart';
 
-/// Zentrales Theme. Eine Seed-Farbe, daraus werden alle Farben abgeleitet.
-/// Neue App: nur [seedColor] ändern, bei Bedarf [fontFamily].
+/// Zentrales Theme. Aus einer Seed-Farbe werden alle Farben abgeleitet.
+/// [seedColor] ist der Standard; eigene Designs des Nutzers laufen über
+/// [fromSeed]. Neue App: [seedColor] ändern, bei Bedarf [fontFamily].
 ///
 /// Alle Material-Widgets werden hier eingestellt. Screens nutzen die normalen
 /// Flutter-Widgets ohne eigenes Styling. Kein Wrapper-Widget pro Komponente.
@@ -17,12 +18,12 @@ abstract final class AppTheme {
   /// Einheitliche Höhe für Knöpfe und Eingabefelder.
   static const double controlHeight = 48;
 
-  static ThemeData get light => _build(Brightness.light);
-  static ThemeData get dark => _build(Brightness.dark);
+  static ThemeData get light => fromSeed(seedColor, Brightness.light);
+  static ThemeData get dark => fromSeed(seedColor, Brightness.dark);
 
-  static ThemeData _build(Brightness brightness) {
+  static ThemeData fromSeed(Color seed, Brightness brightness) {
     final scheme = ColorScheme.fromSeed(
-      seedColor: seedColor,
+      seedColor: seed,
       brightness: brightness,
     );
 

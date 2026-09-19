@@ -28,6 +28,18 @@
   "themeLight": "Hell",
   "themeDark": "Dunkel",
 
+  "themesTitle": "Designs",
+  "themeDefaultName": "Standard",
+  "themeNew": "Neues Design",
+  "themeEdit": "Bearbeiten",
+  "themeDelete": "Löschen",
+  "themeNameHint": "Name",
+  "themeNameRequired": "Bitte einen Namen eingeben.",
+  "themeColorLabel": "Farbe",
+  "themeHexHint": "Hex, z. B. 3F51B5",
+  "themeHexInvalid": "Ungültige Farbe.",
+  "themeSave": "Speichern",
+
   "languageSection": "Sprache",
   "languageSystem": "System",
   "languageDe": "Deutsch",
