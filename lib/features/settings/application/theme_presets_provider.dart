@@ -1,5 +1,4 @@
 import 'dart:convert';
-import 'dart:ui';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -32,7 +31,7 @@ class ThemePresetsNotifier extends Notifier<ThemePresets> {
   static const _standard = ThemePreset(
     id: ThemePreset.defaultId,
     name: '',
-    seed: AppTheme.seedColor,
+    spec: ThemeSpec.standard,
   );
 
   @override
@@ -55,13 +54,13 @@ class ThemePresetsNotifier extends Notifier<ThemePresets> {
     await ref.read(preferencesProvider).setString(_activeKey, id);
   }
 
-  Future<ThemePreset> add(String name, Color seed) async {
+  Future<ThemePreset> add(String name, ThemeSpec spec) async {
     final trimmed = name.trim();
     if (trimmed.isEmpty) return state.active;
     final preset = ThemePreset(
       id: DateTime.now().microsecondsSinceEpoch.toString(),
       name: trimmed,
-      seed: seed,
+      spec: spec,
     );
     await _save([...state.presets, preset], activeId: preset.id);
     return preset;

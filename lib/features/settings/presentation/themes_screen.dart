@@ -19,14 +19,14 @@ class ThemesScreen extends ConsumerWidget {
 
     Future<void> create() async {
       final result = await ThemePresetDialog.show(context);
-      if (result != null) await notifier.add(result.name, result.seed);
+      if (result != null) await notifier.add(result.name, result.spec);
     }
 
     Future<void> edit(ThemePreset preset) async {
       final result = await ThemePresetDialog.show(context, initial: preset);
       if (result != null) {
         await notifier.update(
-          preset.copyWith(name: result.name, seed: result.seed),
+          preset.copyWith(name: result.name, spec: result.spec),
         );
       }
     }

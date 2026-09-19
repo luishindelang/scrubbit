@@ -2,10 +2,12 @@ import 'package:flutter/cupertino.dart' show CupertinoPageTransitionsBuilder;
 import 'package:flutter/material.dart';
 
 import 'app_spacing.dart';
+import 'theme_spec.dart';
 
-/// Zentrales Theme. Aus einer Seed-Farbe werden alle Farben abgeleitet.
-/// [seedColor] ist der Standard; eigene Designs des Nutzers laufen über
-/// [fromSeed]. Neue App: [seedColor] ändern, bei Bedarf [fontFamily].
+/// Zentrales Theme. Aus einem [ThemeSpec] (Seed-Farbe, Ecken, Farbstil,
+/// Kontrast, Dichte, Akzent) wird alles abgeleitet; [fromSpec] ist der Kern,
+/// [fromSeed] die Kurzform mit Standardwerten. Neue App: [seedColor] ändern,
+/// bei Bedarf [fontFamily].
 ///
 /// Alle Material-Widgets werden hier eingestellt. Screens nutzen die normalen
 /// Flutter-Widgets ohne eigenes Styling. Kein Wrapper-Widget pro Komponente.
@@ -21,11 +23,19 @@ abstract final class AppTheme {
   static ThemeData get light => fromSeed(seedColor, Brightness.light);
   static ThemeData get dark => fromSeed(seedColor, Brightness.dark);
 
-  static ThemeData fromSeed(Color seed, Brightness brightness) {
+  static ThemeData fromSeed(Color seed, Brightness brightness) =>
+      fromSpec(ThemeSpec(seed: seed), brightness);
+
+  static ThemeData fromSpec(ThemeSpec spec, Brightness brightness) {
     final scheme = ColorScheme.fromSeed(
-      seedColor: seed,
+      seedColor: spec.seed,
       brightness: brightness,
-    );
+      dynamicSchemeVariant: _variantOf(spec.variant),
+      contrastLevel: spec.contrast.level,
+    ).copyWith(secondary: spec.accent);
+    final radiusSm = AppRadius.sm * spec.radius.factor;
+    final radiusMd = AppRadius.md * spec.radius.factor;
+    final radiusLg = AppRadius.lg * spec.radius.factor;
 
     final base = ThemeData(
       colorScheme: scheme,
@@ -34,13 +44,13 @@ abstract final class AppTheme {
     );
 
     final shapeSm = RoundedRectangleBorder(
-      borderRadius: BorderRadius.circular(AppRadius.sm),
+      borderRadius: BorderRadius.circular(radiusSm),
     );
     final shapeMd = RoundedRectangleBorder(
-      borderRadius: BorderRadius.circular(AppRadius.md),
+      borderRadius: BorderRadius.circular(radiusMd),
     );
     final shapeLg = RoundedRectangleBorder(
-      borderRadius: BorderRadius.circular(AppRadius.lg),
+      borderRadius: BorderRadius.circular(radiusLg),
     );
     const controlSize = Size.fromHeight(controlHeight);
 
@@ -48,19 +58,19 @@ abstract final class AppTheme {
       filled: true,
       fillColor: scheme.surfaceContainerHighest,
       border: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(AppRadius.md),
+        borderRadius: BorderRadius.circular(radiusMd),
         borderSide: BorderSide.none,
       ),
       focusedBorder: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(AppRadius.md),
+        borderRadius: BorderRadius.circular(radiusMd),
         borderSide: BorderSide(color: scheme.primary, width: 2),
       ),
       errorBorder: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(AppRadius.md),
+        borderRadius: BorderRadius.circular(radiusMd),
         borderSide: BorderSide(color: scheme.error),
       ),
       focusedErrorBorder: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(AppRadius.md),
+        borderRadius: BorderRadius.circular(radiusMd),
         borderSide: BorderSide(color: scheme.error, width: 2),
       ),
       contentPadding: const EdgeInsets.symmetric(
@@ -72,7 +82,7 @@ abstract final class AppTheme {
     return base.copyWith(
       // ---------- Grundlagen ----------
       scaffoldBackgroundColor: scheme.surface,
-      visualDensity: VisualDensity.standard,
+      visualDensity: _densityOf(spec.density),
       pageTransitionsTheme: const PageTransitionsTheme(
         builders: {
           TargetPlatform.android: PredictiveBackPageTransitionsBuilder(),
@@ -141,7 +151,7 @@ abstract final class AppTheme {
       ),
       checkboxTheme: CheckboxThemeData(
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(AppRadius.sm / 2),
+          borderRadius: BorderRadius.circular(radiusSm / 2),
         ),
       ),
       sliderTheme: const SliderThemeData(
@@ -164,10 +174,8 @@ abstract final class AppTheme {
         elevation: 0,
         backgroundColor: scheme.surfaceContainerLow,
         showDragHandle: true,
-        shape: const RoundedRectangleBorder(
-          borderRadius: BorderRadius.vertical(
-            top: Radius.circular(AppRadius.lg),
-          ),
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.vertical(top: Radius.circular(radiusLg)),
         ),
       ),
       snackBarTheme: SnackBarThemeData(
@@ -188,7 +196,7 @@ abstract final class AppTheme {
       tooltipTheme: TooltipThemeData(
         decoration: BoxDecoration(
           color: scheme.inverseSurface,
-          borderRadius: BorderRadius.circular(AppRadius.sm),
+          borderRadius: BorderRadius.circular(radiusSm),
         ),
         textStyle: base.textTheme.bodySmall?.copyWith(
           color: scheme.onInverseSurface,
@@ -236,9 +244,9 @@ abstract final class AppTheme {
       drawerTheme: DrawerThemeData(
         elevation: 0,
         backgroundColor: scheme.surfaceContainerLow,
-        shape: const RoundedRectangleBorder(
+        shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.horizontal(
-            right: Radius.circular(AppRadius.lg),
+            right: Radius.circular(radiusLg),
           ),
         ),
       ),
@@ -255,4 +263,19 @@ abstract final class AppTheme {
       ),
     );
   }
+
+  static DynamicSchemeVariant _variantOf(ThemeVariant variant) =>
+      switch (variant) {
+        ThemeVariant.classic => DynamicSchemeVariant.tonalSpot,
+        ThemeVariant.vibrant => DynamicSchemeVariant.vibrant,
+        ThemeVariant.expressive => DynamicSchemeVariant.expressive,
+        ThemeVariant.neutral => DynamicSchemeVariant.neutral,
+        ThemeVariant.monochrome => DynamicSchemeVariant.monochrome,
+      };
+
+  static VisualDensity _densityOf(ThemeDensity density) => switch (density) {
+    ThemeDensity.compact => VisualDensity.compact,
+    ThemeDensity.standard => VisualDensity.standard,
+    ThemeDensity.comfortable => VisualDensity.comfortable,
+  };
 }
