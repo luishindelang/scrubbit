@@ -83,6 +83,26 @@ abstract final class AppTheme {
       // ---------- Grundlagen ----------
       scaffoldBackgroundColor: scheme.surface,
       visualDensity: _densityOf(spec.density),
+      splashFactory: InkSparkle.splashFactory,
+      textTheme: base.textTheme.copyWith(
+        headlineLarge: base.textTheme.headlineLarge?.copyWith(
+          fontWeight: FontWeight.w600,
+          letterSpacing: -0.5,
+        ),
+        headlineMedium: base.textTheme.headlineMedium?.copyWith(
+          fontWeight: FontWeight.w600,
+          letterSpacing: -0.5,
+        ),
+        headlineSmall: base.textTheme.headlineSmall?.copyWith(
+          fontWeight: FontWeight.w600,
+        ),
+        titleLarge: base.textTheme.titleLarge?.copyWith(
+          fontWeight: FontWeight.w600,
+        ),
+        titleMedium: base.textTheme.titleMedium?.copyWith(
+          fontWeight: FontWeight.w600,
+        ),
+      ),
       pageTransitionsTheme: const PageTransitionsTheme(
         builders: {
           TargetPlatform.android: PredictiveBackPageTransitionsBuilder(),
@@ -95,9 +115,14 @@ abstract final class AppTheme {
       appBarTheme: AppBarTheme(
         centerTitle: false,
         elevation: 0,
-        scrolledUnderElevation: 1,
+        scrolledUnderElevation: 0,
+        surfaceTintColor: Colors.transparent,
         backgroundColor: scheme.surface,
         foregroundColor: scheme.onSurface,
+        titleTextStyle: base.textTheme.titleLarge?.copyWith(
+          color: scheme.onSurface,
+          fontWeight: FontWeight.w600,
+        ),
       ),
 
       // ---------- Knöpfe ----------
@@ -115,7 +140,7 @@ abstract final class AppTheme {
         style: OutlinedButton.styleFrom(
           minimumSize: controlSize,
           shape: shapeMd,
-          side: BorderSide(color: scheme.outline),
+          side: BorderSide(color: scheme.outlineVariant),
         ),
       ),
       textButtonTheme: TextButtonThemeData(
@@ -204,7 +229,9 @@ abstract final class AppTheme {
       ),
       chipTheme: ChipThemeData(
         shape: shapeSm,
-        side: BorderSide(color: scheme.outlineVariant),
+        side: BorderSide.none,
+        backgroundColor: scheme.surfaceContainerHigh,
+        selectedColor: scheme.secondaryContainer,
         labelPadding: const EdgeInsets.symmetric(horizontal: AppSpacing.xs),
       ),
       listTileTheme: ListTileThemeData(
@@ -227,7 +254,8 @@ abstract final class AppTheme {
       // ---------- Navigation ----------
       navigationBarTheme: NavigationBarThemeData(
         elevation: 0,
-        backgroundColor: scheme.surfaceContainer,
+        backgroundColor: scheme.surface,
+        surfaceTintColor: Colors.transparent,
         indicatorColor: scheme.secondaryContainer,
         labelBehavior: NavigationDestinationLabelBehavior.alwaysShow,
       ),
@@ -254,6 +282,8 @@ abstract final class AppTheme {
       // ---------- Rückmeldung ----------
       progressIndicatorTheme: ProgressIndicatorThemeData(
         color: scheme.primary,
+        strokeCap: StrokeCap.round,
+        borderRadius: BorderRadius.circular(radiusSm),
         linearTrackColor: scheme.surfaceContainerHighest,
         circularTrackColor: scheme.surfaceContainerHighest,
       ),

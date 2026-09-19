@@ -9,11 +9,11 @@
         "-d",
         "web-server",
         "--web-port",
-        "5555",
+        "5557",
         "--web-hostname",
         "127.0.0.1"
       ],
-      "port": 5555
+      "port": 5557
     }
   ]
 }
