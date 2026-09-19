@@ -71,6 +71,8 @@
   "themePreviewSecondary": "Sekundärer Knopf",
   "themePreviewTertiary": "Tertiärer Knopf",
   "themePreviewError": "Fehlertext",
+  "themePreviewBody": "Fließtext im Standard-Stil.",
+  "themePreviewSubtitle": "Mit Untertitel",
 
   "languageSection": "Sprache",
   "languageSystem": "System",

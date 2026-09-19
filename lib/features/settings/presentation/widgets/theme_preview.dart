@@ -32,7 +32,7 @@ class ThemePreview extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(l10n.themePreview, style: theme.textTheme.titleMedium),
-              Text(l10n.demoBody, style: theme.textTheme.bodyMedium),
+              Text(l10n.themePreviewBody, style: theme.textTheme.bodyMedium),
               const SizedBox(height: AppSpacing.sm),
               Row(
                 children: [
@@ -98,7 +98,7 @@ class ThemePreview extends StatelessWidget {
                     ListTile(
                       leading: const Icon(Icons.palette_outlined),
                       title: Text(l10n.themePreview),
-                      subtitle: Text(l10n.demoListSubtitle),
+                      subtitle: Text(l10n.themePreviewSubtitle),
                       trailing: Switch(value: true, onChanged: (_) {}),
                     ),
                     const Divider(),
