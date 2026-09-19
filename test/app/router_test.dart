@@ -31,6 +31,33 @@ void main() {
     );
   });
 
+  testWidgets('Route /settings/themes zeigt ThemesScreen', (tester) async {
+    await tester.pumpWidget(
+      await buildTestApp(initialLocation: AppRoute.themes.path),
+    );
+    await tester.pumpAndSettle();
+    expect(
+      find.descendant(of: find.byType(AppBar), matching: find.text('Designs')),
+      findsOneWidget,
+    );
+  });
+
+  testWidgets('Route /settings/themes/edit zeigt ThemeEditScreen', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      await buildTestApp(initialLocation: AppRoute.themeEdit.path),
+    );
+    await tester.pumpAndSettle();
+    expect(
+      find.descendant(
+        of: find.byType(AppBar),
+        matching: find.text('Design bearbeiten'),
+      ),
+      findsOneWidget,
+    );
+  });
+
   testWidgets('Zahnrad öffnet Einstellungen', (tester) async {
     await tester.pumpWidget(await buildTestApp());
     await tester.tap(find.byIcon(Icons.settings));

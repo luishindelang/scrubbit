@@ -75,7 +75,7 @@ Feature-first. `lib/features/<name>/{presentation,application,data,domain}/`, nu
 - `lib/app/` – `MaterialApp.router`, Router (`AppRoute`, `routerProvider`, `authRedirect()`).
 - `lib/core/` – config (`Env`), l10n (`context.l10n`), network (`supabaseProvider`, `AppException`, `guard()`), storage (`preferencesProvider`), theme (`AppTheme`, `AppSpacing`, `AppRadius`).
 - `lib/features/auth/` – Login: `AuthRepository`, `loginControllerProvider`, `LoginScreen`. Vorlage für Formular + Async-Aktion.
-- `lib/features/settings/` – Theme-Modus und Sprache, persistiert. Vorlage für Notifier mit Persistenz.
+- `lib/features/settings/` – Theme-Modus, Sprache und eigene Designs, persistiert. Vorlage für Notifier mit Persistenz.
 - `lib/features/home/` – Demo-Seite fürs Theme. In einer echten App ersetzen.
 - `lib/l10n/app_de.arb` (Vorlage), `app_en.arb`. Generiert nach `lib/l10n/generated/` (gitignored).
 - `test/` – spiegelt `lib/`. Einstieg `buildTestApp()` aus `test/test_app.dart`.

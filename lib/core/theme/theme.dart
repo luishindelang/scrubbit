@@ -2,3 +2,5 @@
 // `import 'package:flutter_template/core/theme/theme.dart';`
 export 'app_spacing.dart';
 export 'app_theme.dart';
+export 'theme_spec.dart';
+export 'hex_color.dart';
