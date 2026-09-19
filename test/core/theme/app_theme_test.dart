@@ -55,44 +55,104 @@ void main() {
       theme.filledButtonTheme.style!.shape!.resolve({})
           as RoundedRectangleBorder;
 
-  test('fromSpec skaliert die Ecken', () {
-    final square = AppTheme.fromSpec(
-      const ThemeSpec(seed: Colors.red, radius: ThemeRadius.square),
+  test('fromSpec skaliert die Ecken mit dem Regler', () {
+    final none = AppTheme.fromSpec(
+      const ThemeSpec(seed: Colors.red, radius: 0),
       Brightness.light,
     );
-    final medium = AppTheme.fromSpec(
-      const ThemeSpec(seed: Colors.red, radius: ThemeRadius.medium),
+    final normal = AppTheme.fromSpec(
+      const ThemeSpec(seed: Colors.red, radius: 0.5),
       Brightness.light,
     );
-    final large = AppTheme.fromSpec(
-      const ThemeSpec(seed: Colors.red, radius: ThemeRadius.large),
+    final pill = AppTheme.fromSpec(
+      const ThemeSpec(seed: Colors.red, radius: 1),
       Brightness.light,
     );
 
-    expect(filledButtonShape(square).borderRadius, BorderRadius.circular(0));
-    final mediumRadius = filledButtonShape(medium).borderRadius as BorderRadius;
-    final largeRadius = filledButtonShape(large).borderRadius as BorderRadius;
-    expect(largeRadius.topLeft.x, greaterThan(mediumRadius.topLeft.x));
+    expect(filledButtonShape(none).borderRadius, BorderRadius.circular(0));
+    expect(
+      filledButtonShape(normal).borderRadius,
+      BorderRadius.circular(AppRadius.md),
+    );
+    expect(
+      filledButtonShape(pill).borderRadius,
+      BorderRadius.circular(2 * AppRadius.md),
+    );
   });
 
-  test('fromSpec setzt die Dichte', () {
+  test('fromSpec setzt die Dichte aus dem Regler', () {
+    final normal = AppTheme.fromSpec(
+      const ThemeSpec(seed: Colors.red, density: 0.5),
+      Brightness.light,
+    );
+    final compact = AppTheme.fromSpec(
+      const ThemeSpec(seed: Colors.red, density: 0),
+      Brightness.light,
+    );
+
+    expect(normal.visualDensity, VisualDensity.standard);
+    expect(compact.visualDensity.vertical, -2);
+  });
+
+  test('fromSpec nutzt Farb-Overrides', () {
     final theme = AppTheme.fromSpec(
-      const ThemeSpec(seed: Colors.red, density: ThemeDensity.compact),
+      const ThemeSpec(
+        seed: Colors.blue,
+        primary: Colors.red,
+        secondary: Colors.green,
+        tertiary: Colors.orange,
+        surface: Colors.yellow,
+        error: Colors.purple,
+      ),
       Brightness.light,
     );
 
-    expect(theme.visualDensity, VisualDensity.compact);
+    expect(theme.colorScheme.primary, Colors.red);
+    expect(theme.colorScheme.secondary, Colors.green);
+    expect(theme.colorScheme.tertiary, Colors.orange);
+    expect(theme.colorScheme.surface, Colors.yellow);
+    expect(theme.colorScheme.error, Colors.purple);
   });
 
-  test('fromSpec: Farbstil und Kontrast ändern die Farben', () {
-    final classic = AppTheme.fromSpec(
-      const ThemeSpec(seed: Colors.red, variant: ThemeVariant.classic),
+  test('Farb-Overrides färben auch die Container-Farben', () {
+    final standard = AppTheme.light;
+
+    final primary = AppTheme.fromSpec(
+      const ThemeSpec(seed: AppTheme.seedColor, primary: Colors.red),
       Brightness.light,
     );
-    final monochrome = AppTheme.fromSpec(
-      const ThemeSpec(seed: Colors.red, variant: ThemeVariant.monochrome),
+    final secondary = AppTheme.fromSpec(
+      const ThemeSpec(seed: AppTheme.seedColor, secondary: Colors.red),
       Brightness.light,
     );
+    final tertiary = AppTheme.fromSpec(
+      const ThemeSpec(seed: AppTheme.seedColor, tertiary: Colors.red),
+      Brightness.light,
+    );
+    final error = AppTheme.fromSpec(
+      const ThemeSpec(seed: AppTheme.seedColor, error: Colors.red),
+      Brightness.light,
+    );
+
+    expect(
+      primary.colorScheme.primaryContainer,
+      isNot(standard.colorScheme.primaryContainer),
+    );
+    expect(
+      secondary.colorScheme.secondaryContainer,
+      isNot(standard.colorScheme.secondaryContainer),
+    );
+    expect(
+      tertiary.colorScheme.tertiaryContainer,
+      isNot(standard.colorScheme.tertiaryContainer),
+    );
+    expect(
+      error.colorScheme.errorContainer,
+      isNot(standard.colorScheme.errorContainer),
+    );
+  });
+
+  test('fromSpec: Kontrast ändert die Farben', () {
     final normal = AppTheme.fromSpec(
       const ThemeSpec(seed: Colors.red, contrast: ThemeContrast.normal),
       Brightness.light,
@@ -102,23 +162,103 @@ void main() {
       Brightness.light,
     );
 
-    expect(monochrome.colorScheme.primary, isNot(classic.colorScheme.primary));
     expect(high.colorScheme.primary, isNot(normal.colorScheme.primary));
   });
 
-  test('fromSpec nutzt die Akzentfarbe als Sekundärfarbe', () {
-    final withoutAccent = AppTheme.fromSpec(
-      const ThemeSpec(seed: Colors.blue),
+  test('fromSpec skaliert Knopfhöhe mit buttonPadding', () {
+    double heightFor(double buttonPadding) {
+      final theme = AppTheme.fromSpec(
+        ThemeSpec(seed: Colors.red, buttonPadding: buttonPadding),
+        Brightness.light,
+      );
+      return theme.filledButtonTheme.style!.minimumSize!.resolve({})!.height;
+    }
+
+    expect(heightFor(0.5), 48);
+    expect(heightFor(1), 60);
+    expect(heightFor(0), 36);
+  });
+
+  test('fromSpec skaliert Schrift', () {
+    final standardSize = AppTheme.light.textTheme.bodyMedium!.fontSize!;
+    final theme = AppTheme.fromSpec(
+      const ThemeSpec(seed: AppTheme.seedColor, textScale: 1.2),
       Brightness.light,
     );
-    final withAccent = AppTheme.fromSpec(
-      const ThemeSpec(seed: Colors.blue, accent: Colors.red),
+
+    expect(theme.textTheme.bodyMedium!.fontSize, 1.2 * standardSize);
+  });
+
+  test('fromSpec: Schatten schalten Elevation ein', () {
+    final withShadows = AppTheme.fromSpec(
+      const ThemeSpec(seed: Colors.red, shadows: true),
+      Brightness.light,
+    );
+    final withoutShadows = AppTheme.fromSpec(
+      const ThemeSpec(seed: Colors.red, shadows: false),
+      Brightness.light,
+    );
+
+    expect(withShadows.cardTheme.elevation, greaterThan(0));
+    expect(withoutShadows.cardTheme.elevation, 0);
+  });
+
+  test('Schatten wirken auch auf Knöpfe und Navigation', () {
+    final withShadows = AppTheme.fromSpec(
+      const ThemeSpec(seed: AppTheme.seedColor, shadows: true),
+      Brightness.light,
+    );
+    final withoutShadows = AppTheme.fromSpec(
+      const ThemeSpec(seed: AppTheme.seedColor, shadows: false),
       Brightness.light,
     );
 
     expect(
-      withAccent.colorScheme.secondary,
-      isNot(withoutAccent.colorScheme.secondary),
+      withShadows.elevatedButtonTheme.style!.elevation!.resolve({}),
+      greaterThan(0),
+    );
+    expect(withShadows.navigationBarTheme.elevation, greaterThan(0));
+    expect(withShadows.cardTheme.elevation, greaterThanOrEqualTo(2));
+
+    expect(withoutShadows.elevatedButtonTheme.style!.elevation!.resolve({}), 0);
+    expect(withoutShadows.navigationBarTheme.elevation, 0);
+    expect(withoutShadows.cardTheme.elevation, 0);
+  });
+
+  test('buttonPadding skaliert auch den SegmentedButton', () {
+    double heightFor(double buttonPadding) {
+      final theme = AppTheme.fromSpec(
+        ThemeSpec(seed: Colors.red, buttonPadding: buttonPadding),
+        Brightness.light,
+      );
+      return theme.segmentedButtonTheme.style!.minimumSize!.resolve({})!.height;
+    }
+
+    expect(heightFor(1), greaterThan(heightFor(0.5)));
+    expect(heightFor(0.5), AppTheme.controlHeight - AppSpacing.sm);
+  });
+
+  test('listPadding skaliert auch den ExpansionTile', () {
+    double horizontalPaddingFor(double listPadding) {
+      final theme = AppTheme.fromSpec(
+        ThemeSpec(seed: Colors.red, listPadding: listPadding),
+        Brightness.light,
+      );
+      return (theme.expansionTileTheme.tilePadding as EdgeInsets).horizontal;
+    }
+
+    expect(horizontalPaddingFor(1), greaterThan(horizontalPaddingFor(0.5)));
+    expect(horizontalPaddingFor(0.5), 2 * AppSpacing.md);
+  });
+
+  test('FAB nutzt die Tertiärfarbe', () {
+    expect(
+      AppTheme.light.floatingActionButtonTheme.backgroundColor,
+      AppTheme.light.colorScheme.tertiaryContainer,
+    );
+    expect(
+      AppTheme.light.floatingActionButtonTheme.foregroundColor,
+      AppTheme.light.colorScheme.onTertiaryContainer,
     );
   });
 

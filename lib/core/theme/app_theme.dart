@@ -4,8 +4,9 @@ import 'package:flutter/material.dart';
 import 'app_spacing.dart';
 import 'theme_spec.dart';
 
-/// Zentrales Theme. Aus einem [ThemeSpec] (Seed-Farbe, Ecken, Farbstil,
-/// Kontrast, Dichte, Akzent) wird alles abgeleitet; [fromSpec] ist der Kern,
+/// Zentrales Theme. Aus einem [ThemeSpec] (Seed- und Rollenfarben, Kontrast,
+/// Regler für Ecken, Dichte, Abstände und Schrift, Schatten) wird alles
+/// abgeleitet; [fromSpec] ist der Kern,
 /// [fromSeed] die Kurzform mit Standardwerten. Neue App: [seedColor] ändern,
 /// bei Bedarf [fontFamily].
 ///
@@ -27,21 +28,80 @@ abstract final class AppTheme {
       fromSpec(ThemeSpec(seed: seed), brightness);
 
   static ThemeData fromSpec(ThemeSpec spec, Brightness brightness) {
-    final scheme = ColorScheme.fromSeed(
+    final seeded = ColorScheme.fromSeed(
       seedColor: spec.seed,
       brightness: brightness,
-      dynamicSchemeVariant: _variantOf(spec.variant),
       contrastLevel: spec.contrast.level,
-    ).copyWith(secondary: spec.accent);
-    final radiusSm = AppRadius.sm * spec.radius.factor;
-    final radiusMd = AppRadius.md * spec.radius.factor;
-    final radiusLg = AppRadius.lg * spec.radius.factor;
+      primary: spec.primary,
+      secondary: spec.secondary,
+      tertiary: spec.tertiary,
+      surface: spec.surface,
+      error: spec.error,
+    );
+    final toned = _withRoleTones(seeded, spec, brightness);
+    final scheme = spec.surface == null
+        ? toned
+        : _withSurfaceTones(toned, spec.surface!);
+    // Regler 0.5 = Standardradius, 1 = doppelt (Pille).
+    final radiusFactor = spec.radius * 2;
+    final radiusSm = AppRadius.sm * radiusFactor;
+    final radiusMd = AppRadius.md * radiusFactor;
+    final radiusLg = AppRadius.lg * radiusFactor;
+    final buttonFactor = 0.5 + spec.buttonPadding;
+    final inputFactor = 0.5 + spec.inputPadding;
+    final listFactor = 0.5 + spec.listPadding;
+    final densityValue = ((spec.density - 0.5) * 4).clamp(
+      VisualDensity.minimumDensity,
+      VisualDensity.maximumDensity,
+    );
+    // Stufen nach Höhe über dem Inhalt: Karten und Knöpfe liegen flach,
+    // Navigation (auch die AppBar beim Scrollen) darüber, Menüs und Sheets
+    // noch höher, Dialoge und FAB ganz oben. Stufe 1 wäre kaum zu sehen.
+    final elevation = spec.shadows
+        ? const _Elevations(
+            card: 2,
+            dialog: 6,
+            fab: 6,
+            sheet: 4,
+            menu: 4,
+            button: 2,
+            nav: 3,
+          )
+        : const _Elevations(
+            card: 0,
+            dialog: 0,
+            fab: 0,
+            sheet: 0,
+            menu: 0,
+            button: 0,
+            nav: 0,
+          );
 
     final base = ThemeData(
       colorScheme: scheme,
       useMaterial3: true,
       fontFamily: fontFamily,
     );
+    // ThemeData kennt die Schriftgrößen erst nach `localize`; damit der
+    // Schrift-Regler hier greifen kann, kommt die Geometrie gleich dazu.
+    final sized = base.textTheme.merge(Typography.englishLike2021);
+    final textTheme = sized
+        .copyWith(
+          headlineLarge: sized.headlineLarge?.copyWith(
+            fontWeight: FontWeight.w600,
+            letterSpacing: -0.5,
+          ),
+          headlineMedium: sized.headlineMedium?.copyWith(
+            fontWeight: FontWeight.w600,
+            letterSpacing: -0.5,
+          ),
+          headlineSmall: sized.headlineSmall?.copyWith(
+            fontWeight: FontWeight.w600,
+          ),
+          titleLarge: sized.titleLarge?.copyWith(fontWeight: FontWeight.w600),
+          titleMedium: sized.titleMedium?.copyWith(fontWeight: FontWeight.w600),
+        )
+        .apply(fontSizeFactor: spec.textScale);
 
     final shapeSm = RoundedRectangleBorder(
       borderRadius: BorderRadius.circular(radiusSm),
@@ -52,7 +112,13 @@ abstract final class AppTheme {
     final shapeLg = RoundedRectangleBorder(
       borderRadius: BorderRadius.circular(radiusLg),
     );
-    const controlSize = Size.fromHeight(controlHeight);
+    // Regler 0.5 = controlHeight, 0 = drei Viertel, 1 = fünf Viertel.
+    final controlSize = Size.fromHeight(
+      controlHeight * (0.75 + spec.buttonPadding * 0.5),
+    );
+    final buttonPadding = EdgeInsets.symmetric(
+      horizontal: AppSpacing.md * buttonFactor,
+    );
 
     final inputDecoration = InputDecorationTheme(
       filled: true,
@@ -73,36 +139,21 @@ abstract final class AppTheme {
         borderRadius: BorderRadius.circular(radiusMd),
         borderSide: BorderSide(color: scheme.error, width: 2),
       ),
-      contentPadding: const EdgeInsets.symmetric(
-        horizontal: AppSpacing.md,
-        vertical: AppSpacing.sm + AppSpacing.xs,
+      contentPadding: EdgeInsets.symmetric(
+        horizontal: AppSpacing.md * inputFactor,
+        vertical: (AppSpacing.sm + AppSpacing.xs) * inputFactor,
       ),
     );
 
     return base.copyWith(
       // ---------- Grundlagen ----------
       scaffoldBackgroundColor: scheme.surface,
-      visualDensity: _densityOf(spec.density),
-      splashFactory: InkSparkle.splashFactory,
-      textTheme: base.textTheme.copyWith(
-        headlineLarge: base.textTheme.headlineLarge?.copyWith(
-          fontWeight: FontWeight.w600,
-          letterSpacing: -0.5,
-        ),
-        headlineMedium: base.textTheme.headlineMedium?.copyWith(
-          fontWeight: FontWeight.w600,
-          letterSpacing: -0.5,
-        ),
-        headlineSmall: base.textTheme.headlineSmall?.copyWith(
-          fontWeight: FontWeight.w600,
-        ),
-        titleLarge: base.textTheme.titleLarge?.copyWith(
-          fontWeight: FontWeight.w600,
-        ),
-        titleMedium: base.textTheme.titleMedium?.copyWith(
-          fontWeight: FontWeight.w600,
-        ),
+      visualDensity: VisualDensity(
+        horizontal: densityValue,
+        vertical: densityValue,
       ),
+      splashFactory: InkSparkle.splashFactory,
+      textTheme: textTheme,
       pageTransitionsTheme: const PageTransitionsTheme(
         builders: {
           TargetPlatform.android: PredictiveBackPageTransitionsBuilder(),
@@ -115,11 +166,11 @@ abstract final class AppTheme {
       appBarTheme: AppBarTheme(
         centerTitle: false,
         elevation: 0,
-        scrolledUnderElevation: 0,
+        scrolledUnderElevation: elevation.nav,
         surfaceTintColor: Colors.transparent,
         backgroundColor: scheme.surface,
         foregroundColor: scheme.onSurface,
-        titleTextStyle: base.textTheme.titleLarge?.copyWith(
+        titleTextStyle: textTheme.titleLarge?.copyWith(
           color: scheme.onSurface,
           fontWeight: FontWeight.w600,
         ),
@@ -127,25 +178,32 @@ abstract final class AppTheme {
 
       // ---------- Knöpfe ----------
       filledButtonTheme: FilledButtonThemeData(
-        style: FilledButton.styleFrom(minimumSize: controlSize, shape: shapeMd),
+        style: FilledButton.styleFrom(
+          minimumSize: controlSize,
+          padding: buttonPadding,
+          shape: shapeMd,
+        ),
       ),
       elevatedButtonTheme: ElevatedButtonThemeData(
         style: ElevatedButton.styleFrom(
           minimumSize: controlSize,
+          padding: buttonPadding,
           shape: shapeMd,
-          elevation: 0,
+          elevation: elevation.button,
         ),
       ),
       outlinedButtonTheme: OutlinedButtonThemeData(
         style: OutlinedButton.styleFrom(
           minimumSize: controlSize,
+          padding: buttonPadding,
           shape: shapeMd,
           side: BorderSide(color: scheme.outlineVariant),
         ),
       ),
       textButtonTheme: TextButtonThemeData(
         style: TextButton.styleFrom(
-          minimumSize: const Size(0, controlHeight),
+          minimumSize: Size(0, controlSize.height),
+          padding: buttonPadding,
           shape: shapeMd,
         ),
       ),
@@ -153,15 +211,16 @@ abstract final class AppTheme {
         style: IconButton.styleFrom(shape: shapeMd),
       ),
       floatingActionButtonTheme: FloatingActionButtonThemeData(
-        elevation: 0,
-        highlightElevation: 0,
+        elevation: elevation.fab,
+        highlightElevation: elevation.fab,
         shape: shapeLg,
-        backgroundColor: scheme.primaryContainer,
-        foregroundColor: scheme.onPrimaryContainer,
+        // Material 3 sieht den FAB in Tertiär vor; so ist die Rolle sichtbar.
+        backgroundColor: scheme.tertiaryContainer,
+        foregroundColor: scheme.onTertiaryContainer,
       ),
       segmentedButtonTheme: SegmentedButtonThemeData(
         style: SegmentedButton.styleFrom(
-          minimumSize: const Size(0, controlHeight - AppSpacing.sm),
+          minimumSize: Size(0, controlSize.height - AppSpacing.sm),
         ),
       ),
 
@@ -185,18 +244,18 @@ abstract final class AppTheme {
 
       // ---------- Container ----------
       cardTheme: CardThemeData(
-        elevation: 0,
+        elevation: elevation.card,
         color: scheme.surfaceContainerLow,
         shape: shapeMd,
         margin: EdgeInsets.zero,
       ),
       dialogTheme: DialogThemeData(
-        elevation: 0,
+        elevation: elevation.dialog,
         backgroundColor: scheme.surfaceContainerHigh,
         shape: shapeLg,
       ),
       bottomSheetTheme: BottomSheetThemeData(
-        elevation: 0,
+        elevation: elevation.sheet,
         backgroundColor: scheme.surfaceContainerLow,
         showDragHandle: true,
         shape: RoundedRectangleBorder(
@@ -208,12 +267,13 @@ abstract final class AppTheme {
         shape: shapeSm,
       ),
       popupMenuTheme: PopupMenuThemeData(
-        elevation: 0,
+        elevation: elevation.menu,
         color: scheme.surfaceContainer,
         shape: shapeMd,
       ),
       menuTheme: MenuThemeData(
         style: MenuStyle(
+          elevation: WidgetStatePropertyAll(elevation.menu),
           shape: WidgetStatePropertyAll(shapeMd),
           backgroundColor: WidgetStatePropertyAll(scheme.surfaceContainer),
         ),
@@ -223,7 +283,7 @@ abstract final class AppTheme {
           color: scheme.inverseSurface,
           borderRadius: BorderRadius.circular(radiusSm),
         ),
-        textStyle: base.textTheme.bodySmall?.copyWith(
+        textStyle: textTheme.bodySmall?.copyWith(
           color: scheme.onInverseSurface,
         ),
       ),
@@ -232,35 +292,42 @@ abstract final class AppTheme {
         side: BorderSide.none,
         backgroundColor: scheme.surfaceContainerHigh,
         selectedColor: scheme.secondaryContainer,
-        labelPadding: const EdgeInsets.symmetric(horizontal: AppSpacing.xs),
+        labelPadding: EdgeInsets.symmetric(
+          horizontal: AppSpacing.xs * buttonFactor,
+        ),
       ),
       listTileTheme: ListTileThemeData(
-        contentPadding: const EdgeInsets.symmetric(horizontal: AppSpacing.md),
+        contentPadding: EdgeInsets.symmetric(
+          horizontal: AppSpacing.md * listFactor,
+        ),
+        minVerticalPadding: AppSpacing.xs * listFactor,
         shape: shapeMd,
         iconColor: scheme.onSurfaceVariant,
       ),
       expansionTileTheme: ExpansionTileThemeData(
         shape: const Border(),
         collapsedShape: const Border(),
-        tilePadding: const EdgeInsets.symmetric(horizontal: AppSpacing.md),
-        childrenPadding: const EdgeInsets.only(
-          left: AppSpacing.md,
-          right: AppSpacing.md,
-          bottom: AppSpacing.md,
+        tilePadding: EdgeInsets.symmetric(
+          horizontal: AppSpacing.md * listFactor,
+        ),
+        childrenPadding: EdgeInsets.only(
+          left: AppSpacing.md * listFactor,
+          right: AppSpacing.md * listFactor,
+          bottom: AppSpacing.md * listFactor,
         ),
       ),
       dividerTheme: DividerThemeData(color: scheme.outlineVariant, space: 1),
 
       // ---------- Navigation ----------
       navigationBarTheme: NavigationBarThemeData(
-        elevation: 0,
+        elevation: elevation.nav,
         backgroundColor: scheme.surface,
         surfaceTintColor: Colors.transparent,
         indicatorColor: scheme.secondaryContainer,
         labelBehavior: NavigationDestinationLabelBehavior.alwaysShow,
       ),
       navigationRailTheme: NavigationRailThemeData(
-        elevation: 0,
+        elevation: elevation.nav,
         backgroundColor: scheme.surface,
         indicatorColor: scheme.secondaryContainer,
         labelType: NavigationRailLabelType.all,
@@ -270,7 +337,7 @@ abstract final class AppTheme {
         dividerColor: scheme.outlineVariant,
       ),
       drawerTheme: DrawerThemeData(
-        elevation: 0,
+        elevation: elevation.nav,
         backgroundColor: scheme.surfaceContainerLow,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.horizontal(
@@ -294,18 +361,91 @@ abstract final class AppTheme {
     );
   }
 
-  static DynamicSchemeVariant _variantOf(ThemeVariant variant) =>
-      switch (variant) {
-        ThemeVariant.classic => DynamicSchemeVariant.tonalSpot,
-        ThemeVariant.vibrant => DynamicSchemeVariant.vibrant,
-        ThemeVariant.expressive => DynamicSchemeVariant.expressive,
-        ThemeVariant.neutral => DynamicSchemeVariant.neutral,
-        ThemeVariant.monochrome => DynamicSchemeVariant.monochrome,
-      };
+  // `fromSeed(primary:)` usw. ersetzt nur die Hauptrolle; `on<Rolle>` und die
+  // Container-Stufen kämen weiter aus dem Seed, Tonal-Buttons und gewählte
+  // Chips würden die Wahl also nicht zeigen. Die Begleitfarben werden deshalb
+  // aus einem Hilfs-Scheme mit der Rollenfarbe als Seed übernommen.
+  static ColorScheme _withRoleTones(
+    ColorScheme scheme,
+    ThemeSpec spec,
+    Brightness brightness,
+  ) {
+    ColorScheme tones(Color role) => ColorScheme.fromSeed(
+      seedColor: role,
+      brightness: brightness,
+      contrastLevel: spec.contrast.level,
+    );
+    var result = scheme;
+    if (spec.primary case final primary?) {
+      final t = tones(primary);
+      result = result.copyWith(
+        onPrimary: t.onPrimary,
+        primaryContainer: t.primaryContainer,
+        onPrimaryContainer: t.onPrimaryContainer,
+      );
+    }
+    if (spec.secondary case final secondary?) {
+      final t = tones(secondary);
+      result = result.copyWith(
+        onSecondary: t.onPrimary,
+        secondaryContainer: t.primaryContainer,
+        onSecondaryContainer: t.onPrimaryContainer,
+      );
+    }
+    if (spec.tertiary case final tertiary?) {
+      final t = tones(tertiary);
+      result = result.copyWith(
+        onTertiary: t.onPrimary,
+        tertiaryContainer: t.primaryContainer,
+        onTertiaryContainer: t.onPrimaryContainer,
+      );
+    }
+    if (spec.error case final error?) {
+      final t = tones(error);
+      result = result.copyWith(
+        onError: t.onPrimary,
+        errorContainer: t.primaryContainer,
+        onErrorContainer: t.onPrimaryContainer,
+      );
+    }
+    return result;
+  }
 
-  static VisualDensity _densityOf(ThemeDensity density) => switch (density) {
-    ThemeDensity.compact => VisualDensity.compact,
-    ThemeDensity.standard => VisualDensity.standard,
-    ThemeDensity.comfortable => VisualDensity.comfortable,
-  };
+  // `fromSeed(surface:)` ersetzt nur `surface`; Karten, Felder und Menüs
+  // nutzen die Container-Stufen, die sonst weiter aus dem Seed kämen. Die
+  // Stufen werden deshalb als Abtönung der gewählten Fläche nachgebaut.
+  static ColorScheme _withSurfaceTones(ColorScheme scheme, Color surface) {
+    Color tone(double amount) =>
+        Color.alphaBlend(scheme.onSurface.withValues(alpha: amount), surface);
+    return scheme.copyWith(
+      surfaceContainerLowest: tone(0),
+      surfaceContainerLow: tone(0.03),
+      surfaceContainer: tone(0.06),
+      surfaceContainerHigh: tone(0.09),
+      surfaceContainerHighest: tone(0.12),
+      surfaceDim: tone(0.1),
+      surfaceBright: surface,
+    );
+  }
+}
+
+/// Elevationen je Widget-Art; 0 ergibt das flache Standardbild.
+class _Elevations {
+  const _Elevations({
+    required this.card,
+    required this.dialog,
+    required this.fab,
+    required this.sheet,
+    required this.menu,
+    required this.button,
+    required this.nav,
+  });
+
+  final double card;
+  final double dialog;
+  final double fab;
+  final double sheet;
+  final double menu;
+  final double button;
+  final double nav;
 }

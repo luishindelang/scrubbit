@@ -9,6 +9,7 @@ import '../../features/home/presentation/home_screen.dart';
 import '../../features/household/presentation/household_screen.dart';
 import '../../features/not_found/presentation/not_found_screen.dart';
 import '../../features/settings/presentation/settings_screen.dart';
+import '../../features/settings/presentation/theme_edit_screen.dart';
 import '../../features/settings/presentation/themes_screen.dart';
 import 'routes.dart';
 
@@ -68,6 +69,15 @@ final routerProvider = Provider<GoRouter>((ref) {
                 path: 'themes',
                 name: AppRoute.themes.name,
                 builder: (context, state) => const ThemesScreen(),
+                routes: [
+                  GoRoute(
+                    path: 'edit',
+                    name: AppRoute.themeEdit.name,
+                    builder: (context, state) => ThemeEditScreen(
+                      presetId: state.uri.queryParameters['id'],
+                    ),
+                  ),
+                ],
               ),
             ],
           ),

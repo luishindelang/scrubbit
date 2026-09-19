@@ -2,22 +2,6 @@ import 'dart:ui';
 
 import 'app_theme.dart';
 
-/// Faktor auf `AppRadius.*`, damit alle Ecken im Theme gemeinsam skalieren.
-enum ThemeRadius {
-  square(0),
-  small(0.5),
-  medium(1),
-  large(1.6);
-
-  const ThemeRadius(this.factor);
-
-  final double factor;
-}
-
-/// Entspricht `DynamicSchemeVariant`; eigener Name, damit `domain` und
-/// gespeicherte JSON-Daten nicht an Flutter-Enum-Namen hängen.
-enum ThemeVariant { classic, vibrant, expressive, neutral, monochrome }
-
 /// `contrastLevel` für `ColorScheme.fromSeed` (0 = normal, 1 = maximal).
 enum ThemeContrast {
   normal(0),
@@ -29,99 +13,192 @@ enum ThemeContrast {
   final double level;
 }
 
-/// Entspricht `VisualDensity.compact/standard/comfortable`.
-enum ThemeDensity { compact, standard, comfortable }
+/// Farbrollen, die ein Design einzeln überschreiben kann.
+enum ThemeColorRole { primary, secondary, tertiary, surface, error }
 
 /// Beschreibt ein Design vollständig; `AppTheme.fromSpec` baut daraus das
 /// `ThemeData`.
 class ThemeSpec {
   const ThemeSpec({
     required this.seed,
-    this.accent,
-    this.radius = ThemeRadius.medium,
-    this.variant = ThemeVariant.classic,
+    this.primary,
+    this.secondary,
+    this.tertiary,
+    this.surface,
+    this.error,
     this.contrast = ThemeContrast.normal,
-    this.density = ThemeDensity.standard,
+    this.radius = 0.5,
+    this.density = 0.5,
+    this.buttonPadding = 0.5,
+    this.inputPadding = 0.5,
+    this.listPadding = 0.5,
+    this.textScale = 1.0,
+    this.shadows = false,
   });
 
-  // Unbekannte Enum-Namen (z. B. aus einer neueren App-Version) fallen auf
-  // den Standard zurück, statt gespeicherte Designs unlesbar zu machen.
+  // Tolerant gegenüber älteren gespeicherten Formen (Enum-Namen für Ecken und
+  // Dichte, `accent` statt `secondary`, `variant`), damit vorhandene Designs
+  // nach einem Update lesbar bleiben.
   factory ThemeSpec.fromJson(Map<String, Object?> json) {
-    final accent = json['accent'] as int?;
     return ThemeSpec(
       seed: Color(json['seed'] as int),
-      accent: accent == null ? null : Color(accent),
-      radius: _enumFromJson(
-        ThemeRadius.values,
-        json['radius'],
-        standard.radius,
-      ),
-      variant: _enumFromJson(
-        ThemeVariant.values,
-        json['variant'],
-        standard.variant,
-      ),
+      primary: _color(json['primary']),
+      secondary: _color(json['secondary'] ?? json['accent']),
+      tertiary: _color(json['tertiary']),
+      surface: _color(json['surface']),
+      error: _color(json['error']),
       contrast: _enumFromJson(
         ThemeContrast.values,
         json['contrast'],
         standard.contrast,
       ),
-      density: _enumFromJson(
-        ThemeDensity.values,
-        json['density'],
-        standard.density,
-      ),
+      radius: _slider(json['radius'], _legacyRadius, standard.radius),
+      density: _slider(json['density'], _legacyDensity, standard.density),
+      buttonPadding: _number(json['buttonPadding'], standard.buttonPadding),
+      inputPadding: _number(json['inputPadding'], standard.inputPadding),
+      listPadding: _number(json['listPadding'], standard.listPadding),
+      textScale: _number(json['textScale'], standard.textScale),
+      shadows: json['shadows'] as bool? ?? standard.shadows,
     );
   }
 
   static const standard = ThemeSpec(seed: AppTheme.seedColor);
 
+  static const _legacyRadius = {
+    'square': 0.0,
+    'small': 0.25,
+    'medium': 0.5,
+    'large': 0.8,
+  };
+  static const _legacyDensity = {
+    'compact': 0.25,
+    'standard': 0.5,
+    'comfortable': 0.75,
+  };
+
   final Color seed;
-  final Color? accent;
-  final ThemeRadius radius;
-  final ThemeVariant variant;
+  final Color? primary;
+  final Color? secondary;
+  final Color? tertiary;
+  final Color? surface;
+  final Color? error;
   final ThemeContrast contrast;
-  final ThemeDensity density;
+  final double radius;
+  final double density;
+  final double buttonPadding;
+  final double inputPadding;
+  final double listPadding;
+  final double textScale;
+  final bool shadows;
+
+  Color? colorFor(ThemeColorRole role) => switch (role) {
+    ThemeColorRole.primary => primary,
+    ThemeColorRole.secondary => secondary,
+    ThemeColorRole.tertiary => tertiary,
+    ThemeColorRole.surface => surface,
+    ThemeColorRole.error => error,
+  };
 
   Map<String, Object?> toJson() => {
     'seed': seed.toARGB32(),
-    'accent': accent?.toARGB32(),
-    'radius': radius.name,
-    'variant': variant.name,
+    'primary': primary?.toARGB32(),
+    'secondary': secondary?.toARGB32(),
+    'tertiary': tertiary?.toARGB32(),
+    'surface': surface?.toARGB32(),
+    'error': error?.toARGB32(),
     'contrast': contrast.name,
-    'density': density.name,
+    'radius': radius,
+    'density': density,
+    'buttonPadding': buttonPadding,
+    'inputPadding': inputPadding,
+    'listPadding': listPadding,
+    'textScale': textScale,
+    'shadows': shadows,
   };
 
   ThemeSpec copyWith({
     Color? seed,
-    Color? accent,
-    bool clearAccent = false,
-    ThemeRadius? radius,
-    ThemeVariant? variant,
+    Color? primary,
+    Color? secondary,
+    Color? tertiary,
+    Color? surface,
+    Color? error,
+    Set<ThemeColorRole> clear = const {},
     ThemeContrast? contrast,
-    ThemeDensity? density,
-  }) => ThemeSpec(
-    seed: seed ?? this.seed,
-    accent: clearAccent ? null : accent ?? this.accent,
-    radius: radius ?? this.radius,
-    variant: variant ?? this.variant,
-    contrast: contrast ?? this.contrast,
-    density: density ?? this.density,
-  );
+    double? radius,
+    double? density,
+    double? buttonPadding,
+    double? inputPadding,
+    double? listPadding,
+    double? textScale,
+    bool? shadows,
+  }) {
+    Color? keep(ThemeColorRole role, Color? next) =>
+        clear.contains(role) ? null : next ?? colorFor(role);
+    return ThemeSpec(
+      seed: seed ?? this.seed,
+      primary: keep(ThemeColorRole.primary, primary),
+      secondary: keep(ThemeColorRole.secondary, secondary),
+      tertiary: keep(ThemeColorRole.tertiary, tertiary),
+      surface: keep(ThemeColorRole.surface, surface),
+      error: keep(ThemeColorRole.error, error),
+      contrast: contrast ?? this.contrast,
+      radius: radius ?? this.radius,
+      density: density ?? this.density,
+      buttonPadding: buttonPadding ?? this.buttonPadding,
+      inputPadding: inputPadding ?? this.inputPadding,
+      listPadding: listPadding ?? this.listPadding,
+      textScale: textScale ?? this.textScale,
+      shadows: shadows ?? this.shadows,
+    );
+  }
 
   @override
   bool operator ==(Object other) =>
       other is ThemeSpec &&
       other.seed == seed &&
-      other.accent == accent &&
-      other.radius == radius &&
-      other.variant == variant &&
+      other.primary == primary &&
+      other.secondary == secondary &&
+      other.tertiary == tertiary &&
+      other.surface == surface &&
+      other.error == error &&
       other.contrast == contrast &&
-      other.density == density;
+      other.radius == radius &&
+      other.density == density &&
+      other.buttonPadding == buttonPadding &&
+      other.inputPadding == inputPadding &&
+      other.listPadding == listPadding &&
+      other.textScale == textScale &&
+      other.shadows == shadows;
 
   @override
-  int get hashCode =>
-      Object.hash(seed, accent, radius, variant, contrast, density);
+  int get hashCode => Object.hash(
+    seed,
+    primary,
+    secondary,
+    tertiary,
+    surface,
+    error,
+    contrast,
+    radius,
+    density,
+    buttonPadding,
+    inputPadding,
+    listPadding,
+    textScale,
+    shadows,
+  );
+
+  static Color? _color(Object? raw) => raw is int ? Color(raw) : null;
+
+  static double _number(Object? raw, double fallback) =>
+      raw is num ? raw.toDouble() : fallback;
+
+  static double _slider(
+    Object? raw,
+    Map<String, double> legacyNames,
+    double fallback,
+  ) => raw is String ? legacyNames[raw] ?? fallback : _number(raw, fallback);
 
   static T _enumFromJson<T extends Enum>(
     List<T> values,

@@ -1,12 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 
+import '../../../app/router/routes.dart';
 import '../../../core/l10n/l10n.dart';
 import '../../../core/theme/theme.dart';
 import '../../../core/widgets/content_width.dart';
 import '../application/theme_presets_provider.dart';
-import '../domain/theme_preset.dart';
-import 'widgets/theme_preset_dialog.dart';
 
 class ThemesScreen extends ConsumerWidget {
   const ThemesScreen({super.key});
@@ -16,20 +16,6 @@ class ThemesScreen extends ConsumerWidget {
     final l10n = context.l10n;
     final state = ref.watch(themePresetsProvider);
     final notifier = ref.read(themePresetsProvider.notifier);
-
-    Future<void> create() async {
-      final result = await ThemePresetDialog.show(context);
-      if (result != null) await notifier.add(result.name, result.spec);
-    }
-
-    Future<void> edit(ThemePreset preset) async {
-      final result = await ThemePresetDialog.show(context, initial: preset);
-      if (result != null) {
-        await notifier.update(
-          preset.copyWith(name: result.name, spec: result.spec),
-        );
-      }
-    }
 
     return Scaffold(
       appBar: AppBar(title: Text(l10n.themesTitle)),
@@ -53,7 +39,10 @@ class ThemesScreen extends ConsumerWidget {
                       IconButton(
                         icon: const Icon(Icons.edit_outlined),
                         tooltip: l10n.themeEdit,
-                        onPressed: () => edit(preset),
+                        onPressed: () => context.goNamed(
+                          AppRoute.themeEdit.name,
+                          queryParameters: {'id': preset.id},
+                        ),
                       ),
                       IconButton(
                         icon: const Icon(Icons.delete_outline),
@@ -68,7 +57,7 @@ class ThemesScreen extends ConsumerWidget {
             FilledButton.icon(
               icon: const Icon(Icons.add),
               label: Text(l10n.themeNew),
-              onPressed: create,
+              onPressed: () => context.goNamed(AppRoute.themeEdit.name),
             ),
           ],
         ),

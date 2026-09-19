@@ -11,11 +11,10 @@ void main() {
       name: 'Ozean',
       spec: ThemeSpec(
         seed: Color(0xFF1976D2),
-        accent: Color(0xFFD32F2F),
-        radius: ThemeRadius.large,
-        variant: ThemeVariant.vibrant,
+        secondary: Color(0xFFD32F2F),
+        radius: 0.8,
         contrast: ThemeContrast.high,
-        density: ThemeDensity.compact,
+        density: 0.25,
       ),
     );
 
@@ -36,11 +35,10 @@ void main() {
     expect(restored.id, 'abc');
     expect(restored.name, 'Ozean');
     expect(restored.spec.seed.toARGB32(), const Color(0xFF1976D2).toARGB32());
-    expect(restored.spec.radius, ThemeRadius.medium);
-    expect(restored.spec.variant, ThemeVariant.classic);
+    expect(restored.spec.radius, 0.5);
+    expect(restored.spec.density, 0.5);
     expect(restored.spec.contrast, ThemeContrast.normal);
-    expect(restored.spec.density, ThemeDensity.standard);
-    expect(restored.spec.accent, isNull);
+    expect(restored.spec.secondary, isNull);
   });
 
   test('Standard-Preset ist als solches erkennbar', () {

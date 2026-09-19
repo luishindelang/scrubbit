@@ -56,7 +56,10 @@ class _HomeScreenState extends State<HomeScreen> {
             const SizedBox(height: AppSpacing.lg),
             FilledButton(onPressed: () {}, child: Text(l10n.demoPrimary)),
             const SizedBox(height: AppSpacing.sm),
-            OutlinedButton(onPressed: () {}, child: Text(l10n.demoSecondary)),
+            FilledButton.tonal(
+              onPressed: () {},
+              child: Text(l10n.demoSecondary),
+            ),
             const SizedBox(height: AppSpacing.sm),
             TextButton(onPressed: () {}, child: Text(l10n.demoTertiary)),
             const SizedBox(height: AppSpacing.lg),

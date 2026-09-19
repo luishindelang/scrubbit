@@ -131,8 +131,8 @@ void main() {
     final container = buildContainer(prefs);
     const spec = ThemeSpec(
       seed: Color(0xFF1976D2),
-      accent: Color(0xFFD32F2F),
-      radius: ThemeRadius.large,
+      secondary: Color(0xFFD32F2F),
+      radius: 0.8,
     );
 
     final added = await container
@@ -159,18 +159,13 @@ void main() {
     );
 
     await notifier.update(
-      added.copyWith(
-        spec: const ThemeSpec(
-          seed: Color(0xFF1976D2),
-          radius: ThemeRadius.square,
-        ),
-      ),
+      added.copyWith(spec: const ThemeSpec(seed: Color(0xFF1976D2), radius: 0)),
     );
 
     final updated = container
         .read(themePresetsProvider)
         .presets
         .firstWhere((p) => p.id == added.id);
-    expect(updated.spec.radius, ThemeRadius.square);
+    expect(updated.spec.radius, 0);
   });
 }
