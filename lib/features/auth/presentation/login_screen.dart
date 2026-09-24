@@ -27,16 +27,17 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
     super.dispose();
   }
 
-  void _submit(Future<void> Function(String, String) action) {
+  void _submit() {
     if (!_formKey.currentState!.validate()) return;
-    action(_email.text.trim(), _password.text);
+    ref
+        .read(loginControllerProvider.notifier)
+        .signIn(_email.text.trim(), _password.text);
   }
 
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final state = ref.watch(loginControllerProvider);
-    final controller = ref.read(loginControllerProvider.notifier);
 
     // Fehler als SnackBar zeigen. Nur AppException hat einen Nutzer-Text.
     ref.listen(loginControllerProvider, (_, next) {
@@ -81,16 +82,14 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                       obscureText: true,
                       autofillHints: const [AutofillHints.password],
                       textInputAction: TextInputAction.done,
-                      onFieldSubmitted: (_) => _submit(controller.signIn),
+                      onFieldSubmitted: (_) => _submit(),
                       validator: (v) => v == null || v.length < 6
                           ? l10n.passwordTooShort
                           : null,
                     ),
                     const SizedBox(height: AppSpacing.lg),
                     FilledButton(
-                      onPressed: state.isLoading
-                          ? null
-                          : () => _submit(controller.signIn),
+                      onPressed: state.isLoading ? null : _submit,
                       child: state.isLoading
                           ? const SizedBox.square(
                               dimension: 20,
@@ -98,13 +97,8 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                             )
                           : Text(l10n.loginButton),
                     ),
-                    const SizedBox(height: AppSpacing.sm),
-                    OutlinedButton(
-                      onPressed: state.isLoading
-                          ? null
-                          : () => _submit(controller.signUp),
-                      child: Text(l10n.signUpButton),
-                    ),
+                    const SizedBox(height: AppSpacing.md),
+                    Text(l10n.loginInviteHint, textAlign: TextAlign.center),
                   ],
                 ),
               ),

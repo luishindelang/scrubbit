@@ -126,7 +126,7 @@
   "emailLabel": "Email",
   "passwordLabel": "Password",
   "loginButton": "Sign in",
-  "signUpButton": "Create account",
+  "loginInviteHint": "No account yet? Ask for an invitation.",
   "emailInvalid": "Please enter a valid email.",
   "passwordTooShort": "At least 6 characters.",
 
