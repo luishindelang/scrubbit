@@ -29,9 +29,6 @@ class AuthRepository {
     () => _client.auth.signInWithPassword(email: email, password: password),
   );
 
-  Future<void> signUp(String email, String password) =>
-      guard(() => _client.auth.signUp(email: email, password: password));
-
   Future<void> signOut() => guard(() => _client.auth.signOut());
 }
 
