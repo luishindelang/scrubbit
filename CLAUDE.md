@@ -1,13 +1,11 @@
 # CLAUDE.md
 
-This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
-
 ## Was das hier ist
 
 Ein Flutter-App-Template (GitHub Template Repository). Neue Apps entstehen aus diesem Repo per "Use this template".
 Plattformen: Android, iOS, Web, Windows (braucht Visual Studio Build Tools mit C++-Desktop, siehe `flutter doctor`). Toolchain: Flutter 3.44 (stable), Dart 3.12, Lints via `flutter_lints`.
 Stack: `go_router` (Navigation), `flutter_riverpod` 3 ohne Codegen (State), `shared_preferences` (Key-Value-Speicher), `supabase_flutter` (Backend: Auth, DB, Storage), `flutter_localizations` + `intl` mit `gen-l10n` (Sprachen: de, en).
-Backend ist eine selbst gehostete Supabase-Instanz (Docker, separates Projekt `../supabase`). Dieses Repo enthält nur den Client.
+Backend ist eine selbst gehostete Supabase-Instanz (Docker). Dieses Repo enthält nur den Client.
 
 ## Diese App
 
@@ -40,13 +38,20 @@ Jede Code-Änderung endet mit `check` (format, analyze, test, docs_check) und `r
 
 Ordner mit eigenen Regeln haben eine eigene `CLAUDE.md`: `lib/app`, `lib/core`, `lib/features`, `test`. Dort steht, was hinein gehört und wann man es anfasst.
 
+**Andere Projekte.** Es gilt „Ein Chat = ein Projekt“ aus der globalen `CLAUDE.md` des Nutzers: Ein Chat ändert nur diese App, alles andere wird ein Auftrag an das Ziel-Repo. Typisch:
+
+- DB (Tabelle, Policy, RPC, Bucket, Schema der App) → `../supabase`. Die App baut gegen den Vertrag und merged erst nach der Migration.
+- Was alle Flutter-Apps brauchen → `../flutter-template`, danach je App ein Auftrag für `git merge template/main`.
+- Website oder Portal-Seiten zur App → das Web-Repo der App (z. B. `../postit-web`) oder `../auth`.
+- Server-Werte (URL, Keys aus Coolify) → `../vserver` weiß, wo sie stehen. Keys nie ins Repo.
+- Login und Einstellungen bleiben vorerst in der App, obwohl Web-Apps dafür das Portal nutzen. Offener Punkt, nicht umbauen.
+
 ## Anleitungen pflegen
 
 Gilt für alle `CLAUDE.md`, `SKILL.md` und Agent-Dateien. Jede Zeile kostet in jeder Sitzung Tokens.
 
 - **Nur was der Code nicht sagt.** Wo, wann, warum, welche Falle. Keine Dateilisten, kein "was tut Funktion X".
-- **Löschen ist billig, anhängen ist teuer.** Veraltetes wird gelöscht oder ersetzt, nie daneben ergänzt. Git hat die alte Fassung.
-- **Neue Zeile nur mit Grund.** Vor dem Anhängen fragen: Welche alte Zeile wird dadurch überflüssig? Meist gibt es eine.
+- **Löschen ist billig, anhängen ist teuer.** Veraltetes wird ersetzt, nie daneben ergänzt. Vor jeder neuen Zeile fragen: Welche alte wird dadurch überflüssig?
 - **Anleitung ist Teil der Änderung.** Wer Code ändert, prüft die MD, die den Ort beschreibt, im selben Schritt.
 - **Limits** (`tool/docs_check.dart`): Wurzel 120 Zeilen, Ziel 50–100. Ordner-MD 30. Skill 60. Agent 80. Ist ein Limit erreicht, wird gekürzt, nicht erhöht. Jeder Pfad in Backticks muss existieren.
 
@@ -54,14 +59,11 @@ Gilt für alle `CLAUDE.md`, `SKILL.md` und Agent-Dateien. Jede Zeile kostet in j
 
 ```bash
 flutter pub get                 # Abhängigkeiten holen
-flutter gen-l10n                # Übersetzungen generieren (nach Änderung an lib/l10n/*.arb)
 flutter run                     # App starten, ohne Backend
 flutter run --dart-define=SUPABASE_URL=http://10.0.2.2:8000 --dart-define=SUPABASE_KEY=<key>   # mit Backend
 flutter analyze --fatal-infos   # Lint + statische Analyse, wie in CI
 flutter test                    # alle Tests
-flutter test test/app/router_test.dart      # eine Testdatei
-flutter test --plain-name "startet auf Home"         # einen Test nach Name
-dart format .                   # Formatieren
+flutter test test/app/router_test.dart --plain-name "startet auf Home"   # eine Datei, optional ein Test
 flutter build apk|ios|web|windows   # Release-Build
 ```
 
@@ -71,13 +73,11 @@ CI (`.github/workflows/ci.yml`) läuft bei Push auf `main` und bei PRs: `dart fo
 
 Feature-first. `lib/features/<name>/{presentation,application,data,domain}/`, nur anlegen, was gebraucht wird.
 
-- `lib/main.dart` – Prefs laden, Supabase nur wenn `Env.hasSupabase`, `runApp`.
 - `lib/app/` – `MaterialApp.router`, Router (`AppRoute`, `routerProvider`, `authRedirect()`).
 - `lib/core/` – config (`Env`), l10n (`context.l10n`), network (`supabaseProvider`, `AppException`, `guard()`), storage (`preferencesProvider`), theme (`AppTheme`, `AppSpacing`, `AppRadius`).
 - `lib/features/auth/` – Login (nur Anmelden, siehe Backend): `AuthRepository`, `loginControllerProvider`, `LoginScreen`. Vorlage für Formular + Async-Aktion.
 - `lib/features/settings/` – Theme-Modus, Sprache und eigene Designs, persistiert. Vorlage für Notifier mit Persistenz.
 - `lib/features/home/` – Demo-Seite fürs Theme. In einer echten App ersetzen.
-- `lib/l10n/app_de.arb` (Vorlage), `app_en.arb`. Generiert nach `lib/l10n/generated/` (gitignored).
 - `test/` – spiegelt `lib/`. Einstieg `buildTestApp()` aus `test/test_app.dart`.
 
 ## Regeln
@@ -98,6 +98,5 @@ Feature-first. `lib/features/<name>/{presentation,application,data,domain}/`, nu
 
 ## Hinweise für Änderungen am Template
 
-- Das Template soll generisch bleiben. Keine app-spezifische Logik, keine echten API-Keys, keine Firebase-Configs einchecken.
-- `publish_to: 'none'` in `pubspec.yaml` bleibt.
+- Das Template bleibt generisch: keine app-spezifische Logik, keine echten API-Keys, keine Firebase-Configs. `publish_to: 'none'` in `pubspec.yaml` bleibt.
 - `.claude/` (Skills, Agent, Hook, Settings) wird mit eingecheckt, damit jede abgeleitete App es erbt. `.claude/settings.local.json` ist persönlich und gitignored.
