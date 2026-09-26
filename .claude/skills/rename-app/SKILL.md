@@ -35,4 +35,6 @@ Argumente vom Nutzer holen, wenn nicht genannt:
 
 5. **Aufräumen**: `README.md` Titel und Badge-URL auf das neue Repo. In `CLAUDE.md` den Block "Diese App" ausfüllen und die Zeile über das Umbenennen entfernen.
 
-6. `flutter clean && flutter pub get`, dann Skill `check`. Danach `git grep -n "flutter_template\|com.example"` muss leer sein (außer `build/`).
+6. **Template-Anschluss**: „Use this template“ kopiert nur Dateien, ohne Geschichte; `git merge template/main` bricht dann mit „unrelated histories“ ab. Einmalig, bevor eigene Commits folgen: `git remote add template https://github.com/luishindelang/flutter-template.git`, `git fetch template`, `git merge -s ours --allow-unrelated-histories template/main`. `-s ours` ändert keine Datei, merkt sich nur den Stand; spätere Merges bringen dann genau die neuen Template-Commits.
+
+7. `flutter clean && flutter pub get`, dann Skill `check`. Danach `git grep -n "flutter_template\|com.example"` muss leer sein (außer `build/`).
