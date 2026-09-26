@@ -41,7 +41,7 @@ Ordner mit eigenen Regeln haben eine eigene `CLAUDE.md`: `lib/app`, `lib/core`, 
 **Andere Projekte.** Es gilt „Ein Chat = ein Projekt“ aus der globalen `CLAUDE.md` des Nutzers: Ein Chat ändert nur diese App, alles andere wird ein Auftrag an das Ziel-Repo. Typisch:
 
 - DB (Tabelle, Policy, RPC, Bucket, Schema der App) → `../supabase`. Die App baut gegen den Vertrag und merged erst nach der Migration.
-- Was alle Flutter-Apps brauchen → `../flutter-template`, danach je App ein Auftrag für `git merge template/main`.
+- Was alle Flutter-Apps brauchen → `../flutter-template`, danach je App ein Auftrag für `git merge template/main`; fehlt der App die gemeinsame Geschichte, zuerst Schritt „Template-Anschluss“ aus `rename-app`.
 - Website oder Portal-Seiten zur App → das Web-Repo der App (z. B. `../postit-web`) oder `../auth`.
 - Server-Werte (URL, Keys aus Coolify) → `../vserver` weiß, wo sie stehen. Keys nie ins Repo.
 - Login und Einstellungen bleiben vorerst in der App, obwohl Web-Apps dafür das Portal nutzen. Offener Punkt, nicht umbauen.
