@@ -10,6 +10,7 @@ Argumente vom Nutzer holen, wenn nicht genannt:
 - Bundle-ID (reverse domain), z. B. `de.beispiel.meineapp`
 - Anzeigename, z. B. `Meine App`
 - optional Seed-Farbe als Hex
+- optional Links: Canvas „<App>“, Design System „<App>-DS“, PlanIt-Brett „PlanIt · <App>“. Nicht genannt: per `Artifact list` (scope `all`) suchen; fehlt eins, den Abschnitt weglassen und es am Ende melden.
 
 ## Schritte
 
@@ -33,7 +34,9 @@ Argumente vom Nutzer holen, wenn nicht genannt:
 
 4. **Seed-Farbe** (optional): `AppTheme.seedColor` in `lib/core/theme/app_theme.dart`.
 
-5. **Aufräumen**: `README.md` Titel und Badge-URL auf das neue Repo. In `CLAUDE.md` den Block "Diese App" ausfüllen und die Zeile über das Umbenennen entfernen.
+5. **Aufräumen**: `README.md` Titel und Badge-URL auf das neue Repo. In `CLAUDE.md` den Block "Diese App" ausfüllen und die Zeile über das Umbenennen entfernen. Darunter zwei Abschnitte, je eine Zeile pro Link:
+   - `## Design`: Canvas- und DS-URL. „Der Canvas ist die Wahrheit fürs Aussehen und die Screens; das DS übersetzt in Theme und Bausteine (README „Komponenten → Code“). Vor jedem Screen beide lesen.“
+   - `## PlanIt-Brett`: URL. „Wahrheit für Abläufe und Datenmodell, nicht fürs Aussehen.“
 
 6. **Template-Anschluss**: „Use this template“ kopiert nur Dateien, ohne Geschichte; `git merge template/main` bricht dann mit „unrelated histories“ ab. Einmalig, bevor eigene Commits folgen: `git remote add template https://github.com/luishindelang/flutter-template.git`, `git fetch template`, `git merge -s ours --allow-unrelated-histories template/main`. `-s ours` ändert keine Datei, merkt sich nur den Stand; spätere Merges bringen dann genau die neuen Template-Commits.
 

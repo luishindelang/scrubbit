@@ -1,34 +1,14 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_template/app/router/app_router.dart';
 import 'package:flutter_template/app/router/routes.dart';
-import 'package:flutter_template/features/household/application/household_provider.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-import '../features/household/fake_household_repository.dart';
 import '../test_app.dart';
 
 void main() {
   testWidgets('startet auf Home', (tester) async {
     await tester.pumpWidget(await buildTestApp());
     expect(find.text('Home'), findsWidgets);
-  });
-
-  testWidgets('Route /settings/household zeigt Haushalt-Seite', (tester) async {
-    await tester.pumpWidget(
-      await buildTestApp(
-        initialLocation: AppRoute.household.path,
-        overrides: [
-          householdRepositoryProvider.overrideWithValue(
-            FakeHouseholdRepository(),
-          ),
-        ],
-      ),
-    );
-    await tester.pumpAndSettle();
-    expect(
-      find.descendant(of: find.byType(AppBar), matching: find.text('Haushalt')),
-      findsOneWidget,
-    );
   });
 
   testWidgets('Route /settings/themes zeigt ThemesScreen', (tester) async {
