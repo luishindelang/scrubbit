@@ -4,7 +4,7 @@
 
 Ein Flutter-App-Template (GitHub Template Repository). Neue Apps entstehen aus diesem Repo per "Use this template".
 Plattformen: Android, iOS, Web, Windows (braucht Visual Studio Build Tools mit C++-Desktop, siehe `flutter doctor`). Toolchain: Flutter 3.44 (stable), Dart 3.12, Lints via `flutter_lints`.
-Stack: `go_router` (Navigation), `flutter_riverpod` 3 ohne Codegen (State), `shared_preferences` (Key-Value-Speicher), `supabase_flutter` (Backend: Auth, DB, Storage), `flutter_localizations` + `intl` mit `gen-l10n` (Sprachen: de, en).
+Stack: `go_router` (Navigation), `flutter_riverpod` 3 ohne Codegen (State), `shared_preferences` (Key-Value-Speicher), `supabase_flutter` (Backend: Auth, DB, Storage), `url_launcher` (Portal im In-App-Browser), `flutter_localizations` + `intl` mit `gen-l10n` (Sprachen: de, en).
 Backend ist eine selbst gehostete Supabase-Instanz (Docker). Dieses Repo enthält nur den Client.
 
 ## Diese App
@@ -44,7 +44,7 @@ Ordner mit eigenen Regeln haben eine eigene `CLAUDE.md`: `lib/app`, `lib/core`, 
 - Was alle Flutter-Apps brauchen → `../flutter-template`, danach je App ein Auftrag für `git merge template/main`; fehlt der App die gemeinsame Geschichte, zuerst Schritt „Template-Anschluss“ aus `rename-app`.
 - Website oder Portal-Seiten zur App → das Web-Repo der App (z. B. `../postit-web`) oder `../auth`.
 - Server-Werte (URL, Keys aus Coolify) → `../vserver` weiß, wo sie stehen. Keys nie ins Repo.
-- Login und Einstellungen bleiben vorerst in der App, obwohl Web-Apps dafür das Portal nutzen. Offener Punkt, nicht umbauen.
+- Anmeldung: Anmelden nativ in der App. Haushalt und Konto nur im Portal (`Env.portalUrl`), geöffnet im In-App-Browser. Theme und Sprache bleiben lokal. Falle: Der Browser hat die App-Sitzung nicht; beim ersten Öffnen meldet man sich im Portal an.
 
 ## Anleitungen pflegen
 
@@ -76,7 +76,7 @@ Feature-first. `lib/features/<name>/{presentation,application,data,domain}/`, nu
 - `lib/app/` – `MaterialApp.router`, Router (`AppRoute`, `routerProvider`, `authRedirect()`).
 - `lib/core/` – config (`Env`), l10n (`context.l10n`), network (`supabaseProvider`, `AppException`, `guard()`), storage (`preferencesProvider`), theme (`AppTheme`, `AppSpacing`, `AppRadius`).
 - `lib/features/auth/` – Login (nur Anmelden, siehe Backend): `AuthRepository`, `loginControllerProvider`, `LoginScreen`. Vorlage für Formular + Async-Aktion.
-- `lib/features/settings/` – Theme-Modus, Sprache und eigene Designs, persistiert. Vorlage für Notifier mit Persistenz.
+- `lib/features/settings/` – Theme-Modus, Sprache und eigene Designs, persistiert; Links ins Portal. Vorlage für Notifier mit Persistenz.
 - `lib/features/home/` – Demo-Seite fürs Theme. In einer echten App ersetzen.
 - `test/` – spiegelt `lib/`. Einstieg `buildTestApp()` aus `test/test_app.dart`.
 

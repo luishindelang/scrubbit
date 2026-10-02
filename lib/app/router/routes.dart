@@ -3,7 +3,6 @@
 enum AppRoute {
   home('/'),
   settings('/settings'),
-  household('/settings/household'),
   themes('/settings/themes'),
   themeEdit('/settings/themes/edit'),
   login('/login');

@@ -3,12 +3,13 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../app/router/routes.dart';
-import '../../../core/config/env.dart';
 import '../../../core/l10n/l10n.dart';
+import '../../../core/network/network.dart';
 import '../../../core/theme/theme.dart';
 import '../../../core/widgets/content_width.dart';
 import '../../auth/application/auth_provider.dart';
 import '../application/locale_provider.dart';
+import '../application/portal_provider.dart';
 import '../application/theme_mode_provider.dart';
 
 class SettingsScreen extends ConsumerWidget {
@@ -78,16 +79,22 @@ class SettingsScreen extends ConsumerWidget {
               onSelectionChanged: (selection) =>
                   ref.read(localeProvider.notifier).set(selection.first),
             ),
-            // Nur mit Backend gibt es ein Konto, von dem man sich abmelden kann.
-            if (Env.hasSupabase) ...[
+            // Nur mit Backend gibt es ein Konto im Portal und eine Sitzung.
+            if (ref.watch(hasSupabaseProvider)) ...[
               const SizedBox(height: AppSpacing.lg),
               Text(l10n.accountSection, style: titleStyle),
               const SizedBox(height: AppSpacing.sm),
               ListTile(
                 leading: const Icon(Icons.home_outlined),
                 title: Text(l10n.householdTitle),
-                trailing: const Icon(Icons.chevron_right),
-                onTap: () => context.goNamed(AppRoute.household.name),
+                trailing: const Icon(Icons.open_in_new),
+                onTap: () => _openPortal(context, ref, PortalPage.household),
+              ),
+              ListTile(
+                leading: const Icon(Icons.manage_accounts_outlined),
+                title: Text(l10n.portalAccountTitle),
+                trailing: const Icon(Icons.open_in_new),
+                onTap: () => _openPortal(context, ref, PortalPage.account),
               ),
               const SizedBox(height: AppSpacing.sm),
               OutlinedButton.icon(
@@ -100,5 +107,17 @@ class SettingsScreen extends ConsumerWidget {
         ),
       ),
     );
+  }
+
+  Future<void> _openPortal(
+    BuildContext context,
+    WidgetRef ref,
+    PortalPage page,
+  ) async {
+    final opened = await ref.read(portalOpenerProvider)(portalUri(page));
+    if (opened || !context.mounted) return;
+    ScaffoldMessenger.of(
+      context,
+    ).showSnackBar(SnackBar(content: Text(context.l10n.portalOpenError)));
   }
 }

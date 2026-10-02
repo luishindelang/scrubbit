@@ -9,10 +9,16 @@ Kein Schritt wird übersprungen. Der Nutzer will sich auf das Ergebnis verlassen
 
 ## 1. Plan (Plan-Modus)
 
-In den Plan-Modus wechseln. Der Plan enthält genau diese Abschnitte:
+In den Plan-Modus wechseln. Zuerst lesen, was `CLAUDE.md` unter „Design“ und „PlanIt-Brett“ verlinkt (fehlt ein Abschnitt, das im Plan sagen):
+- Canvas per `Artifact read` (Datei canvas.json): die Boards, die das Feature betrifft, samt Notizen.
+- DS per `Artifact read` (tokens.json, README „Komponenten → Code“, die Komponenten-READMEs dazu): welches Material-Widget je Teil.
+- Brett per Skill `planit-lesen`: Ablauf und Datenmodell des Features.
+
+Der Plan enthält genau diese Abschnitte:
 
 - **Ziel** in zwei Sätzen. Was kann der Nutzer danach, was er vorher nicht konnte.
-- **Struktur**: Feature-Ordner `lib/features/<name>/` mit den Schichten, die gebraucht werden (`presentation`, `application`, `data`, `domain`). Route in `AppRoute`. Neue l10n-Keys.
+- **Design**: welche Canvas-Boards welche Screens werden, welches Material-Widget je DS-Komponente. Umsetzung laut DS; nichts nachbauen, was das Theme kann (fehlt etwas, Theme in `lib/core/theme/` ändern). Abweichungen vom Canvas oder Brett nennen und begründen.
+- **Struktur**: Feature-Ordner `lib/features/<name>/` mit den Schichten, die gebraucht werden (`presentation`, `application`, `data`, `domain`). Route in `AppRoute`. Neue l10n-Keys. Braucht es eine Tabelle: Vertrag nach Brett (Tabelle, Spalten, RPCs) als Auftrag an `../supabase`, hier dann Skill `supabase-repository`.
 - **Öffentliche Namen**: jede Klasse, jeder Provider, jede Methode, die entsteht. Die Tests werden gegen diese Namen geschrieben.
 - **Test-Tabelle** (Pflicht). Pro Zeile: Testname | Art | was bewiesen wird.
   - `unit`: reine Dart-Logik (domain, Mapping, Validierung, Redirects).
