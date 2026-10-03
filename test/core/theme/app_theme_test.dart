@@ -272,4 +272,105 @@ void main() {
     expect(fromSeed.colorScheme.primary, fromSpec.colorScheme.primary);
     expect(filledButtonShape(fromSeed), filledButtonShape(fromSpec));
   });
+
+  test('fromSpec setzt jede SchemeRole exakt', () {
+    final colors = {
+      for (final role in SchemeRole.values)
+        role: Color(0xFF000000 + (role.index + 1) * 0x010203),
+    };
+
+    final theme = AppTheme.fromSpec(
+      ThemeSpec(seed: Colors.red, lightRoles: colors),
+      Brightness.light,
+    );
+
+    for (final role in SchemeRole.values) {
+      expect(
+        role.colorIn(theme.colorScheme),
+        colors[role],
+        reason: 'Rolle ${role.name}',
+      );
+    }
+  });
+
+  test('SchemeRole.applyTo setzt genau die eigene Rolle', () {
+    final scheme = AppTheme.light.colorScheme;
+
+    for (final role in SchemeRole.values) {
+      final color = Color(0xFF000000 + (role.index + 1) * 0x010203);
+      final changed = role.applyTo(scheme, color);
+
+      expect(role.colorIn(changed), color, reason: 'Rolle ${role.name}');
+    }
+  });
+
+  test('hell und dunkel nutzen ihre eigenen Rollen', () {
+    const spec = ThemeSpec(
+      seed: Colors.blue,
+      lightRoles: {SchemeRole.primary: Colors.red},
+      darkRoles: {SchemeRole.primary: Colors.green},
+    );
+
+    final light = AppTheme.fromSpec(spec, Brightness.light);
+    final dark = AppTheme.fromSpec(spec, Brightness.dark);
+
+    expect(light.colorScheme.primary, Colors.red);
+    expect(dark.colorScheme.primary, Colors.green);
+  });
+
+  test('Editor-Farbe geht vor DS-Rolle', () {
+    final theme = AppTheme.fromSpec(
+      const ThemeSpec(
+        seed: Colors.blue,
+        primary: Colors.green,
+        lightRoles: {SchemeRole.primary: Colors.red},
+      ),
+      Brightness.light,
+    );
+
+    expect(theme.colorScheme.primary, Colors.green);
+  });
+
+  test('Editor-Fläche geht vor DS-Flächen', () {
+    const dsContainer = Color(0xFF654321);
+
+    final theme = AppTheme.fromSpec(
+      const ThemeSpec(
+        seed: Colors.blue,
+        surface: Colors.yellow,
+        lightRoles: {
+          SchemeRole.surface: Colors.red,
+          SchemeRole.surfaceContainerHigh: dsContainer,
+        },
+      ),
+      Brightness.light,
+    );
+
+    expect(theme.colorScheme.surface, Colors.yellow);
+    expect(theme.colorScheme.surfaceContainerHigh, isNot(dsContainer));
+  });
+
+  test('DS-Rollen erreichen die Component-Themes', () {
+    const fill = Color(0xFF123456);
+
+    final theme = AppTheme.fromSpec(
+      const ThemeSpec(
+        seed: Colors.blue,
+        lightRoles: {SchemeRole.surfaceContainerHighest: fill},
+      ),
+      Brightness.light,
+    );
+
+    expect(theme.inputDecorationTheme.fillColor, fill);
+  });
+
+  test('fromSpec hängt AppColors passend zur Helligkeit an', () {
+    const spec = ThemeSpec(seed: Colors.red);
+
+    final light = AppTheme.fromSpec(spec, Brightness.light);
+    final dark = AppTheme.fromSpec(spec, Brightness.dark);
+
+    expect(light.extension<AppColors>(), AppColors.light);
+    expect(dark.extension<AppColors>(), AppColors.dark);
+  });
 }

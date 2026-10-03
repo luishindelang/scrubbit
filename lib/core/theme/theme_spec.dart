@@ -1,4 +1,5 @@
-import 'dart:ui';
+import 'package:flutter/foundation.dart' show mapEquals;
+import 'package:flutter/material.dart';
 
 import 'app_theme.dart';
 
@@ -15,6 +16,172 @@ enum ThemeContrast {
 
 /// Farbrollen, die ein Design einzeln überschreiben kann.
 enum ThemeColorRole { primary, secondary, tertiary, surface, error }
+
+/// Rollen eines `ColorScheme`, die ein Design-System exakt vorgeben kann.
+enum SchemeRole {
+  primary,
+  onPrimary,
+  primaryContainer,
+  onPrimaryContainer,
+  primaryFixed,
+  primaryFixedDim,
+  onPrimaryFixed,
+  onPrimaryFixedVariant,
+  secondary,
+  onSecondary,
+  secondaryContainer,
+  onSecondaryContainer,
+  secondaryFixed,
+  secondaryFixedDim,
+  onSecondaryFixed,
+  onSecondaryFixedVariant,
+  tertiary,
+  onTertiary,
+  tertiaryContainer,
+  onTertiaryContainer,
+  tertiaryFixed,
+  tertiaryFixedDim,
+  onTertiaryFixed,
+  onTertiaryFixedVariant,
+  error,
+  onError,
+  errorContainer,
+  onErrorContainer,
+  surface,
+  onSurface,
+  surfaceDim,
+  surfaceBright,
+  surfaceContainerLowest,
+  surfaceContainerLow,
+  surfaceContainer,
+  surfaceContainerHigh,
+  surfaceContainerHighest,
+  onSurfaceVariant,
+  outline,
+  outlineVariant,
+  shadow,
+  scrim,
+  inverseSurface,
+  onInverseSurface,
+  inversePrimary,
+  surfaceTint;
+
+  Color colorIn(ColorScheme scheme) => switch (this) {
+    SchemeRole.primary => scheme.primary,
+    SchemeRole.onPrimary => scheme.onPrimary,
+    SchemeRole.primaryContainer => scheme.primaryContainer,
+    SchemeRole.onPrimaryContainer => scheme.onPrimaryContainer,
+    SchemeRole.primaryFixed => scheme.primaryFixed,
+    SchemeRole.primaryFixedDim => scheme.primaryFixedDim,
+    SchemeRole.onPrimaryFixed => scheme.onPrimaryFixed,
+    SchemeRole.onPrimaryFixedVariant => scheme.onPrimaryFixedVariant,
+    SchemeRole.secondary => scheme.secondary,
+    SchemeRole.onSecondary => scheme.onSecondary,
+    SchemeRole.secondaryContainer => scheme.secondaryContainer,
+    SchemeRole.onSecondaryContainer => scheme.onSecondaryContainer,
+    SchemeRole.secondaryFixed => scheme.secondaryFixed,
+    SchemeRole.secondaryFixedDim => scheme.secondaryFixedDim,
+    SchemeRole.onSecondaryFixed => scheme.onSecondaryFixed,
+    SchemeRole.onSecondaryFixedVariant => scheme.onSecondaryFixedVariant,
+    SchemeRole.tertiary => scheme.tertiary,
+    SchemeRole.onTertiary => scheme.onTertiary,
+    SchemeRole.tertiaryContainer => scheme.tertiaryContainer,
+    SchemeRole.onTertiaryContainer => scheme.onTertiaryContainer,
+    SchemeRole.tertiaryFixed => scheme.tertiaryFixed,
+    SchemeRole.tertiaryFixedDim => scheme.tertiaryFixedDim,
+    SchemeRole.onTertiaryFixed => scheme.onTertiaryFixed,
+    SchemeRole.onTertiaryFixedVariant => scheme.onTertiaryFixedVariant,
+    SchemeRole.error => scheme.error,
+    SchemeRole.onError => scheme.onError,
+    SchemeRole.errorContainer => scheme.errorContainer,
+    SchemeRole.onErrorContainer => scheme.onErrorContainer,
+    SchemeRole.surface => scheme.surface,
+    SchemeRole.onSurface => scheme.onSurface,
+    SchemeRole.surfaceDim => scheme.surfaceDim,
+    SchemeRole.surfaceBright => scheme.surfaceBright,
+    SchemeRole.surfaceContainerLowest => scheme.surfaceContainerLowest,
+    SchemeRole.surfaceContainerLow => scheme.surfaceContainerLow,
+    SchemeRole.surfaceContainer => scheme.surfaceContainer,
+    SchemeRole.surfaceContainerHigh => scheme.surfaceContainerHigh,
+    SchemeRole.surfaceContainerHighest => scheme.surfaceContainerHighest,
+    SchemeRole.onSurfaceVariant => scheme.onSurfaceVariant,
+    SchemeRole.outline => scheme.outline,
+    SchemeRole.outlineVariant => scheme.outlineVariant,
+    SchemeRole.shadow => scheme.shadow,
+    SchemeRole.scrim => scheme.scrim,
+    SchemeRole.inverseSurface => scheme.inverseSurface,
+    SchemeRole.onInverseSurface => scheme.onInverseSurface,
+    SchemeRole.inversePrimary => scheme.inversePrimary,
+    SchemeRole.surfaceTint => scheme.surfaceTint,
+  };
+
+  ColorScheme applyTo(ColorScheme scheme, Color color) => switch (this) {
+    SchemeRole.primary => scheme.copyWith(primary: color),
+    SchemeRole.onPrimary => scheme.copyWith(onPrimary: color),
+    SchemeRole.primaryContainer => scheme.copyWith(primaryContainer: color),
+    SchemeRole.onPrimaryContainer => scheme.copyWith(onPrimaryContainer: color),
+    SchemeRole.primaryFixed => scheme.copyWith(primaryFixed: color),
+    SchemeRole.primaryFixedDim => scheme.copyWith(primaryFixedDim: color),
+    SchemeRole.onPrimaryFixed => scheme.copyWith(onPrimaryFixed: color),
+    SchemeRole.onPrimaryFixedVariant => scheme.copyWith(
+      onPrimaryFixedVariant: color,
+    ),
+    SchemeRole.secondary => scheme.copyWith(secondary: color),
+    SchemeRole.onSecondary => scheme.copyWith(onSecondary: color),
+    SchemeRole.secondaryContainer => scheme.copyWith(secondaryContainer: color),
+    SchemeRole.onSecondaryContainer => scheme.copyWith(
+      onSecondaryContainer: color,
+    ),
+    SchemeRole.secondaryFixed => scheme.copyWith(secondaryFixed: color),
+    SchemeRole.secondaryFixedDim => scheme.copyWith(secondaryFixedDim: color),
+    SchemeRole.onSecondaryFixed => scheme.copyWith(onSecondaryFixed: color),
+    SchemeRole.onSecondaryFixedVariant => scheme.copyWith(
+      onSecondaryFixedVariant: color,
+    ),
+    SchemeRole.tertiary => scheme.copyWith(tertiary: color),
+    SchemeRole.onTertiary => scheme.copyWith(onTertiary: color),
+    SchemeRole.tertiaryContainer => scheme.copyWith(tertiaryContainer: color),
+    SchemeRole.onTertiaryContainer => scheme.copyWith(
+      onTertiaryContainer: color,
+    ),
+    SchemeRole.tertiaryFixed => scheme.copyWith(tertiaryFixed: color),
+    SchemeRole.tertiaryFixedDim => scheme.copyWith(tertiaryFixedDim: color),
+    SchemeRole.onTertiaryFixed => scheme.copyWith(onTertiaryFixed: color),
+    SchemeRole.onTertiaryFixedVariant => scheme.copyWith(
+      onTertiaryFixedVariant: color,
+    ),
+    SchemeRole.error => scheme.copyWith(error: color),
+    SchemeRole.onError => scheme.copyWith(onError: color),
+    SchemeRole.errorContainer => scheme.copyWith(errorContainer: color),
+    SchemeRole.onErrorContainer => scheme.copyWith(onErrorContainer: color),
+    SchemeRole.surface => scheme.copyWith(surface: color),
+    SchemeRole.onSurface => scheme.copyWith(onSurface: color),
+    SchemeRole.surfaceDim => scheme.copyWith(surfaceDim: color),
+    SchemeRole.surfaceBright => scheme.copyWith(surfaceBright: color),
+    SchemeRole.surfaceContainerLowest => scheme.copyWith(
+      surfaceContainerLowest: color,
+    ),
+    SchemeRole.surfaceContainerLow => scheme.copyWith(
+      surfaceContainerLow: color,
+    ),
+    SchemeRole.surfaceContainer => scheme.copyWith(surfaceContainer: color),
+    SchemeRole.surfaceContainerHigh => scheme.copyWith(
+      surfaceContainerHigh: color,
+    ),
+    SchemeRole.surfaceContainerHighest => scheme.copyWith(
+      surfaceContainerHighest: color,
+    ),
+    SchemeRole.onSurfaceVariant => scheme.copyWith(onSurfaceVariant: color),
+    SchemeRole.outline => scheme.copyWith(outline: color),
+    SchemeRole.outlineVariant => scheme.copyWith(outlineVariant: color),
+    SchemeRole.shadow => scheme.copyWith(shadow: color),
+    SchemeRole.scrim => scheme.copyWith(scrim: color),
+    SchemeRole.inverseSurface => scheme.copyWith(inverseSurface: color),
+    SchemeRole.onInverseSurface => scheme.copyWith(onInverseSurface: color),
+    SchemeRole.inversePrimary => scheme.copyWith(inversePrimary: color),
+    SchemeRole.surfaceTint => scheme.copyWith(surfaceTint: color),
+  };
+}
 
 /// Beschreibt ein Design vollständig; `AppTheme.fromSpec` baut daraus das
 /// `ThemeData`.
@@ -34,6 +201,8 @@ class ThemeSpec {
     this.listPadding = 0.5,
     this.textScale = 1.0,
     this.shadows = false,
+    this.lightRoles = const {},
+    this.darkRoles = const {},
   });
 
   // Tolerant gegenüber älteren gespeicherten Formen (Enum-Namen für Ecken und
@@ -59,6 +228,8 @@ class ThemeSpec {
       listPadding: _number(json['listPadding'], standard.listPadding),
       textScale: _number(json['textScale'], standard.textScale),
       shadows: json['shadows'] as bool? ?? standard.shadows,
+      lightRoles: _roles(json['lightRoles']),
+      darkRoles: _roles(json['darkRoles']),
     );
   }
 
@@ -90,6 +261,11 @@ class ThemeSpec {
   final double listPadding;
   final double textScale;
   final bool shadows;
+  final Map<SchemeRole, Color> lightRoles;
+  final Map<SchemeRole, Color> darkRoles;
+
+  Map<SchemeRole, Color> rolesFor(Brightness brightness) =>
+      brightness == Brightness.light ? lightRoles : darkRoles;
 
   Color? colorFor(ThemeColorRole role) => switch (role) {
     ThemeColorRole.primary => primary,
@@ -114,6 +290,8 @@ class ThemeSpec {
     'listPadding': listPadding,
     'textScale': textScale,
     'shadows': shadows,
+    'lightRoles': _rolesToJson(lightRoles),
+    'darkRoles': _rolesToJson(darkRoles),
   };
 
   ThemeSpec copyWith({
@@ -132,6 +310,8 @@ class ThemeSpec {
     double? listPadding,
     double? textScale,
     bool? shadows,
+    Map<SchemeRole, Color>? lightRoles,
+    Map<SchemeRole, Color>? darkRoles,
   }) {
     Color? keep(ThemeColorRole role, Color? next) =>
         clear.contains(role) ? null : next ?? colorFor(role);
@@ -150,6 +330,8 @@ class ThemeSpec {
       listPadding: listPadding ?? this.listPadding,
       textScale: textScale ?? this.textScale,
       shadows: shadows ?? this.shadows,
+      lightRoles: lightRoles ?? this.lightRoles,
+      darkRoles: darkRoles ?? this.darkRoles,
     );
   }
 
@@ -169,7 +351,9 @@ class ThemeSpec {
       other.inputPadding == inputPadding &&
       other.listPadding == listPadding &&
       other.textScale == textScale &&
-      other.shadows == shadows;
+      other.shadows == shadows &&
+      mapEquals(other.lightRoles, lightRoles) &&
+      mapEquals(other.darkRoles, darkRoles);
 
   @override
   int get hashCode => Object.hash(
@@ -187,7 +371,32 @@ class ThemeSpec {
     listPadding,
     textScale,
     shadows,
+    _rolesHash(lightRoles),
+    _rolesHash(darkRoles),
   );
+
+  static Map<String, int> _rolesToJson(Map<SchemeRole, Color> roles) => {
+    for (final MapEntry(:key, :value) in roles.entries)
+      key.name: value.toARGB32(),
+  };
+
+  // Unbekannte Namen werden übersprungen, damit ein Design aus einer neueren
+  // Version mit zusätzlichen Rollen trotzdem lesbar bleibt.
+  static Map<SchemeRole, Color> _roles(Object? raw) {
+    if (raw is! Map) return const {};
+    final byName = SchemeRole.values.asNameMap();
+    final roles = <SchemeRole, Color>{};
+    for (final MapEntry(:key, :value) in raw.entries) {
+      final role = byName[key];
+      if (role != null && value is int) roles[role] = Color(value);
+    }
+    return roles;
+  }
+
+  static int _rolesHash(Map<SchemeRole, Color> roles) =>
+      Object.hashAllUnordered(
+        roles.entries.map((entry) => Object.hash(entry.key, entry.value)),
+      );
 
   static Color? _color(Object? raw) => raw is int ? Color(raw) : null;
 

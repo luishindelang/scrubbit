@@ -6,7 +6,7 @@ Alles, was mehr als ein Feature braucht. Kein Feature-Wissen hier drin. Wenn etw
 - `l10n/l10n.dart` – `context.l10n`. Nicht anfassen.
 - `network/` – `supabaseProvider`, `AppException`, `mapException`, `guard()`. Neue Fehlerart: Subklasse von `AppException` plus Zweig in `mapException` plus Test.
 - `storage/preferences_provider.dart` – `SharedPreferencesWithCache`. Persistenz läuft immer hierüber.
-- `theme/` – `AppTheme` (`fromSpec` baut das Theme aus einem `ThemeSpec`: Seed plus optionale Rollenfarben, Kontrast, Regler 0..1 für Ecken, Dichte und Abstände, Schriftgröße, Schatten), `hex_color.dart` (`parseHexColor`/`toHexColor`), `AppSpacing`, `AppRadius`. Sieht ein Widget falsch aus, wird HIER das Component-Theme geändert, nicht der Screen.
+- `theme/` – `AppTheme` (`fromSpec` baut das Theme aus einem `ThemeSpec`: Seed, exakte DS-Rollen je Helligkeit (`lightRoles`/`darkRoles`, `SchemeRole`), Editor-Farben gehen vor, Kontrast, Regler 0..1, Schatten), `AppColors` (`context.appColors`, trägt die `extra-*`-Farben des DS), `hex_color.dart`, `AppSpacing`, `AppRadius`. Sieht ein Widget falsch aus, wird HIER das Component-Theme geändert, nicht der Screen.
   Falle: Buttons haben laut Theme volle Breite (`minimumSize`). In einer `Row` in `Expanded` oder `SizedBox(width:)` wickeln, sonst "infinite width".
 - `widgets/content_width.dart` – `ContentWidth` begrenzt den Body auf `AppSpacing.contentMaxWidth` (Formulare: `formMaxWidth`). Jeder Screen wickelt seinen Body darin ein, sonst läuft der Inhalt auf Desktop und Web über die volle Breite.
 

@@ -1,12 +1,13 @@
 import 'package:flutter/cupertino.dart' show CupertinoPageTransitionsBuilder;
 import 'package:flutter/material.dart';
 
+import 'app_colors.dart';
 import 'app_spacing.dart';
 import 'theme_spec.dart';
 
-/// Zentrales Theme. Aus einem [ThemeSpec] (Seed- und Rollenfarben, Kontrast,
-/// Regler für Ecken, Dichte, Abstände und Schrift, Schatten) wird alles
-/// abgeleitet; [fromSpec] ist der Kern,
+/// Zentrales Theme. Aus einem [ThemeSpec] (Seed, exakte Rollen je Helligkeit,
+/// Editor-Farben, Kontrast, Regler für Ecken, Dichte, Abstände und Schrift,
+/// Schatten) wird alles abgeleitet; [fromSpec] ist der Kern,
 /// [fromSeed] die Kurzform mit Standardwerten. Neue App: [seedColor] ändern,
 /// bei Bedarf [fontFamily].
 ///
@@ -38,7 +39,13 @@ abstract final class AppTheme {
       surface: spec.surface,
       error: spec.error,
     );
-    final toned = _withRoleTones(seeded, spec, brightness);
+    // Editor-Farben kommen nach den Rollen des Design-Systems, weil sie die
+    // spätere, bewusste Wahl im Theme-Editor sind.
+    final withRoles = spec
+        .rolesFor(brightness)
+        .entries
+        .fold(seeded, (scheme, role) => role.key.applyTo(scheme, role.value));
+    final toned = _withRoleTones(withRoles, spec, brightness);
     final scheme = spec.surface == null
         ? toned
         : _withSurfaceTones(toned, spec.surface!);
@@ -81,6 +88,9 @@ abstract final class AppTheme {
       colorScheme: scheme,
       useMaterial3: true,
       fontFamily: fontFamily,
+      extensions: [
+        brightness == Brightness.light ? AppColors.light : AppColors.dark,
+      ],
     );
     // ThemeData kennt die Schriftgrößen erst nach `localize`; damit der
     // Schrift-Regler hier greifen kann, kommt die Geometrie gleich dazu.
@@ -364,7 +374,8 @@ abstract final class AppTheme {
   // `fromSeed(primary:)` usw. ersetzt nur die Hauptrolle; `on<Rolle>` und die
   // Container-Stufen kämen weiter aus dem Seed, Tonal-Buttons und gewählte
   // Chips würden die Wahl also nicht zeigen. Die Begleitfarben werden deshalb
-  // aus einem Hilfs-Scheme mit der Rollenfarbe als Seed übernommen.
+  // aus einem Hilfs-Scheme mit der Rollenfarbe als Seed übernommen. Auch die
+  // Hauptrolle selbst, weil Rollen des Design-Systems sie sonst überschreiben.
   static ColorScheme _withRoleTones(
     ColorScheme scheme,
     ThemeSpec spec,
@@ -379,6 +390,7 @@ abstract final class AppTheme {
     if (spec.primary case final primary?) {
       final t = tones(primary);
       result = result.copyWith(
+        primary: primary,
         onPrimary: t.onPrimary,
         primaryContainer: t.primaryContainer,
         onPrimaryContainer: t.onPrimaryContainer,
@@ -387,6 +399,7 @@ abstract final class AppTheme {
     if (spec.secondary case final secondary?) {
       final t = tones(secondary);
       result = result.copyWith(
+        secondary: secondary,
         onSecondary: t.onPrimary,
         secondaryContainer: t.primaryContainer,
         onSecondaryContainer: t.onPrimaryContainer,
@@ -395,6 +408,7 @@ abstract final class AppTheme {
     if (spec.tertiary case final tertiary?) {
       final t = tones(tertiary);
       result = result.copyWith(
+        tertiary: tertiary,
         onTertiary: t.onPrimary,
         tertiaryContainer: t.primaryContainer,
         onTertiaryContainer: t.onPrimaryContainer,
@@ -403,6 +417,7 @@ abstract final class AppTheme {
     if (spec.error case final error?) {
       final t = tones(error);
       result = result.copyWith(
+        error: error,
         onError: t.onPrimary,
         errorContainer: t.primaryContainer,
         onErrorContainer: t.onPrimaryContainer,
@@ -418,6 +433,7 @@ abstract final class AppTheme {
     Color tone(double amount) =>
         Color.alphaBlend(scheme.onSurface.withValues(alpha: amount), surface);
     return scheme.copyWith(
+      surface: surface,
       surfaceContainerLowest: tone(0),
       surfaceContainerLow: tone(0.03),
       surfaceContainer: tone(0.06),
