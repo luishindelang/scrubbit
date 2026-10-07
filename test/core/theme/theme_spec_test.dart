@@ -1,4 +1,4 @@
-import 'dart:ui';
+import 'package:flutter/material.dart';
 
 import 'package:flutter_template/core/theme/theme.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -194,5 +194,154 @@ void main() {
 
     expect(spec.rolesFor(Brightness.light), spec.lightRoles);
     expect(spec.rolesFor(Brightness.dark), spec.darkRoles);
+  });
+  test('ThemeSpec mit Extras und Textstilen überlebt toJson/fromJson', () {
+    const spec = ThemeSpec(
+      seed: Color(0xFF1976D2),
+      lightExtras: {'success': Color(0xFF1B873F)},
+      darkExtras: {'success': Color(0xFF7DD99A), 'info': Color(0xFF123456)},
+      textStyles: {
+        TextRole.titleLarge: TextStyle(
+          fontFamily: 'Inter',
+          fontSize: 22,
+          fontWeight: FontWeight.w700,
+          height: 1.3,
+          letterSpacing: 0.1,
+        ),
+        TextRole.bodySmall: TextStyle(fontSize: 12),
+      },
+    );
+
+    final restored = ThemeSpec.fromJson(spec.toJson());
+
+    expect(restored, spec);
+    expect(restored.lightExtras, spec.lightExtras);
+    expect(restored.darkExtras, spec.darkExtras);
+    expect(restored.textStyles, spec.textStyles);
+  });
+
+  test('ThemeSpec.toJson schreibt Extras als Name auf ARGB-Wert', () {
+    const spec = ThemeSpec(
+      seed: Color(0xFF1976D2),
+      lightExtras: {'success': Color(0xFF1B873F)},
+      textStyles: {
+        TextRole.labelSmall: TextStyle(
+          fontSize: 11,
+          fontWeight: FontWeight.w500,
+        ),
+      },
+    );
+
+    final json = spec.toJson();
+
+    expect(json['lightExtras'], {'success': 0xFF1B873F});
+    expect(json['darkExtras'], <String, int>{});
+    expect(json['textStyles'], {
+      'labelSmall': {'fontSize': 11.0, 'fontWeight': 500},
+    });
+  });
+
+  test('ThemeSpec.fromJson ohne Extras und Textstile ergibt leere Maps', () {
+    final restored = ThemeSpec.fromJson({
+      'seed': const Color(0xFF1976D2).toARGB32(),
+    });
+
+    expect(restored.lightExtras, isEmpty);
+    expect(restored.darkExtras, isEmpty);
+    expect(restored.textStyles, isEmpty);
+  });
+
+  test('ThemeSpec.fromJson überspringt unbekannte Textrollen', () {
+    final restored = ThemeSpec.fromJson({
+      'seed': const Color(0xFF1976D2).toARGB32(),
+      'textStyles': {
+        'gibtsNicht': {'fontSize': 10},
+        'titleSmall': {'fontSize': 14},
+      },
+    });
+
+    expect(restored.textStyles, {
+      TextRole.titleSmall: const TextStyle(fontSize: 14),
+    });
+  });
+
+  test('copyWith behält Extras und Textstile und ersetzt sie bei Angabe', () {
+    const spec = ThemeSpec(
+      seed: Color(0xFF1976D2),
+      lightExtras: {'success': Color(0xFF000001)},
+      darkExtras: {'success': Color(0xFF000002)},
+      textStyles: {TextRole.bodyLarge: TextStyle(fontSize: 16)},
+    );
+
+    final kept = spec.copyWith(radius: 0.8);
+    final replaced = spec.copyWith(
+      lightExtras: {'info': const Color(0xFF000003)},
+      darkExtras: {'info': const Color(0xFF000004)},
+      textStyles: {TextRole.bodyLarge: const TextStyle(fontSize: 18)},
+    );
+
+    expect(kept.lightExtras, spec.lightExtras);
+    expect(kept.darkExtras, spec.darkExtras);
+    expect(kept.textStyles, spec.textStyles);
+    expect(replaced.lightExtras, {'info': const Color(0xFF000003)});
+    expect(replaced.darkExtras, {'info': const Color(0xFF000004)});
+    expect(replaced.textStyles, {
+      TextRole.bodyLarge: const TextStyle(fontSize: 18),
+    });
+  });
+
+  test('Specs mit verschiedenen Extras oder Textstilen sind ungleich', () {
+    const base = ThemeSpec(seed: Color(0xFF1976D2));
+    const light = ThemeSpec(
+      seed: Color(0xFF1976D2),
+      lightExtras: {'success': Color(0xFF000001)},
+    );
+    const dark = ThemeSpec(
+      seed: Color(0xFF1976D2),
+      darkExtras: {'success': Color(0xFF000001)},
+    );
+    const text = ThemeSpec(
+      seed: Color(0xFF1976D2),
+      textStyles: {TextRole.bodyLarge: TextStyle(fontSize: 16)},
+    );
+
+    expect(light, isNot(base));
+    expect(dark, isNot(base));
+    expect(light, isNot(dark));
+    expect(text, isNot(base));
+    expect(
+      text,
+      const ThemeSpec(
+        seed: Color(0xFF1976D2),
+        textStyles: {TextRole.bodyLarge: TextStyle(fontSize: 16)},
+      ),
+    );
+  });
+
+  test('extrasFor liefert die Extras der Helligkeit', () {
+    const spec = ThemeSpec(
+      seed: Color(0xFF1976D2),
+      lightExtras: {'success': Color(0xFF000001)},
+      darkExtras: {'success': Color(0xFF000002)},
+    );
+
+    expect(spec.extrasFor(Brightness.light), spec.lightExtras);
+    expect(spec.extrasFor(Brightness.dark), spec.darkExtras);
+  });
+
+  test('TextRole.applyTo setzt genau die eigene Rolle', () {
+    const style = TextStyle(fontSize: 99);
+    final base = Typography.englishLike2021;
+
+    for (final role in TextRole.values) {
+      final result = role.applyTo(base, style);
+      for (final other in TextRole.values) {
+        expect(
+          other.styleIn(result)?.fontSize,
+          other == role ? 99 : other.styleIn(base)?.fontSize,
+          reason: '${role.name} -> ${other.name}',
+        );
+      }
+    }
   });
 }

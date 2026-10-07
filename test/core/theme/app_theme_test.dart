@@ -364,13 +364,78 @@ void main() {
     expect(theme.inputDecorationTheme.fillColor, fill);
   });
 
-  test('fromSpec hängt AppColors passend zur Helligkeit an', () {
+  test('fromSpec hängt die Standard-Extras passend zur Helligkeit an', () {
     const spec = ThemeSpec(seed: Colors.red);
 
     final light = AppTheme.fromSpec(spec, Brightness.light);
     final dark = AppTheme.fromSpec(spec, Brightness.dark);
 
-    expect(light.extension<AppColors>(), AppColors.light);
-    expect(dark.extension<AppColors>(), AppColors.dark);
+    expect(light.extension<ExtraColors>(), ExtraColors.light);
+    expect(dark.extension<ExtraColors>(), ExtraColors.dark);
+  });
+
+  test('DS-Extras ergänzen und ersetzen die Standard-Extras je Helligkeit', () {
+    const spec = ThemeSpec(
+      seed: Colors.red,
+      lightExtras: {'success': Color(0xFF000001), 'info': Color(0xFF000002)},
+      darkExtras: {'info': Color(0xFF000003)},
+    );
+
+    final light = AppTheme.fromSpec(spec, Brightness.light);
+    final dark = AppTheme.fromSpec(spec, Brightness.dark);
+
+    final lightExtras = light.extension<ExtraColors>()!;
+    final darkExtras = dark.extension<ExtraColors>()!;
+    expect(lightExtras['success'], const Color(0xFF000001));
+    expect(lightExtras['info'], const Color(0xFF000002));
+    expect(lightExtras['warning'], ExtraColors.light['warning']);
+    expect(darkExtras['info'], const Color(0xFF000003));
+    expect(darkExtras['success'], ExtraColors.dark['success']);
+  });
+
+  test('DS-Textstile landen im TextTheme', () {
+    final theme = AppTheme.fromSpec(
+      const ThemeSpec(
+        seed: Colors.blue,
+        textStyles: {
+          TextRole.titleLarge: TextStyle(
+            fontFamily: 'Inter',
+            fontSize: 30,
+            fontWeight: FontWeight.w800,
+            height: 1.4,
+            letterSpacing: 0.2,
+          ),
+        },
+      ),
+      Brightness.light,
+    );
+
+    final title = theme.textTheme.titleLarge!;
+    expect(title.fontFamily, 'Inter');
+    expect(title.fontSize, 30);
+    expect(title.fontWeight, FontWeight.w800);
+    expect(title.height, 1.4);
+    expect(title.letterSpacing, 0.2);
+    expect(theme.appBarTheme.titleTextStyle?.fontWeight, FontWeight.w800);
+    expect(
+      theme.textTheme.bodyLarge?.fontSize,
+      AppTheme.fromSpec(
+        const ThemeSpec(seed: Colors.blue),
+        Brightness.light,
+      ).textTheme.bodyLarge?.fontSize,
+    );
+  });
+
+  test('Schrift-Regler skaliert auch DS-Textstile', () {
+    final theme = AppTheme.fromSpec(
+      const ThemeSpec(
+        seed: Colors.blue,
+        textScale: 1.5,
+        textStyles: {TextRole.bodyMedium: TextStyle(fontSize: 10)},
+      ),
+      Brightness.light,
+    );
+
+    expect(theme.textTheme.bodyMedium?.fontSize, 15);
   });
 }
