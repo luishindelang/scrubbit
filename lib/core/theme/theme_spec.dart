@@ -183,6 +183,65 @@ enum SchemeRole {
   };
 }
 
+/// Stile eines `TextTheme`, die ein Design-System exakt vorgeben kann.
+enum TextRole {
+  displayLarge,
+  displayMedium,
+  displaySmall,
+  headlineLarge,
+  headlineMedium,
+  headlineSmall,
+  titleLarge,
+  titleMedium,
+  titleSmall,
+  bodyLarge,
+  bodyMedium,
+  bodySmall,
+  labelLarge,
+  labelMedium,
+  labelSmall;
+
+  TextStyle? styleIn(TextTheme theme) => switch (this) {
+    TextRole.displayLarge => theme.displayLarge,
+    TextRole.displayMedium => theme.displayMedium,
+    TextRole.displaySmall => theme.displaySmall,
+    TextRole.headlineLarge => theme.headlineLarge,
+    TextRole.headlineMedium => theme.headlineMedium,
+    TextRole.headlineSmall => theme.headlineSmall,
+    TextRole.titleLarge => theme.titleLarge,
+    TextRole.titleMedium => theme.titleMedium,
+    TextRole.titleSmall => theme.titleSmall,
+    TextRole.bodyLarge => theme.bodyLarge,
+    TextRole.bodyMedium => theme.bodyMedium,
+    TextRole.bodySmall => theme.bodySmall,
+    TextRole.labelLarge => theme.labelLarge,
+    TextRole.labelMedium => theme.labelMedium,
+    TextRole.labelSmall => theme.labelSmall,
+  };
+
+  /// Legt [style] über den vorhandenen Stil; nicht gesetzte Felder bleiben.
+  TextTheme applyTo(TextTheme theme, TextStyle style) {
+    final merged = styleIn(theme)?.merge(style) ?? style;
+    return switch (this) {
+      TextRole.displayLarge => theme.copyWith(displayLarge: merged),
+      TextRole.displayMedium => theme.copyWith(displayMedium: merged),
+      TextRole.displaySmall => theme.copyWith(displaySmall: merged),
+      TextRole.headlineLarge => theme.copyWith(headlineLarge: merged),
+      TextRole.headlineMedium => theme.copyWith(headlineMedium: merged),
+      TextRole.headlineSmall => theme.copyWith(headlineSmall: merged),
+      TextRole.titleLarge => theme.copyWith(titleLarge: merged),
+      TextRole.titleMedium => theme.copyWith(titleMedium: merged),
+      TextRole.titleSmall => theme.copyWith(titleSmall: merged),
+      TextRole.bodyLarge => theme.copyWith(bodyLarge: merged),
+      TextRole.bodyMedium => theme.copyWith(bodyMedium: merged),
+      TextRole.bodySmall => theme.copyWith(bodySmall: merged),
+      TextRole.labelLarge => theme.copyWith(labelLarge: merged),
+      TextRole.labelMedium => theme.copyWith(labelMedium: merged),
+      TextRole.labelSmall => theme.copyWith(labelSmall: merged),
+    };
+  }
+}
+
 /// Beschreibt ein Design vollständig; `AppTheme.fromSpec` baut daraus das
 /// `ThemeData`.
 class ThemeSpec {
@@ -203,6 +262,9 @@ class ThemeSpec {
     this.shadows = false,
     this.lightRoles = const {},
     this.darkRoles = const {},
+    this.lightExtras = const {},
+    this.darkExtras = const {},
+    this.textStyles = const {},
   });
 
   // Tolerant gegenüber älteren gespeicherten Formen (Enum-Namen für Ecken und
@@ -230,6 +292,9 @@ class ThemeSpec {
       shadows: json['shadows'] as bool? ?? standard.shadows,
       lightRoles: _roles(json['lightRoles']),
       darkRoles: _roles(json['darkRoles']),
+      lightExtras: _extras(json['lightExtras']),
+      darkExtras: _extras(json['darkExtras']),
+      textStyles: _textStyles(json['textStyles']),
     );
   }
 
@@ -263,9 +328,15 @@ class ThemeSpec {
   final bool shadows;
   final Map<SchemeRole, Color> lightRoles;
   final Map<SchemeRole, Color> darkRoles;
+  final Map<String, Color> lightExtras;
+  final Map<String, Color> darkExtras;
+  final Map<TextRole, TextStyle> textStyles;
 
   Map<SchemeRole, Color> rolesFor(Brightness brightness) =>
       brightness == Brightness.light ? lightRoles : darkRoles;
+
+  Map<String, Color> extrasFor(Brightness brightness) =>
+      brightness == Brightness.light ? lightExtras : darkExtras;
 
   Color? colorFor(ThemeColorRole role) => switch (role) {
     ThemeColorRole.primary => primary,
@@ -292,6 +363,18 @@ class ThemeSpec {
     'shadows': shadows,
     'lightRoles': _rolesToJson(lightRoles),
     'darkRoles': _rolesToJson(darkRoles),
+    'lightExtras': {
+      for (final MapEntry(:key, :value) in lightExtras.entries)
+        key: value.toARGB32(),
+    },
+    'darkExtras': {
+      for (final MapEntry(:key, :value) in darkExtras.entries)
+        key: value.toARGB32(),
+    },
+    'textStyles': {
+      for (final MapEntry(:key, :value) in textStyles.entries)
+        key.name: _textStyleToJson(value),
+    },
   };
 
   ThemeSpec copyWith({
@@ -312,6 +395,9 @@ class ThemeSpec {
     bool? shadows,
     Map<SchemeRole, Color>? lightRoles,
     Map<SchemeRole, Color>? darkRoles,
+    Map<String, Color>? lightExtras,
+    Map<String, Color>? darkExtras,
+    Map<TextRole, TextStyle>? textStyles,
   }) {
     Color? keep(ThemeColorRole role, Color? next) =>
         clear.contains(role) ? null : next ?? colorFor(role);
@@ -332,6 +418,9 @@ class ThemeSpec {
       shadows: shadows ?? this.shadows,
       lightRoles: lightRoles ?? this.lightRoles,
       darkRoles: darkRoles ?? this.darkRoles,
+      lightExtras: lightExtras ?? this.lightExtras,
+      darkExtras: darkExtras ?? this.darkExtras,
+      textStyles: textStyles ?? this.textStyles,
     );
   }
 
@@ -353,7 +442,10 @@ class ThemeSpec {
       other.textScale == textScale &&
       other.shadows == shadows &&
       mapEquals(other.lightRoles, lightRoles) &&
-      mapEquals(other.darkRoles, darkRoles);
+      mapEquals(other.darkRoles, darkRoles) &&
+      mapEquals(other.lightExtras, lightExtras) &&
+      mapEquals(other.darkExtras, darkExtras) &&
+      mapEquals(other.textStyles, textStyles);
 
   @override
   int get hashCode => Object.hash(
@@ -371,8 +463,11 @@ class ThemeSpec {
     listPadding,
     textScale,
     shadows,
-    _rolesHash(lightRoles),
-    _rolesHash(darkRoles),
+    _mapHash(lightRoles),
+    _mapHash(darkRoles),
+    _mapHash(lightExtras),
+    _mapHash(darkExtras),
+    _mapHash(textStyles),
   );
 
   static Map<String, int> _rolesToJson(Map<SchemeRole, Color> roles) => {
@@ -393,10 +488,47 @@ class ThemeSpec {
     return roles;
   }
 
-  static int _rolesHash(Map<SchemeRole, Color> roles) =>
-      Object.hashAllUnordered(
-        roles.entries.map((entry) => Object.hash(entry.key, entry.value)),
+  static Map<String, Color> _extras(Object? raw) {
+    if (raw is! Map) return const {};
+    return {
+      for (final MapEntry(:key, :value) in raw.entries)
+        if (key is String && value is int) key: Color(value),
+    };
+  }
+
+  // Nur die Felder, die ein DS-Textstil-Token trägt; Farbe kommt aus dem
+  // `ColorScheme`.
+  static Map<String, Object> _textStyleToJson(TextStyle style) => {
+    'fontFamily': ?style.fontFamily,
+    'fontSize': ?style.fontSize,
+    'fontWeight': ?style.fontWeight?.value,
+    'height': ?style.height,
+    'letterSpacing': ?style.letterSpacing,
+  };
+
+  // Unbekannte Rollen werden übersprungen, wie bei `_roles`.
+  static Map<TextRole, TextStyle> _textStyles(Object? raw) {
+    if (raw is! Map) return const {};
+    final byName = TextRole.values.asNameMap();
+    final styles = <TextRole, TextStyle>{};
+    for (final MapEntry(:key, :value) in raw.entries) {
+      final role = byName[key];
+      if (role == null || value is! Map) continue;
+      final weight = value['fontWeight'];
+      styles[role] = TextStyle(
+        fontFamily: value['fontFamily'] as String?,
+        fontSize: (value['fontSize'] as num?)?.toDouble(),
+        fontWeight: weight is int ? FontWeight(weight) : null,
+        height: (value['height'] as num?)?.toDouble(),
+        letterSpacing: (value['letterSpacing'] as num?)?.toDouble(),
       );
+    }
+    return styles;
+  }
+
+  static int _mapHash(Map<Object, Object> map) => Object.hashAllUnordered(
+    map.entries.map((entry) => Object.hash(entry.key, entry.value)),
+  );
 
   static Color? _color(Object? raw) => raw is int ? Color(raw) : null;
 

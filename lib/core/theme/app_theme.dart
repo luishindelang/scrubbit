@@ -1,13 +1,13 @@
 import 'package:flutter/cupertino.dart' show CupertinoPageTransitionsBuilder;
 import 'package:flutter/material.dart';
 
-import 'app_colors.dart';
 import 'app_spacing.dart';
+import 'extra_colors.dart';
 import 'theme_spec.dart';
 
-/// Zentrales Theme. Aus einem [ThemeSpec] (Seed, exakte Rollen je Helligkeit,
-/// Editor-Farben, Kontrast, Regler für Ecken, Dichte, Abstände und Schrift,
-/// Schatten) wird alles abgeleitet; [fromSpec] ist der Kern,
+/// Zentrales Theme. Aus einem [ThemeSpec] (Seed, exakte Rollen, Extras und
+/// Textstile des Design-Systems, Editor-Farben, Kontrast, Regler für Ecken,
+/// Dichte, Abstände und Schrift, Schatten) wird alles abgeleitet; [fromSpec] ist der Kern,
 /// [fromSeed] die Kurzform mit Standardwerten. Neue App: [seedColor] ändern,
 /// bei Bedarf [fontFamily].
 ///
@@ -89,28 +89,30 @@ abstract final class AppTheme {
       useMaterial3: true,
       fontFamily: fontFamily,
       extensions: [
-        brightness == Brightness.light ? AppColors.light : AppColors.dark,
+        (brightness == Brightness.light ? ExtraColors.light : ExtraColors.dark)
+            .merge(spec.extrasFor(brightness)),
       ],
     );
     // ThemeData kennt die Schriftgrößen erst nach `localize`; damit der
     // Schrift-Regler hier greifen kann, kommt die Geometrie gleich dazu.
     final sized = base.textTheme.merge(Typography.englishLike2021);
-    final textTheme = sized
-        .copyWith(
-          headlineLarge: sized.headlineLarge?.copyWith(
-            fontWeight: FontWeight.w600,
-            letterSpacing: -0.5,
-          ),
-          headlineMedium: sized.headlineMedium?.copyWith(
-            fontWeight: FontWeight.w600,
-            letterSpacing: -0.5,
-          ),
-          headlineSmall: sized.headlineSmall?.copyWith(
-            fontWeight: FontWeight.w600,
-          ),
-          titleLarge: sized.titleLarge?.copyWith(fontWeight: FontWeight.w600),
-          titleMedium: sized.titleMedium?.copyWith(fontWeight: FontWeight.w600),
-        )
+    final templateText = sized.copyWith(
+      headlineLarge: sized.headlineLarge?.copyWith(
+        fontWeight: FontWeight.w600,
+        letterSpacing: -0.5,
+      ),
+      headlineMedium: sized.headlineMedium?.copyWith(
+        fontWeight: FontWeight.w600,
+        letterSpacing: -0.5,
+      ),
+      headlineSmall: sized.headlineSmall?.copyWith(fontWeight: FontWeight.w600),
+      titleLarge: sized.titleLarge?.copyWith(fontWeight: FontWeight.w600),
+      titleMedium: sized.titleMedium?.copyWith(fontWeight: FontWeight.w600),
+    );
+    // DS-Stile liegen über den Template-Gewichten; der Schrift-Regler wirkt
+    // danach auf beide.
+    final textTheme = spec.textStyles.entries
+        .fold(templateText, (theme, s) => s.key.applyTo(theme, s.value))
         .apply(fontSizeFactor: spec.textScale);
 
     final shapeSm = RoundedRectangleBorder(
@@ -180,10 +182,7 @@ abstract final class AppTheme {
         surfaceTintColor: Colors.transparent,
         backgroundColor: scheme.surface,
         foregroundColor: scheme.onSurface,
-        titleTextStyle: textTheme.titleLarge?.copyWith(
-          color: scheme.onSurface,
-          fontWeight: FontWeight.w600,
-        ),
+        titleTextStyle: textTheme.titleLarge?.copyWith(color: scheme.onSurface),
       ),
 
       // ---------- Knöpfe ----------
