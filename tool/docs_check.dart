@@ -62,6 +62,8 @@ Iterable<File> _docFiles() sync* {
       if (entity is! File) continue;
       final name = entity.uri.pathSegments.last;
       final rel = entity.path.replaceAll('\\', '/');
+      // Worktrees sind eigene Checkouts mit eigener Wurzel-CLAUDE.md.
+      if (rel.contains('.claude/worktrees/')) continue;
       final isDoc =
           name == 'CLAUDE.md' ||
           name == 'SKILL.md' ||
