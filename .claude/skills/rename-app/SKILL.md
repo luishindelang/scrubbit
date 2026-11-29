@@ -21,7 +21,7 @@ Argumente vom Nutzer holen, wenn nicht genannt:
 
 2. **Bundle-ID** `com.example.flutter_template` → neu:
    - `android/app/build.gradle.kts` (`namespace`, `applicationId`)
-   - `android/app/src/main/kotlin/com/example/flutter_template/MainActivity.kt`: Package-Zeile ändern UND Datei in den neuen Ordnerpfad verschieben (`android/app/src/main/kotlin/<de/beispiel/meineapp>/`), alten Ordner löschen.
+   - `android/app/src/main/kotlin/<alte/bundle/id>/MainActivity.kt` (im Template com.example.flutter_template): Package-Zeile ändern UND Datei in den neuen Ordnerpfad verschieben (`android/app/src/main/kotlin/<de/beispiel/meineapp>/`), alten Ordner löschen.
    - `ios/Runner.xcodeproj/project.pbxproj` (`PRODUCT_BUNDLE_IDENTIFIER`, alle Vorkommen inkl. RunnerTests)
    - `windows/CMakeLists.txt` (`project(...)`, `BINARY_NAME`), `windows/runner/Runner.rc` (`CompanyName`, `FileDescription`, `InternalName`, `OriginalFilename`, `ProductName`, `LegalCopyright`)
 

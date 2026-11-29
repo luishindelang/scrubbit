@@ -10,7 +10,7 @@ Argument: Seitenname, z. B. `profile`. Feature-Ordner aus dem Kontext wählen. G
 ## Schritte
 
 1. `AppRoute` in `lib/app/router/routes.dart` erweitern: `profile('/profile')`. Unterseiten als verschachtelte `GoRoute` mit relativem Pfad (siehe `settings` unter `home`).
-2. `GoRoute` in `lib/app/router/app_router.dart` ergänzen. `name: AppRoute.profile.name`, `path: AppRoute.profile.path`.
+2. `GoRoute` in `lib/app/router/app_router.dart` ergänzen. `name: AppRoute.profile.name`, `path: AppRoute.profile.path`. Hat die App eine NavBar-Shell (`StatefulShellRoute`), braucht jede Unterseite außerhalb der Tabs, auch verschachtelte, `parentNavigatorKey: rootKey`; sonst liegt sie unsichtbar unter der Shell.
 3. Screen unter `lib/features/<feature>/presentation/<name>_screen.dart`:
    - `ConsumerWidget`, wenn State gelesen wird, sonst `StatelessWidget`.
    - `Scaffold` mit `AppBar(title: Text(context.l10n.<name>Title))`.
