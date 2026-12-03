@@ -9,7 +9,7 @@ Ein Fix ohne Test kommt wieder. Darum immer in dieser Reihenfolge.
 
 ## 1. Verstehen
 
-Bug in einem Satz beschreiben: Was passiert, was sollte passieren, wo im Code. Bei Unklarheit dem Nutzer eine Frage stellen, nicht raten. Kein Plan-Modus nötig, außer der Fix berührt mehr als ein Feature.
+Issue lesen oder als `bug` anlegen (siehe `CLAUDE.md` „Issues“), Branch `fix/<nr>-<kurz>` von `main`. Bug in einem Satz beschreiben: Was passiert, was sollte passieren, wo im Code. Bei Unklarheit dem Nutzer eine Frage stellen, nicht raten. Kein Plan-Modus nötig, außer der Fix berührt mehr als ein Feature.
 
 ## 2. Test, der den Bug zeigt
 
@@ -29,4 +29,4 @@ rm .claude/.tests-locked
 
 ## 4. Abschluss
 
-Skill `check`, dann Skill `review`. Nicht committen. Dem Nutzer melden: Ursache in einem Satz, Fix in einem Satz, Testname. Commit erst auf sein Wort.
+Skill `check`, dann Skill `review`. Ursache und Fix als Kommentar ins Issue. Nicht committen. Dem Nutzer melden: Ursache in einem Satz, Fix in einem Satz, Testname. Commit erst auf sein Wort.

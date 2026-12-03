@@ -36,6 +36,8 @@ Tests kommen vor dem Code. Bei Features und Bugs schreibt Agent `test-writer` di
 
 Jede Code-Änderung endet mit `check` (format, analyze, test, docs_check) und `review` (Agent `flutter-reviewer` prüft Regeln, Kommentare, Anleitungen). Dann bleibt sie uncommittet liegen: Der Nutzer sieht den Diff im Editor und startet die App selbst. Committet wird erst, wenn er es sagt. Hooks (`.claude/settings.json`): nach jedem Speichern wird formatiert und l10n generiert; vor jedem `git commit` läuft `tool/docs_check.dart` und blockiert bei Verstoß.
 
+**Issues.** Alle Arbeit steht als Issue auf GitHub, Etappen als Milestones (`gh issue list --milestone …`). Claude pflegt sie ohne Rückfrage: Neuer Wunsch, Bug oder offener Punkt (auch aus Review oder Bericht eines Agents) wird sofort ein Issue mit Milestone und Label `enhancement` oder `bug`. Gearbeitet wird nur an einem Issue: Branch `feat/<nr>-<kurz>` bzw. `fix/<nr>-<kurz>`, Häkchen im Issue abhaken, Abweichungen vom Plan als Kommentar, PR mit `Closes #<nr>` im selben Milestone. Was nicht gebaut wird, schließt Claude mit Begründung.
+
 Ordner mit eigenen Regeln haben eine eigene `CLAUDE.md`: `lib/app`, `lib/core`, `lib/features`, `test`. Dort steht, was hinein gehört und wann man es anfasst.
 
 **Andere Projekte.** Es gilt „Ein Chat = ein Projekt“ aus der globalen `CLAUDE.md` des Nutzers: Ein Chat ändert nur diese App, alles andere wird ein Auftrag an das Ziel-Repo. Typisch:
