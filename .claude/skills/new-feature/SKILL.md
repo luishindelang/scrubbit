@@ -9,7 +9,7 @@ Kein Schritt wird übersprungen. Der Nutzer will sich auf das Ergebnis verlassen
 
 ## 1. Plan (Plan-Modus)
 
-In den Plan-Modus wechseln. Zuerst lesen, was `CLAUDE.md` unter „Design“ und „PlanIt-Brett“ verlinkt (fehlt ein Abschnitt, das im Plan sagen):
+Issue des Features lesen (`gh issue view <nr>`); gibt es keins, anlegen (siehe `CLAUDE.md` „Issues“). Branch `feat/<nr>-<kurz>` von `main`. In den Plan-Modus wechseln. Zuerst lesen, was `CLAUDE.md` unter „Design“ und „PlanIt-Brett“ verlinkt (fehlt ein Abschnitt, das im Plan sagen):
 - Canvas per `Artifact read` (Datei canvas.json): die Boards, die das Feature betrifft, samt Notizen.
 - DS per `Artifact read` (tokens.json, README „Komponenten → Code“, die Komponenten-READMEs dazu): welches Material-Widget je Teil.
 - Brett per Skill `planit-lesen`: Ablauf und Datenmodell des Features.
@@ -52,4 +52,4 @@ Sperre immer lösen, auch bei Abbruch.
 
 ## 4. Review und Abschluss
 
-Skill `check`, dann Skill `review`. Nicht committen. Dem Nutzer melden: Ziel erreicht ja/nein, Tests grün ja/nein, was aus dem Plan abweicht, und den `flutter run`-Befehl für seine Plattform. Er prüft Diff und App. Commit erst auf sein Wort.
+Skill `check`, dann Skill `review`. Im Issue erledigte Häkchen setzen, Abweichungen vom Plan als Kommentar; offene Punkte aus Bericht und Review werden neue Issues. Nicht committen. Dem Nutzer melden: Ziel erreicht ja/nein, Tests grün ja/nein, was aus dem Plan abweicht, und den `flutter run`-Befehl für seine Plattform. Er prüft Diff und App. Commit erst auf sein Wort.

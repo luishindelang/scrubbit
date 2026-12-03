@@ -40,4 +40,6 @@ Argumente vom Nutzer holen, wenn nicht genannt:
 
 6. **Template-Anschluss**: „Use this template“ kopiert nur Dateien, ohne Geschichte; `git merge template/main` bricht dann mit „unrelated histories“ ab. Einmalig, bevor eigene Commits folgen: `git remote add template https://github.com/luishindelang/flutter-template.git`, `git fetch template`, `git merge -s ours --allow-unrelated-histories template/main`. `-s ours` ändert keine Datei, merkt sich nur den Stand; spätere Merges bringen dann genau die neuen Template-Commits.
 
-7. `flutter clean && flutter pub get`, dann Skill `check`. Danach `git grep -n "flutter_template\|com.example"` muss leer sein (außer `build/`).
+7. **GitHub vorbereiten**: Labels `blockiert` und `design` anlegen (`gh label create`). Gibt es einen Plan der App (Canvas, PlanIt-Brett, Übergabe-Doc): je Etappe ein Milestone (`gh api repos/{owner}/{repo}/milestones -f title=…`) und die ersten Issues daraus, Label `enhancement`, Aufgaben als Häkchen. Kein Plan: nur die Labels, dem Nutzer melden.
+
+8. `flutter clean && flutter pub get`, dann Skill `check`. Danach `git grep -n "flutter_template\|com.example"` muss leer sein (außer `build/`).
