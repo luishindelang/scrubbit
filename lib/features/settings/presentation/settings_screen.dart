@@ -8,6 +8,7 @@ import '../../../core/network/network.dart';
 import '../../../core/theme/theme.dart';
 import '../../../core/widgets/content_width.dart';
 import '../../auth/application/auth_provider.dart';
+import '../../household/application/household_providers.dart';
 import '../application/locale_provider.dart';
 import '../application/portal_provider.dart';
 import '../application/theme_mode_provider.dart';
@@ -84,6 +85,7 @@ class SettingsScreen extends ConsumerWidget {
               const SizedBox(height: AppSpacing.lg),
               Text(l10n.accountSection, style: titleStyle),
               const SizedBox(height: AppSpacing.sm),
+              const _HouseholdChoice(),
               ListTile(
                 leading: const Icon(Icons.home_outlined),
                 title: Text(l10n.householdTitle),
@@ -119,5 +121,27 @@ class SettingsScreen extends ConsumerWidget {
     ScaffoldMessenger.of(
       context,
     ).showSnackBar(SnackBar(content: Text(context.l10n.portalOpenError)));
+  }
+}
+
+/// Wechsel zwischen Haushalten; unsichtbar, solange es nichts zu wählen gibt.
+class _HouseholdChoice extends ConsumerWidget {
+  const _HouseholdChoice();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final households = ref.watch(householdsProvider).value ?? const [];
+    if (households.length < 2) return const SizedBox.shrink();
+    return RadioGroup<String>(
+      groupValue: ref.watch(currentHouseholdProvider).value?.id,
+      onChanged: (id) =>
+          ref.read(selectedHouseholdIdProvider.notifier).select(id!),
+      child: Column(
+        children: [
+          for (final household in households)
+            RadioListTile(value: household.id, title: Text(household.name)),
+        ],
+      ),
+    );
   }
 }

@@ -90,6 +90,7 @@ Feature-first. `lib/features/<name>/{presentation,application,data,domain}/`, nu
 - `lib/core/` – config (`Env`), l10n (`context.l10n`), network (`supabaseProvider`, `AppException`, `guard()`), storage (`preferencesProvider`), theme (`AppTheme`, `AppSpacing`, `AppRadius`).
 - `lib/features/auth/` – Login (nur Anmelden, siehe Backend): `AuthRepository`, `loginControllerProvider`, `LoginScreen`. Vorlage für Formular + Async-Aktion.
 - `lib/features/settings/` – Theme-Modus, Sprache und eigene Designs, persistiert; Links ins Portal. Vorlage für Notifier mit Persistenz.
+- `lib/features/household/` – Board = Haushalt: `HouseholdGate` vor den Board-Seiten, `currentHouseholdProvider` für alle Features.
 - `lib/features/start`, `uebersicht`, `kalender`, `gutscheine`, `nutzer` – Seiten der App, noch leer (Grundgerüst); Inhalt kommt je Issue über `new-feature`.
 - `test/` – spiegelt `lib/`. Einstieg `buildTestApp()` aus `test/test_app.dart`.
 
