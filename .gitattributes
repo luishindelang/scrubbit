@@ -1,0 +1,3 @@
+# Flutter schreibt diese Dateien bei jedem Lauf mit LF neu; ohne diese Zeile
+# zeigt Git sie unter Windows (autocrlf) dauernd als geändert.
+windows/flutter/generated_* text eol=lf

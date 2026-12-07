@@ -1,11 +1,11 @@
 {
-    "name": "scrubbit",
-    "short_name": "scrubbit",
+    "name": "ScrubbIt",
+    "short_name": "ScrubbIt",
     "start_url": ".",
     "display": "standalone",
     "background_color": "#0175C2",
     "theme_color": "#0175C2",
-    "description": "A new Flutter project.",
+    "description": "ScrubbIt – Haushalts-App mit Aufgaben, Punkten und Gutscheinen.",
     "orientation": "portrait-primary",
     "prefer_related_applications": false,
     "icons": [

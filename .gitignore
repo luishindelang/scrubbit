@@ -27,11 +27,11 @@ migrate_working_dir/
 **/doc/api/
 **/ios/Flutter/.last_build_id
 .dart_tool/
-.flutter-plugins
 .flutter-plugins-dependencies
 .pub-cache/
 .pub/
 /build/
+/coverage/
 
 # Symbolication related
 app.*.symbols
@@ -43,3 +43,13 @@ app.*.map.json
 /android/app/debug
 /android/app/profile
 /android/app/release
+
+# Generierte Übersetzungen (flutter gen-l10n, läuft bei pub get)
+lib/l10n/generated/
+
+# Claude Code: persönliche Einstellungen
+.claude/settings.local.json
+.claude/.tests-locked
+
+# Keys für --dart-define-from-file, nie committen
+.env*.json

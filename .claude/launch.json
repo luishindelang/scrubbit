@@ -1,0 +1,23 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "web",
+      "runtimeExecutable": "flutter",
+      "runtimeArgs": ["run", "-d", "web-server", "--web-port", "5571", "--web-hostname", "127.0.0.1"],
+      "port": 5571
+    },
+    {
+      "name": "web-backend",
+      "runtimeExecutable": "flutter",
+      "runtimeArgs": ["run", "-d", "web-server", "--release", "--web-port", "5572", "--web-hostname", "127.0.0.1", "--dart-define-from-file=C:/Users/luish/Documents/claude/srubbit/.env.server.json"],
+      "port": 5572
+    },
+    {
+      "name": "web-lokal",
+      "runtimeExecutable": "flutter",
+      "runtimeArgs": ["run", "-d", "web-server", "--web-port", "5573", "--web-hostname", "127.0.0.1", "--dart-define-from-file=.dart_tool/env.local.json"],
+      "port": 5573
+    }
+  ]
+}
