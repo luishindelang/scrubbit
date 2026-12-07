@@ -2,11 +2,11 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:scrubbit/core/network/network.dart';
 import 'package:scrubbit/features/auth/application/auth_provider.dart';
-import 'package:scrubbit/features/household/data/household_repository.dart';
-import 'package:scrubbit/features/settings/application/portal_provider.dart';
+import 'package:scrubbit/core/household/household_repository.dart';
+import 'package:scrubbit/core/portal/portal_provider.dart';
 
 import '../../../test_app.dart';
-import '../fake_household_repository.dart';
+import '../../../core/household/fake_household_repository.dart';
 
 void main() {
   final startPage = find.widgetWithText(AppBar, 'Start');

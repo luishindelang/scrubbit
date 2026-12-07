@@ -1,7 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
-import '../../../core/network/network.dart';
+import '../network/network.dart';
 import 'household_model.dart';
 
 /// Die Haushalte, in denen der angemeldete Nutzer Mitglied ist.

@@ -2,6 +2,9 @@
 
 Alles, was mehr als ein Feature braucht. Kein Feature-Wissen hier drin. Wenn etwas nur ein Feature nutzt, gehört es in dessen Ordner.
 
+- `auth/current_user_provider.dart` – Login-Status (`currentUserProvider`); Anmelden/Abmelden bleibt in `features/auth`.
+- `household/` – Board = Haushalt: alle Features lesen `currentHouseholdProvider`.
+- `portal/` – Portal-Seiten öffnen (`portalOpenerProvider`, `portalUri`).
 - `config/env.dart` – `--dart-define`-Werte. Neue Env-Variable: hier ein `String.fromEnvironment`, nirgends sonst.
 - `l10n/l10n.dart` – `context.l10n`. Nicht anfassen.
 - `network/` – `supabaseProvider`, `hasSupabaseProvider` (statt `Env.hasSupabase` in Widgets, damit Tests ihn überschreiben), `AppException`, `mapException`, `guard()`. Neue Fehlerart: Subklasse von `AppException` plus Zweig in `mapException` plus Test.

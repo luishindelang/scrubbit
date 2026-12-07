@@ -3,14 +3,14 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../app/router/routes.dart';
+import '../../../core/household/household_providers.dart';
 import '../../../core/l10n/l10n.dart';
 import '../../../core/network/network.dart';
+import '../../../core/portal/portal_provider.dart';
 import '../../../core/theme/theme.dart';
 import '../../../core/widgets/content_width.dart';
 import '../../auth/application/auth_provider.dart';
-import '../../household/application/household_providers.dart';
 import '../application/locale_provider.dart';
-import '../application/portal_provider.dart';
 import '../application/theme_mode_provider.dart';
 
 class SettingsScreen extends ConsumerWidget {

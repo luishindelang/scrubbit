@@ -3,12 +3,12 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../app/router/routes.dart';
+import '../../../core/household/household_providers.dart';
 import '../../../core/l10n/l10n.dart';
 import '../../../core/network/network.dart';
+import '../../../core/portal/portal_provider.dart';
 import '../../../core/theme/theme.dart';
 import '../../../core/widgets/content_width.dart';
-import '../../settings/application/portal_provider.dart';
-import '../application/household_providers.dart';
 
 /// Zeigt [child] erst, wenn feststeht, welcher Haushalt gemeint ist.
 class HouseholdGate extends ConsumerStatefulWidget {

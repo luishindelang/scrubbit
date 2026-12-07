@@ -11,7 +11,7 @@ Schichten in jedem Feature, nur anlegen, was gebraucht wird:
 
 Regeln:
 
-- Features importieren sich nicht gegenseitig. Gemeinsames kommt nach `core/`. Ausnahme: Provider aus `household/application` (`currentHouseholdProvider` lesen alle); das Gate nutzt den Portal-Opener aus `settings/`.
+- Features importieren sich nicht gegenseitig. Gemeinsames kommt nach `core/`.
 - Ein Screen liest State mit `ref.watch` und löst Aktionen mit `ref.read(x.notifier)` aus. Mehr nicht.
 - Vorlagen: `auth/` für Formular + Async-Aktion, `settings/` für persistierten State.
 

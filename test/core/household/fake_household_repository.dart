@@ -1,6 +1,6 @@
 import 'package:scrubbit/core/network/network.dart';
-import 'package:scrubbit/features/household/data/household_model.dart';
-import 'package:scrubbit/features/household/data/household_repository.dart';
+import 'package:scrubbit/core/household/household_model.dart';
+import 'package:scrubbit/core/household/household_repository.dart';
 
 const anna = Household(id: 'a', name: 'Familie Anna');
 const wg = Household(id: 'b', name: 'WG Nord');

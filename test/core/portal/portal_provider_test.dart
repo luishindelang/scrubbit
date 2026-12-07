@@ -1,4 +1,4 @@
-import 'package:scrubbit/features/settings/application/portal_provider.dart';
+import 'package:scrubbit/core/portal/portal_provider.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {

@@ -1,5 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:scrubbit/features/household/data/household_model.dart';
+import 'package:scrubbit/core/household/household_model.dart';
 
 void main() {
   test('fromJson liest id und name', () {

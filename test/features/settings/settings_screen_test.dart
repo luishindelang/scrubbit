@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:scrubbit/app/router/routes.dart';
 import 'package:scrubbit/core/network/network.dart';
-import 'package:scrubbit/features/settings/application/portal_provider.dart';
+import 'package:scrubbit/core/portal/portal_provider.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../../test_app.dart';

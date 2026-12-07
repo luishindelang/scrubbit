@@ -1,10 +1,10 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../../core/network/network.dart';
-import '../../../core/storage/preferences_provider.dart';
-import '../../auth/application/auth_provider.dart';
-import '../data/household_model.dart';
-import '../data/household_repository.dart';
+import '../network/network.dart';
+import '../storage/preferences_provider.dart';
+import '../auth/current_user_provider.dart';
+import 'household_model.dart';
+import 'household_repository.dart';
 
 // autoDispose: Beim Abmelden (Redirect auf Login) fällt die Liste weg, der
 // nächste Nutzer sieht sie nicht. Kein Retry, die UI hat „Neu laden“.

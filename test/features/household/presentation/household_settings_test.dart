@@ -4,11 +4,11 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:scrubbit/app/router/routes.dart';
 import 'package:scrubbit/core/network/network.dart';
 import 'package:scrubbit/features/auth/application/auth_provider.dart';
-import 'package:scrubbit/features/household/application/household_providers.dart';
-import 'package:scrubbit/features/household/data/household_repository.dart';
+import 'package:scrubbit/core/household/household_providers.dart';
+import 'package:scrubbit/core/household/household_repository.dart';
 
 import '../../../test_app.dart';
-import '../fake_household_repository.dart';
+import '../../../core/household/fake_household_repository.dart';
 
 void main() {
   testWidgets('Einstellungen: Tipp auf einen Haushalt merkt die Wahl', (
