@@ -73,6 +73,24 @@
   "householdReload": "Neu laden",
   "portalAccountTitle": "Konto verwalten",
   "portalOpenError": "Portal konnte nicht geöffnet werden.",
+  "modusSperren": "Kinder-Modus starten",
+  "modusEntsperren": "Eltern-Modus entsperren",
+  "pinTitle": "PIN eingeben",
+  "pinHint": "Eltern-Modus",
+  "pinNeuTitle": "Neue PIN",
+  "pinNeuHint": "4 Ziffern festlegen",
+  "pinFalsch": "Falsche PIN",
+  "pinEntsperren": "Entsperren",
+  "pinSpeichern": "PIN speichern",
+  "pinLoeschen": "Löschen",
+  "pinZiffern": "{n} von 4 Ziffern",
+  "@pinZiffern": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
   "commonCancel": "Abbrechen",
   "loginTitle": "Anmelden",
   "emailLabel": "E-Mail",
