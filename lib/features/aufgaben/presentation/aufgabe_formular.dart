@@ -313,6 +313,7 @@ class _AufgabeFormularState extends ConsumerState<AufgabeFormular> {
       context,
       start: _datum,
       heute: ref.read(uhrProvider)(),
+      ersterTag: ref.read(uhrProvider)(),
     );
     if (neu != null && mounted) setState(() => _datum = neu);
   }
@@ -371,6 +372,7 @@ class _AufgabeFormularState extends ConsumerState<AufgabeFormular> {
         if (_wann == Wann.monat)
           ScrubbitKalender(
             heute: heute,
+            ersterTag: heute,
             auswahl: _monat,
             onGeaendert: (neu) => setState(() => _monat = neu),
           ),

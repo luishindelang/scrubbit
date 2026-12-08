@@ -17,12 +17,16 @@ class ScrubbitKalender extends StatefulWidget {
     required this.auswahl,
     required this.onGeaendert,
     this.heute,
+    this.ersterTag,
     this.zeilenEnde,
   });
 
   final DatumsAuswahl auswahl;
   final ValueChanged<DatumsAuswahl> onGeaendert;
   final DateTime? heute;
+
+  /// Frühere Tage sind gesperrt; null = alles wählbar.
+  final DateTime? ersterTag;
   final Widget? zeilenEnde;
 
   @override
@@ -227,7 +231,9 @@ class _ScrubbitKalenderState extends State<ScrubbitKalender> {
     const rund = Radius.circular(AppRadius.full);
     final material = MaterialLocalizations.of(context);
     final datum = material.formatFullDate(tag);
-    final antippen = tag.isBefore(_heute) ? null : () => _tippe(tag);
+    final erster = widget.ersterTag;
+    final gesperrt = erster != null && tag.isBefore(DateUtils.dateOnly(erster));
+    final antippen = gesperrt ? null : () => _tippe(tag);
 
     return Semantics(
       key: ValueKey(tag),
@@ -307,6 +313,7 @@ Future<DatumsAuswahl?> waehleDatum(
   BuildContext context, {
   DatumsAuswahl start = const DatumsAuswahl(),
   DateTime? heute,
+  DateTime? ersterTag,
 }) {
   var auswahl = start;
   Widget inhalt(BuildContext context) => Padding(
@@ -328,6 +335,7 @@ Future<DatumsAuswahl?> waehleDatum(
           ),
           ScrubbitKalender(
             heute: heute,
+            ersterTag: ersterTag,
             auswahl: auswahl,
             onGeaendert: (neu) => setState(() => auswahl = neu),
             zeilenEnde: BildKnopf(

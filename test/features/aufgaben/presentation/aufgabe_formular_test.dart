@@ -141,6 +141,26 @@ void main() {
     expect(['Mo', 'Di', 'Mi', 'So'].map(waehlbar), [false, false, true, true]);
   });
 
+  testWidgets('im Datum-Kalender ist Vergangenes gesperrt', (tester) async {
+    await oeffne(tester, FakeAufgabenRepository());
+    await tippe(tester, key('pille-wann'));
+    await tippe(tester, wahl('Datum'));
+
+    await tippe(tester, find.byKey(ValueKey(DateTime(2026, 12, 6))));
+    await tippe(tester, find.text('ODER'));
+
+    expect(
+      tester
+          .widget<BildKnopf>(
+            find.byWidgetPredicate(
+              (w) => w is BildKnopf && w.label == 'Übernehmen',
+            ),
+          )
+          .onTap,
+      isNull,
+    );
+  });
+
   testWidgets('speichert Standardwerte und schließt das Formular', (
     tester,
   ) async {
