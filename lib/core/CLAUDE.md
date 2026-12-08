@@ -17,6 +17,7 @@ Alles, was mehr als ein Feature braucht. Kein Feature-Wissen hier drin. Wenn etw
 - `widgets/content_width.dart` – `ContentWidth` begrenzt den Body auf `AppSpacing.contentMaxWidth` (Formulare: `formMaxWidth`). Jeder Screen wickelt seinen Body darin ein, sonst läuft der Inhalt auf Desktop und Web über die volle Breite.
 - `widgets/app_sheet.dart` – jedes Bottom-Sheet über `showAppSheet`, nicht `showModalBottomSheet`.
 - `widgets/segment_schalter.dart` – `SegmentSchalter` für die Pillen-Umschalter des Designs, statt `SegmentedButton`.
+- `widgets/aufgaben_karte.dart` – jede Aufgabe in Listen darüber; nimmt einfache Werte, kein Aufgaben-Modell. Dazu `widgets/wichtig_zeichen.dart`.
 - `assets/` (Wurzel): Schriften sind variable Fonts, `FontWeight` genügt; neue Schrift braucht ihren OFL-Text in `main.dart`.
 
 Eigene Widgets (`core/widgets/`) nur, wenn Material nichts dafür hat und mindestens zwei Features es brauchen. Keine Wrapper um Standard-Widgets.

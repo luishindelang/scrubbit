@@ -163,5 +163,16 @@
       }
     }
   },
-  "notFoundBackHome": "Back to home"
+  "notFoundBackHome": "Back to home",
+  "aufgabeNotiz": "has a note",
+  "aufgabeWichtig": "important",
+  "aufgabeZuSpaet": "late",
+  "aufgabePunkte": "{n, plural, =1{+1 point} other{+{n} points}}",
+  "@aufgabePunkte": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  }
 }
