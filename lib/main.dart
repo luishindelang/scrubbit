@@ -1,26 +1,32 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/rendering.dart';
-import 'package:provider/provider.dart';
-import 'package:scrubbit/Fronend/Pages/home.dart';
-import 'package:scrubbit/Fronend/Style/app_theme.dart';
-import 'package:scrubbit/Fronend/UI-State/ui_account.dart';
-import 'package:scrubbit/Fronend/UI-State/ui_home.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
 
-void main() {
-  debugPaintSizeEnabled = false;
+import 'app/app.dart';
+import 'core/config/env.dart';
+import 'core/storage/preferences_provider.dart';
+
+Future<void> main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+
+  final prefs = await SharedPreferencesWithCache.create(
+    cacheOptions: const SharedPreferencesWithCacheOptions(),
+  );
+
+  // Ohne --dart-define läuft die App ohne Backend. Provider, die
+  // supabaseProvider lesen, werfen dann. Bewusst, damit es früh auffällt.
+  if (Env.hasSupabase) {
+    await Supabase.initialize(
+      url: Env.supabaseUrl,
+      publishableKey: Env.supabaseKey,
+    );
+  }
+
   runApp(
-    MultiProvider(
-      providers: [
-        ChangeNotifierProvider(create: (_) => UiAccount()),
-        ChangeNotifierProvider(create: (_) => UiHome()),
-      ],
-      child: MaterialApp(
-        theme: AppTheme.lightTheme,
-        darkTheme: AppTheme.darkTheme,
-        themeMode: ThemeMode.system,
-        title: "SrubbIt",
-        home: const Home(),
-      ),
+    ProviderScope(
+      overrides: [preferencesProvider.overrideWithValue(prefs)],
+      child: const App(),
     ),
   );
 }
