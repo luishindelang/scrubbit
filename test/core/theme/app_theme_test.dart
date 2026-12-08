@@ -438,4 +438,41 @@ void main() {
 
     expect(theme.textTheme.bodyMedium?.fontSize, 15);
   });
+
+  test('Titel nutzen Fredoka, Text Nunito Sans', () {
+    expect(AppTheme.fontFamily, 'Nunito Sans');
+    expect(AppTheme.light.textTheme.titleLarge?.fontFamily, 'Fredoka');
+    expect(AppTheme.light.textTheme.bodyMedium?.fontFamily, 'Nunito Sans');
+  });
+
+  test('Barriere von Sheet und Dialog ist scrim', () {
+    for (final theme in [AppTheme.light, AppTheme.dark]) {
+      expect(theme.dialogTheme.barrierColor, theme.colorScheme.scrim);
+      expect(theme.bottomSheetTheme.modalBarrierColor, theme.colorScheme.scrim);
+    }
+  });
+
+  testWidgets('Plus-Knopf (filledTonal) hat secondaryContainer als Fläche', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: AppTheme.light,
+        home: Scaffold(
+          body: IconButton.filledTonal(
+            onPressed: () {},
+            icon: const Icon(Icons.add),
+          ),
+        ),
+      ),
+    );
+
+    final material = tester.widget<Material>(
+      find.descendant(
+        of: find.byType(IconButton),
+        matching: find.byType(Material),
+      ),
+    );
+    expect(material.color, AppTheme.light.colorScheme.secondaryContainer);
+  });
 }

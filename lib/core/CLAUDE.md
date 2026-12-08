@@ -10,5 +10,8 @@ Alles, was mehr als ein Feature braucht. Kein Feature-Wissen hier drin. Wenn etw
   Falle: Buttons haben laut Theme volle Breite (`minimumSize`). In einer `Row` in `Expanded` oder `SizedBox(width:)` wickeln, sonst "infinite width".
   App-DS 1:1: jede `ColorScheme`-Rolle (`SchemeRole`) und jeder TextTheme-Stil (`TextRole`) lässt sich exakt setzen, Seed ist nur Rückfall, Editor-Farben gehen vor. `extra-*`-Tokens ohne Präfix als Extras, gelesen mit `context.extraColors['name']` (wirft bei Tippfehler); die Template-Platzhalter bleiben Rückfall.
 - `widgets/content_width.dart` – `ContentWidth` begrenzt den Body auf `AppSpacing.contentMaxWidth` (Formulare: `formMaxWidth`). Jeder Screen wickelt seinen Body darin ein, sonst läuft der Inhalt auf Desktop und Web über die volle Breite.
+- `widgets/app_sheet.dart` – jedes Bottom-Sheet über `showAppSheet`, nicht `showModalBottomSheet`.
+- `widgets/segment_schalter.dart` – `SegmentSchalter` für die Pillen-Umschalter des Designs, statt `SegmentedButton`.
+- `assets/` (Wurzel): Schriften sind variable Fonts, `FontWeight` genügt; neue Schrift braucht ihren OFL-Text in `main.dart`.
 
 Eigene Widgets (`core/widgets/`) nur, wenn Material nichts dafür hat und mindestens zwei Features es brauchen. Keine Wrapper um Standard-Widgets.
