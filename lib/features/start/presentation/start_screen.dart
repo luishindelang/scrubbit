@@ -6,7 +6,10 @@ import '../../../core/l10n/l10n.dart';
 
 /// Startseite mit den anstehenden Aufgaben. Noch leer (Grundgerüst).
 class StartScreen extends StatelessWidget {
-  const StartScreen({super.key});
+  const StartScreen({super.key, this.schloss});
+
+  /// Von der App hereingereicht, weil Features sich nicht importieren.
+  final Widget? schloss;
 
   @override
   Widget build(BuildContext context) {
@@ -30,6 +33,7 @@ class StartScreen extends StatelessWidget {
             tooltip: l10n.settingsTooltip,
             onPressed: () => context.goNamed(AppRoute.settings.name),
           ),
+          ?schloss,
         ],
       ),
       body: const SizedBox.shrink(),

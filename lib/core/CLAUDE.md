@@ -4,6 +4,7 @@ Alles, was mehr als ein Feature braucht. Kein Feature-Wissen hier drin. Wenn etw
 
 - `auth/current_user_provider.dart` – Login-Status (`currentUserProvider`); Anmelden/Abmelden bleibt in `features/auth`.
 - `household/` – Board = Haushalt: alle Features lesen `currentHouseholdProvider`.
+- `modus/` – Eltern-/Kinder-Modus (`modusProvider`); die PIN dazu liegt in `features/modus`.
 - `portal/` – Portal-Seiten öffnen (`portalOpenerProvider`, `portalUri`).
 - `config/env.dart` – `--dart-define`-Werte. Neue Env-Variable: hier ein `String.fromEnvironment`, nirgends sonst.
 - `l10n/l10n.dart` – `context.l10n`. Nicht anfassen.

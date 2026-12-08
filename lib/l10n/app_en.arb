@@ -88,6 +88,24 @@
   "householdReload": "Reload",
   "portalAccountTitle": "Manage account",
   "portalOpenError": "Could not open the portal.",
+  "modusSperren": "Start child mode",
+  "modusEntsperren": "Unlock parent mode",
+  "pinTitle": "Enter PIN",
+  "pinHint": "Parent mode",
+  "pinNeuTitle": "New PIN",
+  "pinNeuHint": "Choose 4 digits",
+  "pinFalsch": "Wrong PIN",
+  "pinEntsperren": "Unlock",
+  "pinSpeichern": "Save PIN",
+  "pinLoeschen": "Delete",
+  "pinZiffern": "{n} of 4 digits",
+  "@pinZiffern": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
   "commonCancel": "Cancel",
   "loginTitle": "Sign in",
   "emailLabel": "Email",

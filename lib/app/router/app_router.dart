@@ -8,6 +8,7 @@ import '../../features/auth/presentation/login_screen.dart';
 import '../../features/gutscheine/presentation/gutscheine_screen.dart';
 import '../../features/household/presentation/household_gate.dart';
 import '../../features/kalender/presentation/kalender_screen.dart';
+import '../../features/modus/presentation/schloss_knopf.dart';
 import '../../features/not_found/presentation/not_found_screen.dart';
 import '../../features/nutzer/presentation/nutzer_screen.dart';
 import '../../features/settings/presentation/settings_screen.dart';
@@ -57,7 +58,8 @@ final routerProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: AppRoute.home.path,
         name: AppRoute.home.name,
-        builder: (context, state) => const HouseholdGate(child: StartScreen()),
+        builder: (context, state) =>
+            const HouseholdGate(child: StartScreen(schloss: SchlossKnopf())),
         routes: [
           GoRoute(
             path: AppRoute.uebersicht.segment,
