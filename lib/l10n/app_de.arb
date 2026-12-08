@@ -6,6 +6,21 @@
   "kalenderTitle": "Kalender",
   "gutscheineTitle": "Gutscheine",
   "nutzerTitle": "Nutzer-Einstellungen",
+  "nutzerAdd": "Nutzer hinzufügen",
+  "nutzerRemove": "Nutzer entfernen",
+  "nutzerIconChoose": "Icon wählen",
+  "nutzerIconRemove": "Icon entfernen",
+  "nutzerColor": "Farbe {nummer}",
+  "@nutzerColor": {
+    "placeholders": {
+      "nummer": {
+        "type": "int"
+      }
+    }
+  },
+  "nutzerEmpty": "Noch keine Nutzer",
+  "nutzerLoadError": "Nutzer konnten nicht geladen werden",
+  "nutzerIconSave": "Übernehmen",
   "statistikTitle": "Zuverlässigkeit",
   "settingsTitle": "Einstellungen",
   "settingsTooltip": "Einstellungen",
