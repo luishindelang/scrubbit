@@ -7,6 +7,7 @@ abstract final class ExtraName {
   static const success = 'success';
   static const star = 'star';
   static const importantBorder = 'importantBorder';
+  static const importantGlow = 'importantGlow';
 }
 
 // Werte 1:1 aus ScrubbIt-DS `tokens.json` (Version 2, V2 „Clean“).
@@ -83,11 +84,13 @@ const scrubbitDesign = ThemeSpec(
     ExtraName.success: Color(0xFF23865A),
     ExtraName.star: Color(0xFFE0A800),
     ExtraName.importantBorder: Color(0xFFE9DC3C),
+    ExtraName.importantGlow: Color(0x47C9AA00),
   },
   darkExtras: {
     ExtraName.success: Color(0xFF5FD39A),
     ExtraName.star: Color(0xFFF2C230),
     ExtraName.importantBorder: Color(0xFFC9B220),
+    ExtraName.importantGlow: Color(0x59C9AA00),
   },
   textStyles: {
     TextRole.displaySmall: TextStyle(

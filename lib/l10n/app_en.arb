@@ -126,6 +126,26 @@
       }
     }
   },
+  "kategorienTitle": "Categories",
+  "kategorienListe": "Your categories",
+  "kategorienNeuHint": "New category …",
+  "kategorienAnlegen": "Add category",
+  "kategorienEmojiNeu": "Choose emoji for new category",
+  "kategorienEmoji": "Change emoji",
+  "kategorienLoeschen": "Delete category",
+  "kategorienLoeschenTitle": "Delete “{name}”?",
+  "@kategorienLoeschenTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "kategorienLoeschenText": "Current and future tasks lose the category.",
+  "kategorienAuchErledigte": "Also remove from completed tasks",
+  "kategorienLoadError": "Could not load categories",
+  "commonClose": "Close",
+  "commonDone": "Done",
   "commonCancel": "Cancel",
   "loginTitle": "Sign in",
   "emailLabel": "Email",
@@ -155,5 +175,16 @@
   "kalenderHinweisSpannenUnd": "Do in every date range",
   "kalenderHinweisSpannenOder": "Do in one of the date ranges",
   "kalenderHinweisAnfangEnde": "tap start and end, several possible",
-  "kalenderHinweisEnde": "now tap the last day"
+  "kalenderHinweisEnde": "now tap the last day",
+  "aufgabeNotiz": "has a note",
+  "aufgabeWichtig": "important",
+  "aufgabeZuSpaet": "late",
+  "aufgabePunkte": "{n, plural, =1{+1 point} other{+{n} points}}",
+  "@aufgabePunkte": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  }
 }

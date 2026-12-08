@@ -4,6 +4,7 @@ Alles, was mehr als ein Feature braucht. Kein Feature-Wissen hier drin. Wenn etw
 
 - `auth/current_user_provider.dart` – Login-Status (`currentUserProvider`); Anmelden/Abmelden bleibt in `features/auth`.
 - `household/` – Board = Haushalt: alle Features lesen `currentHouseholdProvider`.
+- `kategorien/` – Aufgaben-Kategorien samt Dialog (`showKategorien`), hier, weil mehrere Seiten sie brauchen.
 - `modus/` – Eltern-/Kinder-Modus (`modusProvider`); die PIN dazu liegt in `features/modus`.
 - `portal/` – Portal-Seiten öffnen (`portalOpenerProvider`, `portalUri`).
 - `config/env.dart` – `--dart-define`-Werte. Neue Env-Variable: hier ein `String.fromEnvironment`, nirgends sonst.
@@ -18,6 +19,7 @@ Alles, was mehr als ein Feature braucht. Kein Feature-Wissen hier drin. Wenn etw
 - `widgets/segment_schalter.dart` – `SegmentSchalter` für die Pillen-Umschalter des Designs, statt `SegmentedButton`.
 - `widgets/scrubbit_kalender.dart` – `ScrubbitKalender` (inline) und `waehleDatum`, statt Material-DatePicker (kann nicht mehrere Tage und Spannen).
 - `widgets/bild_knopf.dart` – `BildKnopf` für die Bild-Knöpfe aus `assets/knoepfe/`.
+- `widgets/aufgaben_karte.dart` – jede Aufgabe in Listen darüber; nimmt einfache Werte, kein Aufgaben-Modell. Dazu `widgets/wichtig_zeichen.dart`.
 - `assets/` (Wurzel): Schriften sind variable Fonts, `FontWeight` genügt; neue Schrift braucht ihren OFL-Text in `main.dart`.
 
 Eigene Widgets (`core/widgets/`) nur, wenn Material nichts dafür hat und mindestens zwei Features es brauchen. Keine Wrapper um Standard-Widgets.

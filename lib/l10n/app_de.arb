@@ -126,6 +126,26 @@
       }
     }
   },
+  "kategorienTitle": "Kategorien",
+  "kategorienListe": "Deine Kategorien",
+  "kategorienNeuHint": "Neue Kategorie …",
+  "kategorienAnlegen": "Kategorie anlegen",
+  "kategorienEmojiNeu": "Emoji für neue Kategorie wählen",
+  "kategorienEmoji": "Emoji ändern",
+  "kategorienLoeschen": "Kategorie löschen",
+  "kategorienLoeschenTitle": "„{name}“ löschen?",
+  "@kategorienLoeschenTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "kategorienLoeschenText": "Aktuelle und künftige Aufgaben verlieren die Kategorie.",
+  "kategorienAuchErledigte": "Auch bei erledigten Aufgaben entfernen",
+  "kategorienLoadError": "Kategorien konnten nicht geladen werden",
+  "commonClose": "Schließen",
+  "commonDone": "Fertig",
   "commonCancel": "Abbrechen",
   "loginTitle": "Anmelden",
   "emailLabel": "E-Mail",
@@ -155,5 +175,16 @@
   "kalenderHinweisSpannenUnd": "In jeder Zeitspanne erledigen",
   "kalenderHinweisSpannenOder": "In einer der Zeitspannen erledigen",
   "kalenderHinweisAnfangEnde": "Anfang und Ende antippen, mehrere möglich",
-  "kalenderHinweisEnde": "jetzt den letzten Tag antippen"
+  "kalenderHinweisEnde": "jetzt den letzten Tag antippen",
+  "aufgabeNotiz": "hat eine Notiz",
+  "aufgabeWichtig": "wichtig",
+  "aufgabeZuSpaet": "zu spät",
+  "aufgabePunkte": "{n, plural, =1{+1 Punkt} other{+{n} Punkte}}",
+  "@aufgabePunkte": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  }
 }
