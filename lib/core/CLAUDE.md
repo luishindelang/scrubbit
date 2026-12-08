@@ -18,7 +18,7 @@ Alles, was mehr als ein Feature braucht. Kein Feature-Wissen hier drin. Wenn etw
 - `widgets/content_width.dart` – `ContentWidth` begrenzt den Body auf `AppSpacing.contentMaxWidth` (Formulare: `formMaxWidth`). Jeder Screen wickelt seinen Body darin ein, sonst läuft der Inhalt auf Desktop und Web über die volle Breite.
 - `widgets/app_sheet.dart` – jedes Bottom-Sheet über `showAppSheet`, nicht `showModalBottomSheet`.
 - `widgets/segment_schalter.dart` – `SegmentSchalter` für die Pillen-Umschalter des Designs, statt `SegmentedButton`.
-- `widgets/scrubbit_kalender.dart` – `ScrubbitKalender` (inline) und `waehleDatum`, statt Material-DatePicker (kann nicht mehrere Tage und Spannen).
+- `widgets/scrubbit_kalender.dart` – `ScrubbitKalender` (inline) und `waehleDatum`, für mehrere Tage und Spannen; nur ein einzelner Tag: `showDatePicker`.
 - `widgets/bild_knopf.dart` – `BildKnopf` für die Bild-Knöpfe aus `assets/knoepfe/`.
 - `widgets/aufgaben_karte.dart` – jede Aufgabe in Listen darüber; nimmt einfache Werte, kein Aufgaben-Modell. Dazu `widgets/wichtig_zeichen.dart`.
 - `assets/` (Wurzel): Schriften sind variable Fonts, `FontWeight` genügt; neue Schrift braucht ihren OFL-Text in `main.dart`.

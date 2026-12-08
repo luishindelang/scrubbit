@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 
 import '../../../core/aufgaben/aufgabe.dart';
+import '../../../core/aufgaben/rhythmus_text.dart';
 import '../../../core/aufgaben/tage.dart';
 import '../../../core/datum/datums_auswahl.dart';
 import '../../../core/household/household_providers.dart';
@@ -21,6 +22,8 @@ import '../../../core/widgets/segment_schalter.dart';
 import '../../../core/widgets/wichtig_zeichen.dart';
 import '../application/aufgabe_speichern_controller.dart';
 import '../application/kategorien_sortierung.dart';
+import '../domain/wiederholung.dart';
+import 'wiederholung_editor.dart';
 
 /// Am Handy als Sheet, sonst als Leiste rechts.
 Future<void> showAufgabeFormular(BuildContext context) {
@@ -39,9 +42,9 @@ Future<void> showAufgabeFormular(BuildContext context) {
   );
 }
 
-enum _Editor { wann, uhrzeit, kategorie, notiz }
+enum _Editor { wann, uhrzeit, wiederholen, kategorie, notiz }
 
-/// Formular für eine neue einmalige Aufgabe.
+/// Formular für eine neue Aufgabe, einmalig oder wiederkehrend.
 class AufgabeFormular extends ConsumerStatefulWidget {
   const AufgabeFormular({super.key});
 
@@ -56,6 +59,8 @@ class _AufgabeFormularState extends ConsumerState<AufgabeFormular> {
   _Editor? _offen;
   bool _wichtig = false;
   Wann? _wann;
+  bool _wiederholt = false;
+  Wiederholung _wiederholung = const Wiederholung();
   final _wochentage = <int>{};
   Verknuepfung? _wochenVerknuepfung;
   DatumsAuswahl _monat = const DatumsAuswahl();
@@ -106,34 +111,35 @@ class _AufgabeFormularState extends ConsumerState<AufgabeFormular> {
 
   Future<void> _speichern(String householdId, String? kategorieId) async {
     final notiz = _notiz.text.trim();
-    final ok = await ref
-        .read(aufgabeSpeichernProvider.notifier)
-        .speichern(
-          Aufgabe(
-            householdId: householdId,
-            emoji: _emoji.text.trim(),
-            titel: _name.text.trim(),
-            art: Art.einmalig,
-            wichtig: _wichtig,
-            kategorieId: kategorieId,
-            punkte: _punkte,
-            nutzer: _nutzer.toList(),
-            werModus: _mehrerePersonen && _alleMuessen
-                ? WerModus.alle
-                : WerModus.einer,
-            notiz: notiz.isEmpty ? null : notiz,
-            wann: _wann,
-            tage: tageFuer(
+    final basis = Aufgabe(
+      householdId: householdId,
+      emoji: _emoji.text.trim(),
+      titel: _name.text.trim(),
+      art: Art.einmalig,
+      wichtig: _wichtig,
+      kategorieId: kategorieId,
+      punkte: _punkte,
+      nutzer: _nutzer.toList(),
+      werModus: _mehrerePersonen && _alleMuessen
+          ? WerModus.alle
+          : WerModus.einer,
+      notiz: notiz.isEmpty ? null : notiz,
+      wann: _wiederholt ? null : _wann,
+      tage: _wiederholt
+          ? const []
+          : tageFuer(
               _wann!,
               heute: ref.read(uhrProvider)(),
               wochentage: _wochentage,
               auswahl: _auswahl,
             ),
-            verknuepfung: _verknuepfung,
-            uhrzeitVon: _von,
-            uhrzeitBis: _bis,
-          ),
-        );
+      verknuepfung: _wiederholt ? null : _verknuepfung,
+      uhrzeitVon: _von,
+      uhrzeitBis: _bis,
+    );
+    final ok = await ref
+        .read(aufgabeSpeichernProvider.notifier)
+        .speichern(_wiederholt ? _wiederholung.wendeAn(basis) : basis);
     // isCurrent: Wurde inzwischen geschlossen, träfe pop die Seite darunter.
     if (ok && mounted && ModalRoute.of(context)!.isCurrent) {
       Navigator.pop(context);
@@ -155,7 +161,7 @@ class _AufgabeFormularState extends ConsumerState<AufgabeFormular> {
         !speichern.isLoading &&
         _emoji.text.trim().isNotEmpty &&
         _name.text.trim().isNotEmpty &&
-        _wannVollstaendig &&
+        (_wiederholt ? _wiederholung.vollstaendig : _wannVollstaendig) &&
         _zeitGueltig;
 
     return Padding(
@@ -171,6 +177,7 @@ class _AufgabeFormularState extends ConsumerState<AufgabeFormular> {
             children: [
               _pille(_Editor.wann, _wannText(l10n), gross: true),
               _pille(_Editor.uhrzeit, _uhrzeitText(l10n), gross: true),
+              _pille(_Editor.wiederholen, _wiederholenText(l10n)),
               _pille(
                 _Editor.kategorie,
                 kategorie == null
@@ -181,7 +188,12 @@ class _AufgabeFormularState extends ConsumerState<AufgabeFormular> {
             ],
           ),
           ?switch (_offen) {
+            _Editor.wann when _wiederholt => BeginnEndeEditor(
+              wert: _wiederholung,
+              onGeaendert: (neu) => setState(() => _wiederholung = neu),
+            ),
             _Editor.wann => _wannEditor(l10n),
+            _Editor.wiederholen => _wiederholenEditor(l10n),
             _Editor.uhrzeit => _uhrzeitEditor(l10n),
             _Editor.kategorie => _kategorieEditor(l10n),
             _Editor.notiz => TextField(
@@ -299,7 +311,65 @@ class _AufgabeFormularState extends ConsumerState<AufgabeFormular> {
     Wann.datum: l10n.aufgabeDatum,
   };
 
+  String _wiederholenText(AppLocalizations l10n) {
+    if (!_wiederholt) return l10n.rhythmusEinmalig;
+    if (_wiederholung.anzahl < 1) return l10n.wiederholungWiederholen;
+    const leer = Aufgabe(
+      householdId: '',
+      emoji: '',
+      titel: '',
+      art: Art.einmalig,
+    );
+    return rhythmusText(
+      l10n,
+      _wiederholung.wendeAn(leer),
+      Localizations.localeOf(context).toString(),
+    );
+  }
+
+  Widget _wiederholenEditor(AppLocalizations l10n) => Column(
+    crossAxisAlignment: CrossAxisAlignment.start,
+    spacing: AppSpacing.sm,
+    children: [
+      Wrap(
+        spacing: AppSpacing.sm,
+        children: [
+          for (final (wiederholt, label) in [
+            (false, l10n.wiederholungEinmalig),
+            (true, l10n.wiederholungWiederholen),
+          ])
+            ChoiceChip(
+              label: Text(label),
+              selected: _wiederholt == wiederholt,
+              onSelected: (_) => setState(() => _wiederholt = wiederholt),
+            ),
+        ],
+      ),
+      if (_wiederholt)
+        WiederholungEditor(
+          wert: _wiederholung,
+          onGeaendert: (neu) => setState(() => _wiederholung = neu),
+        ),
+    ],
+  );
+
+  String _beginnEndeText(AppLocalizations l10n) {
+    final format = MaterialLocalizations.of(context).formatShortMonthDay;
+    final Wiederholung(:beginnt, :endet, :endetAm, :endetAnzahl) =
+        _wiederholung;
+    final start = beginnt == null
+        ? l10n.wiederholungAbSofort
+        : l10n.wiederholungAb(format(beginnt));
+    final ende = switch (endet) {
+      Endet.anzahl => l10n.wiederholungMale(endetAnzahl),
+      Endet.datum when endetAm != null => l10n.wiederholungBis(format(endetAm)),
+      _ => l10n.wiederholungOhneEnde,
+    };
+    return '$start · $ende';
+  }
+
   String _wannText(AppLocalizations l10n) {
+    if (_wiederholt) return _beginnEndeText(l10n);
     if (_wann == null) return l10n.aufgabeWann;
     if (_wann != Wann.datum || _eintraege == 0) return _wannNamen(l10n)[_wann]!;
     final format = MaterialLocalizations.of(context).formatShortMonthDay;

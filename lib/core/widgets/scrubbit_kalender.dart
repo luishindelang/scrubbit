@@ -19,6 +19,7 @@ class ScrubbitKalender extends StatefulWidget {
     this.heute,
     this.ersterTag,
     this.blaettern = true,
+    this.zeitspanne = true,
     this.zeilenEnde,
   });
 
@@ -29,6 +30,8 @@ class ScrubbitKalender extends StatefulWidget {
   /// Frühere Tage sind gesperrt; null = alles wählbar.
   final DateTime? ersterTag;
   final bool blaettern;
+
+  final bool zeitspanne;
   final Widget? zeilenEnde;
 
   @override
@@ -95,7 +98,11 @@ class _ScrubbitKalenderState extends State<ScrubbitKalender> {
 
   String _hinweis(AppLocalizations l10n) {
     final verknuepfung = widget.auswahl.verknuepfung;
-    if (verknuepfung == null) return l10n.kalenderHinweisOhneWahl;
+    if (verknuepfung == null) {
+      return widget.zeitspanne
+          ? l10n.kalenderHinweisOhneWahl
+          : l10n.kalenderHinweisOhneWahlTage;
+    }
     final und = verknuepfung == Verknuepfung.und;
     if (!_zeitspanne) {
       return und ? l10n.kalenderHinweisTageUnd : l10n.kalenderHinweisTageOder;
@@ -199,26 +206,30 @@ class _ScrubbitKalenderState extends State<ScrubbitKalender> {
                     gewaehlt: widget.auswahl.verknuepfung,
                     onGewaehlt: (wert) => _melde(verknuepfung: wert),
                   ),
-                  FilterChip(
-                    avatar: const Icon(Icons.date_range_rounded),
-                    label: Text(l10n.kalenderZeitspanne),
-                    selected: _zeitspanne,
-                    onSelected: (an) => setState(() {
-                      _zeitspanne = an;
-                      _anfang = null;
-                    }),
-                  ),
+                  if (widget.zeitspanne)
+                    FilterChip(
+                      avatar: const Icon(Icons.date_range_rounded),
+                      label: Text(l10n.kalenderZeitspanne),
+                      selected: _zeitspanne,
+                      onSelected: (an) => setState(() {
+                        _zeitspanne = an;
+                        _anfang = null;
+                      }),
+                    ),
                 ],
               ),
             ),
             ?widget.zeilenEnde,
           ],
         ),
-        const SizedBox(height: AppSpacing.sm),
-        Semantics(
-          liveRegion: true,
-          child: Text(_hinweis(l10n), style: text.bodySmall),
-        ),
+        // Ohne Zeitspannen gibt es erst ab zwei Tagen etwas zu verknüpfen.
+        if (widget.zeitspanne || widget.auswahl.tage.length > 1) ...[
+          const SizedBox(height: AppSpacing.sm),
+          Semantics(
+            liveRegion: true,
+            child: Text(_hinweis(l10n), style: text.bodySmall),
+          ),
+        ],
       ],
     );
   }

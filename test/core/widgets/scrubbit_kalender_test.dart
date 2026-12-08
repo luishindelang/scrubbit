@@ -253,6 +253,55 @@ void main() {
     expect(find.byIcon(Icons.chevron_right_rounded), findsNothing);
   });
 
+  testWidgets('mit zeitspanne false gibt es keinen Zeitspanne-Chip', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      app(
+        SingleChildScrollView(
+          child: ScrubbitKalender(
+            auswahl: const DatumsAuswahl(),
+            heute: dez(8),
+            zeitspanne: false,
+            onGeaendert: (_) {},
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.widgetWithText(FilterChip, 'Zeitspanne'), findsNothing);
+  });
+
+  testWidgets('ohne Zeitspanne kommt der Hinweis erst ab zwei Tagen', (
+    tester,
+  ) async {
+    var auswahl = const DatumsAuswahl();
+    await tester.pumpWidget(
+      app(
+        SingleChildScrollView(
+          child: StatefulBuilder(
+            builder: (context, setState) => ScrubbitKalender(
+              auswahl: auswahl,
+              heute: dez(8),
+              zeitspanne: false,
+              onGeaendert: (neu) => setState(() => auswahl = neu),
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    final hinweis = find.textContaining('Bitte UND oder ODER');
+
+    await tippeTag(tester, 10);
+    expect(hinweis, findsNothing);
+
+    await tippeTag(tester, 11);
+    expect(hinweis, findsOneWidget);
+    expect(find.textContaining('Spanne'), findsNothing);
+  });
+
   testWidgets('X gibt null zurück', (tester) async {
     final ergebnisse = await oeffne(
       tester,

@@ -169,6 +169,7 @@
   "kalenderUnd": "UND",
   "kalenderOder": "ODER",
   "kalenderZeitspanne": "Zeitspanne",
+  "kalenderHinweisOhneWahlTage": "Bitte UND oder ODER wählen (UND = jeder Tag, ODER = einer davon)",
   "kalenderHinweisOhneWahl": "Bitte UND oder ODER wählen (UND = jeder Tag/jede Spanne, ODER = einer davon)",
   "kalenderHinweisTageUnd": "An jedem gewählten Tag erledigen",
   "kalenderHinweisTageOder": "An einem der gewählten Tage erledigen",
@@ -210,5 +211,95 @@
   "aufgabeWer": "Wer",
   "aufgabeAlle": "Alle",
   "aufgabeAlleMuessen": "Jede gewählte Person muss mitmachen",
-  "aufgabeSpeichern": "Speichern"
+  "aufgabeSpeichern": "Speichern",
+  "rhythmusEinmalig": "einmalig",
+  "rhythmusTage": "{n, plural, =1{jeden Tag} other{alle {n} Tage}}",
+  "@rhythmusTage": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "rhythmusWochen": "{n, plural, =1{jede Woche} other{alle {n} Wochen}}",
+  "@rhythmusWochen": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "rhythmusMonate": "{n, plural, =1{jeden Monat} other{alle {n} Monate}}",
+  "@rhythmusMonate": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "rhythmusJahre": "{n, plural, =1{jedes Jahr} other{alle {n} Jahre}}",
+  "@rhythmusJahre": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "rhythmusAbAbhaken": "{rhythmus} ab dem Abhaken",
+  "@rhythmusAbAbhaken": {
+    "placeholders": {
+      "rhythmus": {
+        "type": "String"
+      }
+    }
+  },
+  "wiederholungEinmalig": "Einmalig",
+  "wiederholungWiederholen": "Wiederholen",
+  "wiederholungAlle": "alle",
+  "wiederholungWeniger": "weniger",
+  "wiederholungMehr": "mehr",
+  "wiederholungTage": "Tage",
+  "wiederholungWochen": "Wochen",
+  "wiederholungMonate": "Monate",
+  "wiederholungJahre": "Jahre",
+  "wiederholungAnWochentagen": "An bestimmten Wochentagen",
+  "wiederholungAbAbhaken": "Ab dem Abhaken zählen",
+  "wiederholungAbAbhakenAn": "Der nächste Termin zählt ab dem Abhaken.",
+  "wiederholungAbAbhakenAus": "Die Termine folgen fest dem Rhythmus.",
+  "wiederholungBeginnt": "Beginnt",
+  "wiederholungSofort": "Sofort",
+  "wiederholungBeginntAm": "Beginnt am …",
+  "wiederholungEndet": "Endet",
+  "wiederholungNie": "Nie",
+  "wiederholungNachAnzahl": "Nach Anzahl",
+  "wiederholungEndetAm": "Endet am …",
+  "wiederholungWenigerMale": "weniger Wiederholungen",
+  "wiederholungMehrMale": "mehr Wiederholungen",
+  "wiederholungEndeFehler": "Das Ende liegt vor dem Beginn.",
+  "wiederholungAbSofort": "Ab sofort",
+  "wiederholungAb": "Ab {datum}",
+  "@wiederholungAb": {
+    "placeholders": {
+      "datum": {
+        "type": "String"
+      }
+    }
+  },
+  "wiederholungBis": "bis {datum}",
+  "@wiederholungBis": {
+    "placeholders": {
+      "datum": {
+        "type": "String"
+      }
+    }
+  },
+  "wiederholungMale": "{n}-mal",
+  "@wiederholungMale": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "wiederholungOhneEnde": "ohne Ende"
 }
