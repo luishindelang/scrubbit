@@ -1,5 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:scrubbit/features/nutzer/domain/member.dart';
+import 'package:scrubbit/core/nutzer/member.dart';
 
 void main() {
   Member member(String name, {String? icon}) =>

@@ -17,12 +17,18 @@ class ScrubbitKalender extends StatefulWidget {
     required this.auswahl,
     required this.onGeaendert,
     this.heute,
+    this.ersterTag,
+    this.blaettern = true,
     this.zeilenEnde,
   });
 
   final DatumsAuswahl auswahl;
   final ValueChanged<DatumsAuswahl> onGeaendert;
   final DateTime? heute;
+
+  /// Frühere Tage sind gesperrt; null = alles wählbar.
+  final DateTime? ersterTag;
+  final bool blaettern;
   final Widget? zeilenEnde;
 
   @override
@@ -137,13 +143,15 @@ class _ScrubbitKalenderState extends State<ScrubbitKalender> {
                 style: text.titleMedium,
               ),
             ),
-            _pfeil(
-              Icons.chevron_left_rounded,
-              material.previousMonthTooltip,
-              -1,
-            ),
-            const SizedBox(width: AppSpacing.sm),
-            _pfeil(Icons.chevron_right_rounded, material.nextMonthTooltip, 1),
+            if (widget.blaettern) ...[
+              _pfeil(
+                Icons.chevron_left_rounded,
+                material.previousMonthTooltip,
+                -1,
+              ),
+              const SizedBox(width: AppSpacing.sm),
+              _pfeil(Icons.chevron_right_rounded, material.nextMonthTooltip, 1),
+            ],
           ],
         ),
         const SizedBox(height: AppSpacing.sm),
@@ -227,17 +235,21 @@ class _ScrubbitKalenderState extends State<ScrubbitKalender> {
     const rund = Radius.circular(AppRadius.full);
     final material = MaterialLocalizations.of(context);
     final datum = material.formatFullDate(tag);
+    final erster = widget.ersterTag;
+    final gesperrt = erster != null && tag.isBefore(DateUtils.dateOnly(erster));
+    final antippen = gesperrt ? null : () => _tippe(tag);
 
     return Semantics(
       key: ValueKey(tag),
       button: true,
+      enabled: antippen != null,
       selected: gewaehlt || spannen.isNotEmpty,
       label: heute ? '$datum, ${material.currentDateLabel}' : datum,
       excludeSemantics: true,
-      onTap: () => _tippe(tag),
+      onTap: antippen,
       child: InkWell(
         customBorder: const CircleBorder(),
-        onTap: () => _tippe(tag),
+        onTap: antippen,
         child: SizedBox(
           height: kMinInteractiveDimension,
           child: Stack(
@@ -286,6 +298,8 @@ class _ScrubbitKalenderState extends State<ScrubbitKalender> {
                         ? scheme.onPrimary
                         : heute
                         ? scheme.primary
+                        : antippen == null
+                        ? Theme.of(context).disabledColor
                         : null,
                   ),
                 ),
@@ -302,6 +316,8 @@ class _ScrubbitKalenderState extends State<ScrubbitKalender> {
 Future<DatumsAuswahl?> waehleDatum(
   BuildContext context, {
   DatumsAuswahl start = const DatumsAuswahl(),
+  DateTime? heute,
+  DateTime? ersterTag,
 }) {
   var auswahl = start;
   Widget inhalt(BuildContext context) => Padding(
@@ -322,6 +338,8 @@ Future<DatumsAuswahl?> waehleDatum(
             ],
           ),
           ScrubbitKalender(
+            heute: heute,
+            ersterTag: ersterTag,
             auswahl: auswahl,
             onGeaendert: (neu) => setState(() => auswahl = neu),
             zeilenEnde: BildKnopf(

@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../core/config/env.dart';
+import '../../features/aufgaben/presentation/neue_aufgabe_knopf.dart';
 import '../../features/auth/application/auth_provider.dart';
 import '../../features/auth/presentation/login_screen.dart';
 import '../../features/gutscheine/presentation/gutscheine_screen.dart';
@@ -59,8 +60,12 @@ final routerProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: AppRoute.home.path,
         name: AppRoute.home.name,
-        builder: (context, state) =>
-            const HouseholdGate(child: StartScreen(schloss: SchlossKnopf())),
+        builder: (context, state) => const HouseholdGate(
+          child: StartScreen(
+            schloss: SchlossKnopf(),
+            neueAufgabe: NeueAufgabeKnopf(),
+          ),
+        ),
         routes: [
           GoRoute(
             path: AppRoute.uebersicht.segment,

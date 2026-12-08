@@ -1,8 +1,8 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
-import '../../../core/network/network.dart';
-import '../domain/member.dart';
+import '../network/network.dart';
+import 'member.dart';
 
 /// [userIds] in Beitritts-Reihenfolge; Mitglieder ohne Stil-Zeile stehen hinten.
 List<Member> buildMembers({

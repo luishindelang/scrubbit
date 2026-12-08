@@ -29,6 +29,8 @@ void main() {
   Future<List<DatumsAuswahl>> zeigeKalender(
     WidgetTester tester, {
     DatumsAuswahl start = const DatumsAuswahl(),
+    DateTime? ersterTag,
+    bool blaettern = true,
   }) async {
     flaeche(tester, const Size(500, 1000));
     final meldungen = <DatumsAuswahl>[];
@@ -40,6 +42,8 @@ void main() {
             builder: (context, setState) => ScrubbitKalender(
               auswahl: auswahl,
               heute: dez(8),
+              ersterTag: ersterTag,
+              blaettern: blaettern,
               onGeaendert: (neu) {
                 meldungen.add(neu);
                 setState(() => auswahl = neu);
@@ -220,6 +224,33 @@ void main() {
 
     expect(ergebnisse.single?.tage, {dez(10), dez(11)});
     expect(ergebnisse.single?.verknuepfung, Verknuepfung.und);
+  });
+
+  testWidgets('ohne ersterTag ist auch Vergangenes wählbar', (tester) async {
+    final meldungen = await zeigeKalender(tester);
+
+    await tippeTag(tester, 7);
+
+    expect(meldungen.last.tage, {dez(7)});
+  });
+
+  testWidgets('Tage vor ersterTag sind nicht wählbar, er selbst schon', (
+    tester,
+  ) async {
+    final meldungen = await zeigeKalender(tester, ersterTag: dez(8));
+
+    await tippeTag(tester, 7);
+    expect(meldungen, isEmpty);
+
+    await tippeTag(tester, 8);
+    expect(meldungen.last.tage, {dez(8)});
+  });
+
+  testWidgets('ohne blaettern gibt es keine Monats-Pfeile', (tester) async {
+    await zeigeKalender(tester, blaettern: false);
+
+    expect(find.byIcon(Icons.chevron_left_rounded), findsNothing);
+    expect(find.byIcon(Icons.chevron_right_rounded), findsNothing);
   });
 
   testWidgets('X gibt null zurück', (tester) async {

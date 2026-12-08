@@ -5,11 +5,11 @@ import 'package:scrubbit/core/household/household_repository.dart';
 import 'package:scrubbit/core/network/network.dart';
 import 'package:scrubbit/features/modus/data/pin_aendern_repository.dart';
 import 'package:scrubbit/features/modus/data/pin_repository.dart';
-import 'package:scrubbit/features/nutzer/data/members_repository.dart';
+import 'package:scrubbit/core/nutzer/members_repository.dart';
 
 import '../../../core/household/fake_household_repository.dart';
 import '../../../test_app.dart';
-import '../../nutzer/fake_members_repository.dart';
+import '../../../core/nutzer/fake_members_repository.dart';
 import 'pin_aendern_knopf_test.dart' show FakePinAendernRepository;
 import 'schloss_knopf_test.dart' show FakePinRepository;
 

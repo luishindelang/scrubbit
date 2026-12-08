@@ -2,10 +2,10 @@ import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../../core/household/household_providers.dart';
-import '../../../core/network/network.dart';
-import '../data/members_repository.dart';
-import '../domain/member.dart';
+import '../household/household_providers.dart';
+import '../network/network.dart';
+import 'members_repository.dart';
+import 'member.dart';
 
 final membersProvider =
     AsyncNotifierProvider.autoDispose<MembersNotifier, List<Member>>(
