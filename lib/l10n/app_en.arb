@@ -169,6 +169,7 @@
   "kalenderUnd": "AND",
   "kalenderOder": "OR",
   "kalenderZeitspanne": "Date range",
+  "kalenderHinweisOhneWahlTage": "Please choose AND or OR (AND = every day, OR = one of them)",
   "kalenderHinweisOhneWahl": "Please choose AND or OR (AND = every day/range, OR = one of them)",
   "kalenderHinweisTageUnd": "Do on every selected day",
   "kalenderHinweisTageOder": "Do on one of the selected days",

@@ -98,7 +98,11 @@ class _ScrubbitKalenderState extends State<ScrubbitKalender> {
 
   String _hinweis(AppLocalizations l10n) {
     final verknuepfung = widget.auswahl.verknuepfung;
-    if (verknuepfung == null) return l10n.kalenderHinweisOhneWahl;
+    if (verknuepfung == null) {
+      return widget.zeitspanne
+          ? l10n.kalenderHinweisOhneWahl
+          : l10n.kalenderHinweisOhneWahlTage;
+    }
     final und = verknuepfung == Verknuepfung.und;
     if (!_zeitspanne) {
       return und ? l10n.kalenderHinweisTageUnd : l10n.kalenderHinweisTageOder;
@@ -218,11 +222,14 @@ class _ScrubbitKalenderState extends State<ScrubbitKalender> {
             ?widget.zeilenEnde,
           ],
         ),
-        const SizedBox(height: AppSpacing.sm),
-        Semantics(
-          liveRegion: true,
-          child: Text(_hinweis(l10n), style: text.bodySmall),
-        ),
+        // Ohne Zeitspannen gibt es erst ab zwei Tagen etwas zu verknüpfen.
+        if (widget.zeitspanne || widget.auswahl.tage.length > 1) ...[
+          const SizedBox(height: AppSpacing.sm),
+          Semantics(
+            liveRegion: true,
+            child: Text(_hinweis(l10n), style: text.bodySmall),
+          ),
+        ],
       ],
     );
   }

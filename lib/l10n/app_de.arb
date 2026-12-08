@@ -169,6 +169,7 @@
   "kalenderUnd": "UND",
   "kalenderOder": "ODER",
   "kalenderZeitspanne": "Zeitspanne",
+  "kalenderHinweisOhneWahlTage": "Bitte UND oder ODER wählen (UND = jeder Tag, ODER = einer davon)",
   "kalenderHinweisOhneWahl": "Bitte UND oder ODER wählen (UND = jeder Tag/jede Spanne, ODER = einer davon)",
   "kalenderHinweisTageUnd": "An jedem gewählten Tag erledigen",
   "kalenderHinweisTageOder": "An einem der gewählten Tage erledigen",
