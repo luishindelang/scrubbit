@@ -89,8 +89,6 @@ const scrubbitDesign = ThemeSpec(
     ExtraName.star: Color(0xFFF2C230),
     ExtraName.importantBorder: Color(0xFFC9B220),
   },
-  // Fredoka und Nunito Sans sind noch nicht eingebunden (Assets oder
-  // google_fonts); bis dahin fällt Flutter auf die Systemschrift zurück.
   textStyles: {
     TextRole.displaySmall: TextStyle(
       fontFamily: _display,
