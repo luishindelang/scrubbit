@@ -45,11 +45,22 @@ class ValidationException extends AppException {
   const ValidationException(super.message);
 }
 
+/// Zu viele Anfragen, z. B. zwei Code-Mails innerhalb von 60 Sekunden.
+class RateLimitException extends AppException {
+  const RateLimitException([
+    super.message = 'Zu viele Anfragen. Bitte kurz warten.',
+  ]);
+}
+
 /// Übersetzt beliebige Fehler in eine [AppException].
 AppException mapException(Object error) {
   return switch (error) {
     AppException e => e,
     SocketException() || HttpException() => const NetworkException(),
+    AuthException(statusCode: '429') ||
+    AuthException(
+      code: 'over_email_send_rate_limit',
+    ) => const RateLimitException(),
     AuthException e => AuthenticationException(e.message),
     PostgrestException e => switch (e.code) {
       'PGRST116' => const NotFoundException(),
