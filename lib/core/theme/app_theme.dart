@@ -16,8 +16,7 @@ import 'theme_spec.dart';
 abstract final class AppTheme {
   static const Color seedColor = Color(0xFF0B566C);
 
-  /// Schriftart. null = Plattform-Standard (Roboto / SF).
-  static const String? fontFamily = null;
+  static const String fontFamily = 'Nunito Sans';
 
   /// Einheitliche Höhe für Knöpfe und Eingabefelder.
   static const double controlHeight = 48;
@@ -264,6 +263,7 @@ abstract final class AppTheme {
         margin: EdgeInsets.zero,
       ),
       dialogTheme: DialogThemeData(
+        barrierColor: scheme.scrim,
         elevation: elevation.dialog,
         backgroundColor: scheme.surfaceContainerLowest,
         shape: shapeXl,
@@ -272,6 +272,9 @@ abstract final class AppTheme {
         elevation: elevation.sheet,
         backgroundColor: scheme.surfaceContainerLowest,
         showDragHandle: true,
+        modalBarrierColor: scheme.scrim,
+        dragHandleColor: scheme.outlineVariant,
+        dragHandleSize: const Size(40, 5),
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.vertical(top: Radius.circular(radiusXl)),
         ),
@@ -308,6 +311,14 @@ abstract final class AppTheme {
         showCheckmark: false,
         backgroundColor: scheme.surfaceContainerHigh,
         selectedColor: scheme.primary,
+        // FilterChip kennt secondaryLabelStyle nicht, daher je Zustand.
+        labelStyle: textTheme.labelLarge?.copyWith(
+          color: WidgetStateColor.resolveWith(
+            (states) => states.contains(WidgetState.selected)
+                ? scheme.onPrimary
+                : scheme.onSurface,
+          ),
+        ),
         secondaryLabelStyle: textTheme.labelLarge?.copyWith(
           color: scheme.onPrimary,
         ),
