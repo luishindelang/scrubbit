@@ -130,7 +130,7 @@ class _HouseholdChoice extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final households = ref.watch(householdsProvider).value ?? const [];
+    final households = ref.watch(householdsProvider).fresh ?? const [];
     if (households.length < 2) return const SizedBox.shrink();
     return RadioGroup<String>(
       groupValue: ref.watch(currentHouseholdProvider).value?.id,

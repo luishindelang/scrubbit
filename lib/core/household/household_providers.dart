@@ -16,6 +16,11 @@ final householdsProvider = FutureProvider.autoDispose<List<Household>>((ref) {
   return ref.watch(householdRepositoryProvider).list();
 }, retry: (_, _) => null);
 
+extension FreshHouseholds on AsyncValue<List<Household>> {
+  /// Liste ohne die des vorigen Nutzers; bei `isReloading` hielte `value` sie fest.
+  List<Household>? get fresh => isReloading ? null : value;
+}
+
 final selectedHouseholdIdProvider =
     NotifierProvider<SelectedHouseholdIdNotifier, String?>(
       SelectedHouseholdIdNotifier.new,
@@ -40,7 +45,7 @@ final currentHouseholdProvider = Provider.autoDispose<AsyncValue<Household?>>((
   final households = ref.watch(householdsProvider);
   final selected = ref.watch(selectedHouseholdIdProvider);
   // Nicht `whenData`: Das verliert beim Neuladen den bisherigen Wert.
-  final list = households.value;
+  final list = households.fresh;
   if (list != null) {
     return AsyncData(
       list.where((h) => h.id == selected).firstOrNull ??
