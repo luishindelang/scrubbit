@@ -106,6 +106,23 @@
       }
     }
   },
+  "pinAendernKnopf": "Change parent PIN",
+  "pinAendernTitle": "Change PIN",
+  "pinAendernHint": "Enter current PIN",
+  "pinAendernKeine": "No PIN yet. You set it when you first lock.",
+  "pinGeaendert": "PIN changed",
+  "pinWeiter": "Continue",
+  "pinCodeTitle": "Code from the email",
+  "pinCodeHint": "Sent to {mail}",
+  "pinCodeNeuSenden": "Send again",
+  "pinCodeFalsch": "Wrong or expired code",
+  "@pinCodeHint": {
+    "placeholders": {
+      "mail": {
+        "type": "String"
+      }
+    }
+  },
   "commonCancel": "Cancel",
   "loginTitle": "Sign in",
   "emailLabel": "Email",

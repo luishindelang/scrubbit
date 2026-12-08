@@ -11,7 +11,10 @@ import '../domain/member.dart';
 
 /// Mitglieder des Haushalts mit Farbe, Icon und Reihenfolge.
 class NutzerScreen extends ConsumerWidget {
-  const NutzerScreen({super.key});
+  const NutzerScreen({super.key, this.pinAendern});
+
+  /// Kommt vom Router, weil Features sich nicht importieren.
+  final Widget? pinAendern;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -70,6 +73,7 @@ class NutzerScreen extends ConsumerWidget {
             onPressed: () => _openPortal(context, ref),
             child: Text(l10n.nutzerAdd),
           ),
+          ?pinAendern,
         ],
       ),
     );

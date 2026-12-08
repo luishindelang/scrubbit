@@ -7,12 +7,22 @@ import '../../../core/theme/app_spacing.dart';
 import '../data/pin_repository.dart';
 
 /// Ziffernblock für die PIN; schließt mit `true`, wenn sie passt bzw. mit
-/// [neu] gespeichert ist.
+/// [neu] gespeichert ist. [aktion] ersetzt Prüfen bzw. Speichern.
 class PinDialog extends ConsumerStatefulWidget {
-  const PinDialog({super.key, required this.householdId, required this.neu});
+  const PinDialog({
+    super.key,
+    required this.householdId,
+    required this.neu,
+    this.titel,
+    this.hinweis,
+    this.aktion,
+  });
 
   final String householdId;
   final bool neu;
+  final String? titel;
+  final String? hinweis;
+  final Future<bool> Function(String pin)? aktion;
 
   @override
   ConsumerState<PinDialog> createState() => _PinDialogState();
@@ -35,7 +45,10 @@ class _PinDialogState extends ConsumerState<PinDialog> {
     String? fehler;
     try {
       final repository = ref.read(pinRepositoryProvider);
-      if (widget.neu) {
+      if (widget.aktion case final aktion?) {
+        ok = await aktion(_pin);
+        if (!ok) fehler = falsch;
+      } else if (widget.neu) {
         await repository.setzen(widget.householdId, _pin);
         ok = true;
       } else {
@@ -98,12 +111,18 @@ class _PinDialogState extends ConsumerState<PinDialog> {
                         : () => Navigator.of(context).pop(),
                   ),
                 ),
-                const Icon(Icons.lock_rounded),
+                Icon(
+                  widget.neu ? Icons.lock_reset_rounded : Icons.lock_rounded,
+                ),
                 Text(
-                  widget.neu ? l10n.pinNeuTitle : l10n.pinTitle,
+                  widget.titel ??
+                      (widget.neu ? l10n.pinNeuTitle : l10n.pinTitle),
                   style: theme.textTheme.titleLarge,
                 ),
-                Text(widget.neu ? l10n.pinNeuHint : l10n.pinHint),
+                Text(
+                  widget.hinweis ??
+                      (widget.neu ? l10n.pinNeuHint : l10n.pinHint),
+                ),
                 const SizedBox(height: AppSpacing.md),
                 Semantics(
                   container: true,
@@ -147,6 +166,8 @@ class _PinDialogState extends ConsumerState<PinDialog> {
                     icon: const Icon(Icons.check_rounded),
                     tooltip: widget.neu
                         ? l10n.pinSpeichern
+                        : widget.aktion != null
+                        ? l10n.pinWeiter
                         : l10n.pinEntsperren,
                     onPressed: _laeuft || _pin.length < _laenge
                         ? null

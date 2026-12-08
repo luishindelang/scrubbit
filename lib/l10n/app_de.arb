@@ -106,6 +106,23 @@
       }
     }
   },
+  "pinAendernKnopf": "Eltern-PIN ändern",
+  "pinAendernTitle": "PIN ändern",
+  "pinAendernHint": "Aktuelle PIN eingeben",
+  "pinAendernKeine": "Noch keine PIN. Sie wird beim ersten Sperren festgelegt.",
+  "pinGeaendert": "PIN geändert",
+  "pinWeiter": "Weiter",
+  "pinCodeTitle": "Code aus der Mail",
+  "pinCodeHint": "Gesendet an {mail}",
+  "pinCodeNeuSenden": "Neu senden",
+  "pinCodeFalsch": "Falscher oder abgelaufener Code",
+  "@pinCodeHint": {
+    "placeholders": {
+      "mail": {
+        "type": "String"
+      }
+    }
+  },
   "commonCancel": "Abbrechen",
   "loginTitle": "Anmelden",
   "emailLabel": "E-Mail",
