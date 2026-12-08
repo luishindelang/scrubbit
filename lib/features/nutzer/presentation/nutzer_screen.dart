@@ -55,17 +55,16 @@ class NutzerScreen extends ConsumerWidget {
         context,
         ref.read(membersProvider.notifier).reorder(oldIndex, newIndex),
       ),
-      itemBuilder: (context, index) => _MemberCard(
+      itemBuilder: (context, index) => Padding(
         key: ValueKey(members[index].userId),
-        index: index,
-        member: members[index],
+        padding: const EdgeInsets.only(bottom: AppSpacing.md),
+        child: _MemberCard(index: index, member: members[index]),
       ),
       footer: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           if (members.isEmpty)
             Text(l10n.nutzerEmpty, textAlign: TextAlign.center),
-          const SizedBox(height: AppSpacing.md),
           OutlinedButton(
             onPressed: () => _openPortal(context, ref),
             child: Text(l10n.nutzerAdd),
@@ -77,7 +76,7 @@ class NutzerScreen extends ConsumerWidget {
 }
 
 class _MemberCard extends ConsumerWidget {
-  const _MemberCard({super.key, required this.index, required this.member});
+  const _MemberCard({required this.index, required this.member});
 
   final int index;
   final Member member;

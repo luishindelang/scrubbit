@@ -5,6 +5,7 @@ import 'package:scrubbit/app/router/routes.dart';
 import 'package:scrubbit/core/household/household_providers.dart';
 import 'package:scrubbit/core/network/network.dart';
 import 'package:scrubbit/core/portal/portal_provider.dart';
+import 'package:scrubbit/core/theme/theme.dart';
 import 'package:scrubbit/features/nutzer/data/members_repository.dart';
 
 import '../../core/household/fake_household_repository.dart';
@@ -60,6 +61,16 @@ void main() {
     expect(inCard('u1', find.text('alex')), findsOneWidget);
     expect(inCard('u1', find.text('A')), findsOneWidget);
     expect(inCard('u2', find.text('🐱')), findsOneWidget);
+  });
+
+  testWidgets('Nutzer-Karten haben Abstand zueinander', (tester) async {
+    await pumpScreen(tester, FakeMembersRepository());
+
+    Rect card(String userId) =>
+        tester.getRect(inCard(userId, find.byType(Card)));
+    final gap = card('u2').top - card('u1').bottom;
+
+    expect(gap, AppSpacing.md);
   });
 
   testWidgets('Farbe antippen speichert sie für dieses Mitglied', (
