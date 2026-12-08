@@ -50,7 +50,7 @@ class _HouseholdGateState extends ConsumerState<HouseholdGate> {
     if (current.value != null) return child;
 
     final loaded = ref.watch(householdsProvider);
-    final households = loaded.value;
+    final households = loaded.fresh;
     final empty = households == null || households.isEmpty;
     final reload = TextButton(
       onPressed: () => ref.invalidate(householdsProvider),
