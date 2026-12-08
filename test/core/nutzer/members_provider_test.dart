@@ -3,11 +3,11 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:scrubbit/core/household/household_model.dart';
 import 'package:scrubbit/core/household/household_providers.dart';
 import 'package:scrubbit/core/network/network.dart';
-import 'package:scrubbit/features/nutzer/application/members_provider.dart';
-import 'package:scrubbit/features/nutzer/data/members_repository.dart';
+import 'package:scrubbit/core/nutzer/members_provider.dart';
+import 'package:scrubbit/core/nutzer/members_repository.dart';
 
-import '../../../core/household/fake_household_repository.dart';
-import '../fake_members_repository.dart';
+import '../household/fake_household_repository.dart';
+import 'fake_members_repository.dart';
 
 void main() {
   Future<ProviderContainer> load(

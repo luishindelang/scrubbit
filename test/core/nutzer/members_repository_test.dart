@@ -1,6 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:scrubbit/features/nutzer/data/members_repository.dart';
-import 'package:scrubbit/features/nutzer/domain/member.dart';
+import 'package:scrubbit/core/nutzer/members_repository.dart';
+import 'package:scrubbit/core/nutzer/member.dart';
 
 void main() {
   Map<String, dynamic> row(String userId, int reihenfolge, {String? icon}) => {

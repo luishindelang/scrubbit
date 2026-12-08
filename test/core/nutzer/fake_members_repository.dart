@@ -1,5 +1,5 @@
-import 'package:scrubbit/features/nutzer/data/members_repository.dart';
-import 'package:scrubbit/features/nutzer/domain/member.dart';
+import 'package:scrubbit/core/nutzer/members_repository.dart';
+import 'package:scrubbit/core/nutzer/member.dart';
 
 const alex = Member(userId: 'u1', name: 'alex', farbe: 'ffc342');
 const bea = Member(userId: 'u2', name: 'Bea', farbe: '4ac087', icon: '🐱');

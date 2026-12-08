@@ -6,8 +6,8 @@ import '../../../core/network/network.dart';
 import '../../../core/portal/portal_provider.dart';
 import '../../../core/theme/theme.dart';
 import '../../../core/widgets/content_width.dart';
-import '../application/members_provider.dart';
-import '../domain/member.dart';
+import '../../../core/nutzer/members_provider.dart';
+import '../../../core/nutzer/member.dart';
 
 /// Mitglieder des Haushalts mit Farbe, Icon und Reihenfolge.
 class NutzerScreen extends ConsumerWidget {
