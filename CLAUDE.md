@@ -87,9 +87,10 @@ CI (`.github/workflows/ci.yml`) läuft bei Push auf `main` und bei PRs: `dart fo
 Feature-first. `lib/features/<name>/{presentation,application,data,domain}/`, nur anlegen, was gebraucht wird.
 
 - `lib/app/` – `MaterialApp.router`, Router (`AppRoute`, `routerProvider`, `authRedirect()`).
-- `lib/core/` – config (`Env`), l10n (`context.l10n`), network (`supabaseProvider`, `AppException`, `guard()`), storage (`preferencesProvider`), theme (`AppTheme`, `AppSpacing`, `AppRadius`).
+- `lib/core/` – config (`Env`), l10n (`context.l10n`), network (`supabaseProvider`, `AppException`, `guard()`), storage (`preferencesProvider`), household (`currentHouseholdProvider`), portal, theme (`AppTheme`, `AppSpacing`, `AppRadius`).
 - `lib/features/auth/` – Login (nur Anmelden, siehe Backend): `AuthRepository`, `loginControllerProvider`, `LoginScreen`. Vorlage für Formular + Async-Aktion.
 - `lib/features/settings/` – Theme-Modus, Sprache und eigene Designs, persistiert; Links ins Portal. Vorlage für Notifier mit Persistenz.
+- `lib/features/household/` – `HouseholdGate` vor den Board-Seiten.
 - `lib/features/start`, `uebersicht`, `kalender`, `gutscheine`, `nutzer` – Seiten der App, noch leer (Grundgerüst); Inhalt kommt je Issue über `new-feature`.
 - `test/` – spiegelt `lib/`. Einstieg `buildTestApp()` aus `test/test_app.dart`.
 

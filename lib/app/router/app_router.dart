@@ -6,6 +6,7 @@ import '../../core/config/env.dart';
 import '../../features/auth/application/auth_provider.dart';
 import '../../features/auth/presentation/login_screen.dart';
 import '../../features/gutscheine/presentation/gutscheine_screen.dart';
+import '../../features/household/presentation/household_gate.dart';
 import '../../features/kalender/presentation/kalender_screen.dart';
 import '../../features/not_found/presentation/not_found_screen.dart';
 import '../../features/nutzer/presentation/nutzer_screen.dart';
@@ -56,34 +57,39 @@ final routerProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: AppRoute.home.path,
         name: AppRoute.home.name,
-        builder: (context, state) => const StartScreen(),
+        builder: (context, state) => const HouseholdGate(child: StartScreen()),
         routes: [
           GoRoute(
             path: AppRoute.uebersicht.segment,
             name: AppRoute.uebersicht.name,
-            builder: (context, state) => const UebersichtScreen(),
+            builder: (context, state) =>
+                const HouseholdGate(child: UebersichtScreen()),
             routes: [
               GoRoute(
                 path: AppRoute.statistik.segment,
                 name: AppRoute.statistik.name,
-                builder: (context, state) => const StatistikScreen(),
+                builder: (context, state) =>
+                    const HouseholdGate(child: StatistikScreen()),
               ),
               GoRoute(
                 path: AppRoute.gutscheine.segment,
                 name: AppRoute.gutscheine.name,
-                builder: (context, state) => const GutscheineScreen(),
+                builder: (context, state) =>
+                    const HouseholdGate(child: GutscheineScreen()),
               ),
               GoRoute(
                 path: AppRoute.nutzer.segment,
                 name: AppRoute.nutzer.name,
-                builder: (context, state) => const NutzerScreen(),
+                builder: (context, state) =>
+                    const HouseholdGate(child: NutzerScreen()),
               ),
             ],
           ),
           GoRoute(
             path: AppRoute.kalender.segment,
             name: AppRoute.kalender.name,
-            builder: (context, state) => const KalenderScreen(),
+            builder: (context, state) =>
+                const HouseholdGate(child: KalenderScreen()),
           ),
           // Unterroute: erscheint als '/settings', hat Zurück-Pfeil zu Home.
           GoRoute(

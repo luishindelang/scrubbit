@@ -2,7 +2,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:url_launcher/url_launcher.dart';
 
-import '../../../core/config/env.dart';
+import '../config/env.dart';
 
 /// Seiten im Auth-Portal, die die App öffnet, statt sie selbst zu bauen.
 enum PortalPage {
