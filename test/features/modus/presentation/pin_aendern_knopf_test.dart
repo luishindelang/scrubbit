@@ -20,6 +20,8 @@ class FakePinAendernRepository implements PinAendernRepository {
   AppException? sendeFehler;
   AppException? aendernFehler;
   int gesendet = 0;
+  bool owner = true;
+  final zurueckgesetzt = <(String, String)>[];
   final codes = <String>[];
   final geaendert = <(String, String, String)>[];
 
@@ -36,6 +38,15 @@ class FakePinAendernRepository implements PinAendernRepository {
   Future<bool> pruefeCode(String code) async {
     codes.add(code);
     return code == '123456';
+  }
+
+  @override
+  Future<bool> istOwner(String householdId) async => owner;
+
+  @override
+  Future<void> zuruecksetzen(String householdId, String neuePin) async {
+    if (aendernFehler case final e?) throw e;
+    zurueckgesetzt.add((householdId, neuePin));
   }
 
   @override

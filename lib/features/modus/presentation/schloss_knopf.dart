@@ -5,8 +5,10 @@ import '../../../core/household/household_providers.dart';
 import '../../../core/l10n/l10n.dart';
 import '../../../core/modus/modus_provider.dart';
 import '../../../core/network/network.dart';
+import '../data/pin_aendern_repository.dart';
 import '../data/pin_repository.dart';
 import 'pin_dialog.dart';
+import 'pin_vergessen.dart';
 
 /// Schloss in der AppBar: startet den Kinder-Modus oder entsperrt ihn.
 class SchlossKnopf extends ConsumerStatefulWidget {
@@ -40,17 +42,49 @@ class _SchlossKnopfState extends ConsumerState<SchlossKnopf> {
     }
   }
 
-  Future<bool> _zeigeDialog(String householdId, {required bool neu}) async {
+  Future<bool> _zeigeDialog(
+    String householdId, {
+    required bool neu,
+    Future<void> Function()? vergessen,
+  }) async {
     final ok = await showDialog<bool>(
       context: context,
-      builder: (_) => PinDialog(householdId: householdId, neu: neu),
+      builder: (_) =>
+          PinDialog(householdId: householdId, neu: neu, vergessen: vergessen),
     );
     return ok ?? false;
   }
 
   Future<void> _entsperren(String householdId) async {
     final modus = ref.read(modusProvider.notifier);
-    if (await _zeigeDialog(householdId, neu: false)) await modus.entsperren();
+    // Vorab lesen: Der Knopf kann abgebaut sein, wenn man aus der Mail-App
+    // zurückkommt.
+    final l10n = context.l10n;
+    final messenger = ScaffoldMessenger.of(context);
+    final navigator = Navigator.of(context, rootNavigator: true);
+    // Erst bei Bedarf lesen; `ref` ginge nach dem Abbau nicht mehr.
+    final container = ProviderScope.containerOf(context);
+    PinAendernRepository repository() =>
+        container.read(pinAendernRepositoryProvider);
+    var vergessen = false;
+    final ok = await _zeigeDialog(
+      householdId,
+      neu: false,
+      vergessen: () async {
+        await sendeResetCode(repository(), householdId, l10n);
+        vergessen = true;
+      },
+    );
+    if (ok) return modus.entsperren();
+    if (!vergessen || !navigator.mounted) return;
+    final neu = await pinNachCode(
+      navigator,
+      householdId,
+      (pin) => repository().zuruecksetzen(householdId, pin),
+    );
+    if (!neu) return;
+    await modus.entsperren();
+    messenger.showSnackBar(SnackBar(content: Text(l10n.pinGeaendert)));
   }
 
   @override
