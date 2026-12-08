@@ -94,6 +94,18 @@ void main() {
     expect(repository.geprueft, [('a', '')]);
   });
 
+  // Die AppBar kann die Farbe gefüllter Knöpfe überschreiben.
+  testWidgets('geschlossenes Schloss ist auf seiner Fläche lesbar', (
+    tester,
+  ) async {
+    await pumpStart(tester, FakePinRepository(pin: '1234'));
+    await tippe(tester, offen);
+
+    final icon = tester.element(find.byIcon(Icons.lock_rounded));
+
+    expect(IconTheme.of(icon).color, Theme.of(icon).colorScheme.onPrimary);
+  });
+
   testWidgets('Haken ist erst ab 4 Ziffern aktiv', (tester) async {
     await oeffneEntsperrDialog(tester, FakePinRepository(pin: '1234'));
 
