@@ -19,6 +19,7 @@ class ScrubbitKalender extends StatefulWidget {
     this.heute,
     this.ersterTag,
     this.blaettern = true,
+    this.zeitspanne = true,
     this.zeilenEnde,
   });
 
@@ -29,6 +30,8 @@ class ScrubbitKalender extends StatefulWidget {
   /// Frühere Tage sind gesperrt; null = alles wählbar.
   final DateTime? ersterTag;
   final bool blaettern;
+
+  final bool zeitspanne;
   final Widget? zeilenEnde;
 
   @override
@@ -199,15 +202,16 @@ class _ScrubbitKalenderState extends State<ScrubbitKalender> {
                     gewaehlt: widget.auswahl.verknuepfung,
                     onGewaehlt: (wert) => _melde(verknuepfung: wert),
                   ),
-                  FilterChip(
-                    avatar: const Icon(Icons.date_range_rounded),
-                    label: Text(l10n.kalenderZeitspanne),
-                    selected: _zeitspanne,
-                    onSelected: (an) => setState(() {
-                      _zeitspanne = an;
-                      _anfang = null;
-                    }),
-                  ),
+                  if (widget.zeitspanne)
+                    FilterChip(
+                      avatar: const Icon(Icons.date_range_rounded),
+                      label: Text(l10n.kalenderZeitspanne),
+                      selected: _zeitspanne,
+                      onSelected: (an) => setState(() {
+                        _zeitspanne = an;
+                        _anfang = null;
+                      }),
+                    ),
                 ],
               ),
             ),

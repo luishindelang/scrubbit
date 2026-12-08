@@ -253,6 +253,26 @@ void main() {
     expect(find.byIcon(Icons.chevron_right_rounded), findsNothing);
   });
 
+  testWidgets('mit zeitspanne false gibt es keinen Zeitspanne-Chip', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      app(
+        SingleChildScrollView(
+          child: ScrubbitKalender(
+            auswahl: const DatumsAuswahl(),
+            heute: dez(8),
+            zeitspanne: false,
+            onGeaendert: (_) {},
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.widgetWithText(FilterChip, 'Zeitspanne'), findsNothing);
+  });
+
   testWidgets('X gibt null zurück', (tester) async {
     final ergebnisse = await oeffne(
       tester,
