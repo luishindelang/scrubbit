@@ -7,6 +7,11 @@ Color? parseHexColor(String input) {
   return Color(0xFF000000 | int.parse(hex, radix: 16));
 }
 
+/// Schrift auf einer Farbe aus Daten; die ist in Hell und Dunkel gleich.
+Color onDataColor(Color background) => background.computeLuminance() > 0.18
+    ? const Color(0xFF000000)
+    : const Color(0xFFFFFFFF);
+
 String toHexColor(Color color) => (color.toARGB32() & 0xFFFFFF)
     .toRadixString(16)
     .padLeft(6, '0')
