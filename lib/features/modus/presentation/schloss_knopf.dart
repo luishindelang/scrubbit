@@ -96,6 +96,9 @@ class _SchlossKnopfState extends ConsumerState<SchlossKnopf> {
 
     if (ref.watch(modusProvider) == Modus.kind) {
       return IconButton.filled(
+        // Ausnahme von „Styling ins Theme“: In der AppBar übermalt die
+        // Icon-Farbe der Leiste die Vordergrundfarbe gefüllter Knöpfe.
+        style: IconButton.styleFrom(foregroundColor: colors.onPrimary),
         icon: const Icon(Icons.lock_rounded),
         tooltip: l10n.modusEntsperren,
         onPressed: aktiv ? () => _entsperren(id) : null,
