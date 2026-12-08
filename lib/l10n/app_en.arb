@@ -186,5 +186,29 @@
         "type": "int"
       }
     }
-  }
+  },
+  "aufgabeNeu": "New task",
+  "aufgabeEmoji": "Emoji",
+  "aufgabeName": "Name",
+  "aufgabeWichtigSchalter": "Important",
+  "aufgabeWann": "When",
+  "aufgabeUhrzeit": "Time",
+  "aufgabeKategorie": "Category",
+  "aufgabeNotizFeld": "Note",
+  "aufgabeHeute": "Today",
+  "aufgabeMorgen": "Tomorrow",
+  "aufgabeWoche": "This week",
+  "aufgabeMonat": "This month",
+  "aufgabeDatum": "Date",
+  "aufgabeVon": "From",
+  "aufgabeBis": "To",
+  "aufgabeKeineUhrzeit": "None",
+  "aufgabeUhrzeitFehler": "“To” must be after “From”.",
+  "aufgabePunkteFeld": "Points",
+  "aufgabeWenigerPunkte": "fewer points",
+  "aufgabeMehrPunkte": "more points",
+  "aufgabeWer": "Who",
+  "aufgabeAlle": "Everyone",
+  "aufgabeAlleMuessen": "Every selected person has to take part",
+  "aufgabeSpeichern": "Save"
 }
