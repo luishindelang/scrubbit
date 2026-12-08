@@ -169,6 +169,24 @@ void main() {
     expect(find.byIcon(Icons.chevron_right_rounded), findsNothing);
   });
 
+  testWidgets('das Zeichen sitzt mittig im Personen-Kreis', (tester) async {
+    await oeffne(tester, FakeAufgabenRepository());
+    final kreis = find.descendant(
+      of: filter('Cem'),
+      matching: find.byType(CircleAvatar),
+    );
+    await tester.ensureVisible(kreis);
+    await tester.pumpAndSettle();
+
+    final aussen = tester.getRect(kreis);
+    final zeichen = tester.getRect(
+      find.descendant(of: kreis, matching: find.text('C')),
+    );
+    expect((zeichen.center - aussen.center).distance, lessThan(1));
+    expect(zeichen.height, lessThan(aussen.height));
+    expect(zeichen.width, lessThan(aussen.width));
+  });
+
   testWidgets('speichert Standardwerte und schließt das Formular', (
     tester,
   ) async {

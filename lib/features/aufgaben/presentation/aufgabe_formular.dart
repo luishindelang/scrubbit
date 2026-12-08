@@ -490,7 +490,11 @@ class _AufgabeFormularState extends ConsumerState<AufgabeFormular> {
     return CircleAvatar(
       backgroundColor: farbe,
       foregroundColor: onDataColor(farbe),
-      child: Text(m.zeichen),
+      // Der Chip gibt weniger Platz als der Kreis will, darum mitskalieren.
+      child: Padding(
+        padding: const EdgeInsets.all(AppSpacing.xs),
+        child: FittedBox(child: Text(m.zeichen)),
+      ),
     );
   }
 
