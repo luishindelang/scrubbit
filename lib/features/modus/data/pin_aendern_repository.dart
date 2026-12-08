@@ -30,6 +30,21 @@ class PinAendernRepository {
     }
   });
 
+  /// Nur Owner dürfen eine vergessene PIN zurücksetzen.
+  Future<bool> istOwner(String householdId) => guard(
+    () => _client.rpc<bool>('is_household_owner', params: {'hid': householdId}),
+  );
+
+  /// Ohne alte PIN; die DB verlangt dafür einen frisch geprüften Mail-Code.
+  Future<void> zuruecksetzen(String householdId, String neuePin) => guard(
+    () => _client
+        .schema('scrubbit')
+        .rpc<void>(
+          'eltern_pin_zuruecksetzen',
+          params: {'p_household_id': householdId, 'p_neue_pin': neuePin},
+        ),
+  );
+
   Future<void> aendern(String householdId, String altePin, String neuePin) =>
       guard(
         () => _client

@@ -16,6 +16,7 @@ class PinDialog extends ConsumerStatefulWidget {
     this.titel,
     this.hinweis,
     this.aktion,
+    this.vergessen,
   });
 
   final String householdId;
@@ -23,6 +24,9 @@ class PinDialog extends ConsumerStatefulWidget {
   final String? titel;
   final String? hinweis;
   final Future<bool> Function(String pin)? aktion;
+
+  /// Zeigt „PIN vergessen?“; klappt es, schließt der Dialog ohne `true`.
+  final Future<void> Function()? vergessen;
 
   @override
   ConsumerState<PinDialog> createState() => _PinDialogState();
@@ -68,6 +72,26 @@ class _PinDialogState extends ConsumerState<PinDialog> {
       _laeuft = false;
       _fehler = fehler;
       _pin = '';
+    });
+  }
+
+  Future<void> _vergessen() async {
+    final zuFrueh = context.l10n.pinCodeZuFrueh;
+    setState(() {
+      _laeuft = true;
+      _fehler = null;
+    });
+    String? fehler;
+    try {
+      await widget.vergessen!();
+    } on AppException catch (e) {
+      fehler = e is RateLimitException ? zuFrueh : e.message;
+    }
+    if (!mounted || !ModalRoute.of(context)!.isCurrent) return;
+    if (fehler == null) return Navigator.of(context).pop(false);
+    setState(() {
+      _laeuft = false;
+      _fehler = fehler;
     });
   }
 
@@ -175,6 +199,11 @@ class _PinDialogState extends ConsumerState<PinDialog> {
                         : _absenden,
                   ),
                 ]),
+                if (widget.vergessen != null)
+                  TextButton(
+                    onPressed: _laeuft ? null : _vergessen,
+                    child: Text(l10n.pinVergessen),
+                  ),
               ],
             ),
           ),

@@ -117,6 +117,8 @@
   "pinCodeNeuSenden": "Send again",
   "pinCodeZuFrueh": "Please wait a moment before requesting a new code.",
   "pinCodeFalsch": "Wrong or expired code",
+  "pinVergessen": "Forgot PIN?",
+  "pinVergessenNurOwner": "Only the household owner can reset the PIN.",
   "@pinCodeHint": {
     "placeholders": {
       "mail": {

@@ -7,8 +7,8 @@ import '../../../core/modus/modus_provider.dart';
 import '../../../core/network/network.dart';
 import '../data/pin_aendern_repository.dart';
 import '../data/pin_repository.dart';
-import 'pin_code_dialog.dart';
 import 'pin_dialog.dart';
+import 'pin_vergessen.dart';
 
 /// Ändert die Eltern-PIN: alte PIN, Code aus der Mail, neue PIN.
 class PinAendernKnopf extends ConsumerWidget {
@@ -28,14 +28,8 @@ class PinAendernKnopf extends ConsumerWidget {
     // Nicht am Knopf hängen: Beim Zurückkommen aus der Mail-App lädt die Seite
     // neu und baut ihn ab, der Ablauf soll trotzdem weitergehen.
     final navigator = Navigator.of(context, rootNavigator: true);
-    // Kein Schließen durch Danebentippen: Eine neue Mail geht erst nach 60 s.
-    Future<bool> zeige(Widget dialog) async =>
-        await showDialog<bool>(
-          context: navigator.context,
-          barrierDismissible: false,
-          builder: (_) => dialog,
-        ) ??
-        false;
+    Future<bool> zeige(Widget dialog) => zeigeFestenDialog(navigator, dialog);
+    var vergessen = false;
 
     final geprueft = await zeige(
       PinDialog(
@@ -51,20 +45,29 @@ class PinAendernKnopf extends ConsumerWidget {
           altePin = pin;
           return true;
         },
-      ),
-    );
-    if (!geprueft || !navigator.mounted) return;
-    if (!await zeige(const PinCodeDialog()) || !navigator.mounted) return;
-    final geaendert = await zeige(
-      PinDialog(
-        householdId: householdId,
-        neu: true,
-        aktion: (pin) async {
-          await repository.aendern(householdId, altePin, pin);
-          return true;
+        vergessen: () async {
+          await sendeResetCode(repository, householdId, l10n);
+          vergessen = true;
         },
       ),
     );
+    if (!navigator.mounted) return;
+    final bool geaendert;
+    if (vergessen) {
+      geaendert = await pinNachCode(
+        navigator,
+        householdId,
+        (pin) => repository.zuruecksetzen(householdId, pin),
+      );
+    } else if (geprueft) {
+      geaendert = await pinNachCode(
+        navigator,
+        householdId,
+        (pin) => repository.aendern(householdId, altePin, pin),
+      );
+    } else {
+      return;
+    }
     if (!geaendert) return;
     messenger.showSnackBar(SnackBar(content: Text(l10n.pinGeaendert)));
   }
