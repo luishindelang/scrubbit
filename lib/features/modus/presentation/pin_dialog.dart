@@ -37,6 +37,7 @@ class _PinDialogState extends ConsumerState<PinDialog> {
 
   Future<void> _absenden() async {
     final falsch = context.l10n.pinFalsch;
+    final zuFrueh = context.l10n.pinCodeZuFrueh;
     setState(() {
       _laeuft = true;
       _fehler = null;
@@ -58,7 +59,7 @@ class _PinDialogState extends ConsumerState<PinDialog> {
         if (!ok) fehler = falsch;
       }
     } on AppException catch (e) {
-      fehler = e.message;
+      fehler = e is RateLimitException ? zuFrueh : e.message;
     }
     // Während des Aufrufs abgebrochen: nicht die Seite darunter schließen.
     if (!mounted || !ModalRoute.of(context)!.isCurrent) return;

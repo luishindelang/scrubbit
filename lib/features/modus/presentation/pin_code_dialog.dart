@@ -29,11 +29,12 @@ class _PinCodeDialogState extends ConsumerState<PinCodeDialog> {
       _laeuft = true;
       _fehler = null;
     });
+    final zuFrueh = context.l10n.pinCodeZuFrueh;
     String? fehler;
     try {
       fehler = await aktion();
     } on AppException catch (e) {
-      fehler = e.message;
+      fehler = e is RateLimitException ? zuFrueh : e.message;
     }
     if (!mounted) return;
     setState(() {

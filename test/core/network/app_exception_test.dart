@@ -16,6 +16,15 @@ void main() {
       expect(e.message, 'Falsches Passwort');
     });
 
+    test('Mail-Rate-Limit von Auth wird RateLimitException', () {
+      for (final error in const [
+        AuthApiException('wait', statusCode: '429'),
+        AuthApiException('wait', code: 'over_email_send_rate_limit'),
+      ]) {
+        expect(mapException(error), isA<RateLimitException>());
+      }
+    });
+
     test('Postgrest PGRST116 wird NotFound', () {
       final e = mapException(
         const PostgrestException(message: 'no rows', code: 'PGRST116'),

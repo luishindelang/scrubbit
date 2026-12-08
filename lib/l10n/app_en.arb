@@ -115,6 +115,7 @@
   "pinCodeTitle": "Code from the email",
   "pinCodeHint": "Sent to {mail}",
   "pinCodeNeuSenden": "Send again",
+  "pinCodeZuFrueh": "Please wait a moment before requesting a new code.",
   "pinCodeFalsch": "Wrong or expired code",
   "@pinCodeHint": {
     "placeholders": {

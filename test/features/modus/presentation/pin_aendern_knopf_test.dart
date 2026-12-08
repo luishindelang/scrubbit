@@ -219,6 +219,19 @@ void main() {
     expect(repository.gesendet, 0);
   });
 
+  testWidgets('Rate-Limit beim ersten Senden zeigt die Meldung', (
+    tester,
+  ) async {
+    repository.sendeFehler = const RateLimitException();
+
+    await bisCodeDialog(tester);
+
+    expect(
+      find.text('Bitte warte kurz, bevor du einen neuen Code anforderst.'),
+      findsOneWidget,
+    );
+  });
+
   testWidgets('Fehler beim Senden bleibt im ersten Dialog', (tester) async {
     repository.sendeFehler = const ServerException('Mail kaputt');
 
@@ -249,6 +262,18 @@ void main() {
 
     expect(repository.gesendet, 2);
     expect(codeDialog, findsOneWidget);
+  });
+
+  testWidgets('Neu senden zu früh zeigt eine deutsche Meldung', (tester) async {
+    await bisCodeDialog(tester);
+    repository.sendeFehler = const RateLimitException();
+
+    await tippe(tester, find.text('Neu senden'));
+
+    expect(
+      find.text('Bitte warte kurz, bevor du einen neuen Code anforderst.'),
+      findsOneWidget,
+    );
   });
 
   testWidgets('falscher Code bleibt im Dialog und ändert nichts', (
