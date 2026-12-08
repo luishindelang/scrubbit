@@ -18,6 +18,7 @@ class ScrubbitKalender extends StatefulWidget {
     required this.onGeaendert,
     this.heute,
     this.ersterTag,
+    this.blaettern = true,
     this.zeilenEnde,
   });
 
@@ -27,6 +28,7 @@ class ScrubbitKalender extends StatefulWidget {
 
   /// Frühere Tage sind gesperrt; null = alles wählbar.
   final DateTime? ersterTag;
+  final bool blaettern;
   final Widget? zeilenEnde;
 
   @override
@@ -141,13 +143,15 @@ class _ScrubbitKalenderState extends State<ScrubbitKalender> {
                 style: text.titleMedium,
               ),
             ),
-            _pfeil(
-              Icons.chevron_left_rounded,
-              material.previousMonthTooltip,
-              -1,
-            ),
-            const SizedBox(width: AppSpacing.sm),
-            _pfeil(Icons.chevron_right_rounded, material.nextMonthTooltip, 1),
+            if (widget.blaettern) ...[
+              _pfeil(
+                Icons.chevron_left_rounded,
+                material.previousMonthTooltip,
+                -1,
+              ),
+              const SizedBox(width: AppSpacing.sm),
+              _pfeil(Icons.chevron_right_rounded, material.nextMonthTooltip, 1),
+            ],
           ],
         ),
         const SizedBox(height: AppSpacing.sm),

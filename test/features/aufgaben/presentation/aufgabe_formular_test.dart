@@ -161,6 +161,14 @@ void main() {
     );
   });
 
+  testWidgets('Diesen Monat blättert nicht in andere Monate', (tester) async {
+    await oeffne(tester, FakeAufgabenRepository());
+    await tippe(tester, key('pille-wann'));
+    await tippe(tester, wahl('Diesen Monat'));
+
+    expect(find.byIcon(Icons.chevron_right_rounded), findsNothing);
+  });
+
   testWidgets('speichert Standardwerte und schließt das Formular', (
     tester,
   ) async {

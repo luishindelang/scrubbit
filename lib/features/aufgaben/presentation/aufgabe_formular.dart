@@ -237,7 +237,13 @@ class _AufgabeFormularState extends ConsumerState<AufgabeFormular> {
               );
             }),
           ],
-          decoration: InputDecoration(labelText: l10n.aufgabeEmoji),
+          // Ein Text-Label würde in dem schmalen Feld abgeschnitten.
+          decoration: InputDecoration(
+            hint: Icon(
+              Icons.add_reaction_outlined,
+              semanticLabel: l10n.aufgabeEmoji,
+            ),
+          ),
           onChanged: (_) => setState(() {}),
         ),
       ),
@@ -373,6 +379,7 @@ class _AufgabeFormularState extends ConsumerState<AufgabeFormular> {
           ScrubbitKalender(
             heute: heute,
             ersterTag: heute,
+            blaettern: false,
             auswahl: _monat,
             onGeaendert: (neu) => setState(() => _monat = neu),
           ),
@@ -477,6 +484,16 @@ class _AufgabeFormularState extends ConsumerState<AufgabeFormular> {
     ],
   );
 
+  Widget _avatar(Member m) {
+    final farbe =
+        parseHexColor(m.farbe) ?? Theme.of(context).colorScheme.primary;
+    return CircleAvatar(
+      backgroundColor: farbe,
+      foregroundColor: onDataColor(farbe),
+      child: Text(m.zeichen),
+    );
+  }
+
   List<Widget> _wer(AppLocalizations l10n) {
     final members = ref.watch(membersProvider);
     return [
@@ -491,7 +508,7 @@ class _AufgabeFormularState extends ConsumerState<AufgabeFormular> {
           ),
           for (final m in members.value ?? const <Member>[])
             FilterChip(
-              avatar: Text(m.zeichen),
+              avatar: _avatar(m),
               showCheckmark: false,
               label: Text(m.name),
               selected: _nutzer.contains(m.userId),
