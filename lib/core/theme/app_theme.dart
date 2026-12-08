@@ -96,7 +96,9 @@ abstract final class AppTheme {
     );
     // ThemeData kennt die Schriftgrößen erst nach `localize`; damit der
     // Schrift-Regler hier greifen kann, kommt die Geometrie gleich dazu.
-    final sized = base.textTheme.merge(Typography.englishLike2021);
+    // Andersherum gemergt: englishLike hat `inherit: false` und würde Farben
+    // und Schrift von `base` ersetzen.
+    final sized = Typography.englishLike2021.merge(base.textTheme);
     final templateText = sized.copyWith(
       headlineLarge: sized.headlineLarge?.copyWith(
         fontWeight: FontWeight.w600,
