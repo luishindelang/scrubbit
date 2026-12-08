@@ -126,6 +126,26 @@
       }
     }
   },
+  "kategorienTitle": "Kategorien",
+  "kategorienListe": "Deine Kategorien",
+  "kategorienNeuHint": "Neue Kategorie …",
+  "kategorienAnlegen": "Kategorie anlegen",
+  "kategorienEmojiNeu": "Emoji für neue Kategorie wählen",
+  "kategorienEmoji": "Emoji ändern",
+  "kategorienLoeschen": "Kategorie löschen",
+  "kategorienLoeschenTitle": "„{name}“ löschen?",
+  "@kategorienLoeschenTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "kategorienLoeschenText": "Aktuelle und künftige Aufgaben verlieren die Kategorie.",
+  "kategorienAuchErledigte": "Auch bei erledigten Aufgaben entfernen",
+  "kategorienLoadError": "Kategorien konnten nicht geladen werden",
+  "commonClose": "Schließen",
+  "commonDone": "Fertig",
   "commonCancel": "Abbrechen",
   "loginTitle": "Anmelden",
   "emailLabel": "E-Mail",
