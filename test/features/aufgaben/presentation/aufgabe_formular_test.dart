@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:scrubbit/core/aufgaben/aufgabe.dart';
 import 'package:scrubbit/core/aufgaben/aufgaben_repository.dart';
+import 'package:scrubbit/core/datum/datums_auswahl.dart';
 import 'package:scrubbit/core/household/household_repository.dart';
 import 'package:scrubbit/core/kategorien/kategorien_repository.dart';
 import 'package:scrubbit/core/network/network.dart';
@@ -18,14 +19,16 @@ import '../../../test_app.dart';
 void main() {
   Future<void> oeffne(
     WidgetTester tester,
-    FakeAufgabenRepository repository,
-  ) async {
+    FakeAufgabenRepository repository, {
+    DateTime? heute,
+  }) async {
     tester.view.physicalSize = const Size(800, 2000);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
     await tester.pumpWidget(
       await buildTestApp(
         overrides: [
+          uhrProvider.overrideWithValue(() => heute ?? DateTime(2026, 12, 7)),
           householdRepositoryProvider.overrideWithValue(
             FakeHouseholdRepository([anna]),
           ),
@@ -122,6 +125,22 @@ void main() {
     expect(a.tage, hasLength(2));
   });
 
+  testWidgets('vergangene Wochentage sind gesperrt, heute nicht', (
+    tester,
+  ) async {
+    await oeffne(
+      tester,
+      FakeAufgabenRepository(),
+      heute: DateTime(2026, 12, 9), // Mittwoch
+    );
+    await tippe(tester, key('pille-wann'));
+    await tippe(tester, wahl('Diese Woche'));
+
+    bool waehlbar(String tag) =>
+        tester.widget<FilterChip>(filter(tag)).onSelected != null;
+    expect(['Mo', 'Di', 'Mi', 'So'].map(waehlbar), [false, false, true, true]);
+  });
+
   testWidgets('speichert Standardwerte und schließt das Formular', (
     tester,
   ) async {
@@ -132,7 +151,7 @@ void main() {
     await tippe(tester, speichern);
 
     final a = repository.angelegt.single;
-    final heute = DateUtils.dateOnly(DateTime.now());
+    final heute = DateTime(2026, 12, 7);
     expect(
       (a.householdId, a.emoji, a.titel, a.art, a.wann),
       ('a', '🧹', 'Fegen', Art.einmalig, Wann.heute),
@@ -154,8 +173,7 @@ void main() {
     final repository = FakeAufgabenRepository();
     await oeffne(tester, repository);
     await kopf(tester);
-    final jetzt = DateTime.now();
-    final tag = DateTime(jetzt.year, jetzt.month, 15);
+    final tag = DateTime(2026, 12, 15);
 
     await tippe(tester, key('pille-wann'));
     await tippe(tester, wahl('Datum'));

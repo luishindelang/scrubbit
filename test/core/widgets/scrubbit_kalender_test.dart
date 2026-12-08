@@ -29,6 +29,7 @@ void main() {
   Future<List<DatumsAuswahl>> zeigeKalender(
     WidgetTester tester, {
     DatumsAuswahl start = const DatumsAuswahl(),
+    int heute = 1,
   }) async {
     flaeche(tester, const Size(500, 1000));
     final meldungen = <DatumsAuswahl>[];
@@ -39,7 +40,7 @@ void main() {
           child: StatefulBuilder(
             builder: (context, setState) => ScrubbitKalender(
               auswahl: auswahl,
-              heute: dez(8),
+              heute: dez(heute),
               onGeaendert: (neu) {
                 meldungen.add(neu);
                 setState(() => auswahl = neu);
@@ -65,8 +66,9 @@ void main() {
       app(
         Builder(
           builder: (context) => TextButton(
-            onPressed: () async =>
-                ergebnisse.add(await waehleDatum(context, start: start)),
+            onPressed: () async => ergebnisse.add(
+              await waehleDatum(context, start: start, heute: dez(1)),
+            ),
             child: const Text('öffnen'),
           ),
         ),
@@ -220,6 +222,16 @@ void main() {
 
     expect(ergebnisse.single?.tage, {dez(10), dez(11)});
     expect(ergebnisse.single?.verknuepfung, Verknuepfung.und);
+  });
+
+  testWidgets('Tage vor heute sind nicht wählbar, heute schon', (tester) async {
+    final meldungen = await zeigeKalender(tester, heute: 8);
+
+    await tippeTag(tester, 7);
+    expect(meldungen, isEmpty);
+
+    await tippeTag(tester, 8);
+    expect(meldungen.last.tage, {dez(8)});
   });
 
   testWidgets('X gibt null zurück', (tester) async {

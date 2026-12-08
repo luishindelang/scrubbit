@@ -125,7 +125,7 @@ class _AufgabeFormularState extends ConsumerState<AufgabeFormular> {
             wann: _wann,
             tage: tageFuer(
               _wann!,
-              heute: DateTime.now(),
+              heute: ref.read(uhrProvider)(),
               wochentage: _wochentage,
               auswahl: _auswahl,
             ),
@@ -297,7 +297,7 @@ class _AufgabeFormularState extends ConsumerState<AufgabeFormular> {
     if (_wann == null) return l10n.aufgabeWann;
     if (_wann != Wann.datum || _eintraege == 0) return _wannNamen(l10n)[_wann]!;
     final format = MaterialLocalizations.of(context).formatShortMonthDay;
-    return tageFuer(Wann.datum, heute: DateTime.now(), auswahl: _datum)
+    return tageFuer(Wann.datum, heute: ref.read(uhrProvider)(), auswahl: _datum)
         .map(
           (t) => t.start == t.end
               ? format(t.start)
@@ -309,12 +309,17 @@ class _AufgabeFormularState extends ConsumerState<AufgabeFormular> {
   Future<void> _waehleWann(Wann wann) async {
     setState(() => _wann = wann);
     if (wann != Wann.datum) return;
-    final neu = await waehleDatum(context, start: _datum);
+    final neu = await waehleDatum(
+      context,
+      start: _datum,
+      heute: ref.read(uhrProvider)(),
+    );
     if (neu != null && mounted) setState(() => _datum = neu);
   }
 
   Widget _wannEditor(AppLocalizations l10n) {
     final locale = Localizations.localeOf(context).toString();
+    final heute = ref.read(uhrProvider)();
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       spacing: AppSpacing.sm,
@@ -343,9 +348,13 @@ class _AufgabeFormularState extends ConsumerState<AufgabeFormular> {
                     DateFormat('ccc', locale).format(DateTime(2024, 1, tag)),
                   ),
                   selected: _wochentage.contains(tag),
-                  onSelected: (an) => setState(
-                    () => an ? _wochentage.add(tag) : _wochentage.remove(tag),
-                  ),
+                  onSelected: tag < heute.weekday
+                      ? null
+                      : (an) => setState(
+                          () => an
+                              ? _wochentage.add(tag)
+                              : _wochentage.remove(tag),
+                        ),
                 ),
             ],
           ),
@@ -361,6 +370,7 @@ class _AufgabeFormularState extends ConsumerState<AufgabeFormular> {
         ],
         if (_wann == Wann.monat)
           ScrubbitKalender(
+            heute: heute,
             auswahl: _monat,
             onGeaendert: (neu) => setState(() => _monat = neu),
           ),
