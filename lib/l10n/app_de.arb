@@ -143,5 +143,17 @@
       }
     }
   },
-  "notFoundBackHome": "Zur Startseite"
+  "notFoundBackHome": "Zur Startseite",
+  "datumWaehlen": "Datum wählen",
+  "uebernehmen": "Übernehmen",
+  "kalenderUnd": "UND",
+  "kalenderOder": "ODER",
+  "kalenderZeitspanne": "Zeitspanne",
+  "kalenderHinweisOhneWahl": "Bitte UND oder ODER wählen (UND = jeder Tag/jede Spanne, ODER = einer davon)",
+  "kalenderHinweisTageUnd": "An jedem gewählten Tag erledigen",
+  "kalenderHinweisTageOder": "An einem der gewählten Tage erledigen",
+  "kalenderHinweisSpannenUnd": "In jeder Zeitspanne erledigen",
+  "kalenderHinweisSpannenOder": "In einer der Zeitspannen erledigen",
+  "kalenderHinweisAnfangEnde": "Anfang und Ende antippen, mehrere möglich",
+  "kalenderHinweisEnde": "jetzt den letzten Tag antippen"
 }

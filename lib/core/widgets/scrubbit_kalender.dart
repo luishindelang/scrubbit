@@ -1,0 +1,354 @@
+import 'package:flutter/material.dart';
+import 'package:intl/intl.dart';
+
+import '../datum/datums_auswahl.dart';
+import '../l10n/l10n.dart';
+import '../theme/theme.dart';
+import 'app_sheet.dart';
+import 'bild_knopf.dart';
+import 'segment_schalter.dart';
+
+const _kreis = 40.0;
+
+/// Monatskalender für mehrere Tage und Zeitspannen mit UND/ODER.
+class ScrubbitKalender extends StatefulWidget {
+  const ScrubbitKalender({
+    super.key,
+    required this.auswahl,
+    required this.onGeaendert,
+    this.heute,
+    this.zeilenEnde,
+  });
+
+  final DatumsAuswahl auswahl;
+  final ValueChanged<DatumsAuswahl> onGeaendert;
+  final DateTime? heute;
+  final Widget? zeilenEnde;
+
+  @override
+  State<ScrubbitKalender> createState() => _ScrubbitKalenderState();
+}
+
+class _ScrubbitKalenderState extends State<ScrubbitKalender> {
+  late final DateTime _heute = DateUtils.dateOnly(
+    widget.heute ?? DateTime.now(),
+  );
+  late DateTime _monat = _startMonat();
+  bool _zeitspanne = false;
+  DateTime? _anfang;
+
+  DateTime _startMonat() {
+    final gewaehlt = [
+      ...widget.auswahl.tage,
+      for (final spanne in widget.auswahl.spannen) spanne.start,
+    ]..sort();
+    return DateUtils.dateOnly(gewaehlt.firstOrNull ?? _heute).copyWith(day: 1);
+  }
+
+  void _melde({
+    Set<DateTime>? tage,
+    List<DateTimeRange>? spannen,
+    Verknuepfung? verknuepfung,
+  }) => widget.onGeaendert(
+    DatumsAuswahl(
+      tage: tage ?? widget.auswahl.tage,
+      spannen: spannen ?? widget.auswahl.spannen,
+      verknuepfung: verknuepfung ?? widget.auswahl.verknuepfung,
+    ),
+  );
+
+  bool _enthaelt(DateTimeRange s, DateTime tag) =>
+      !tag.isBefore(s.start) && !tag.isAfter(s.end);
+
+  void _tippe(DateTime tag) {
+    final DatumsAuswahl(:tage, :spannen) = widget.auswahl;
+    if (!_zeitspanne) {
+      _melde(
+        tage: tage.contains(tag) ? ({...tage}..remove(tag)) : {...tage, tag},
+      );
+      return;
+    }
+    final anfang = _anfang;
+    if (anfang != null) {
+      setState(() => _anfang = null);
+      _melde(
+        spannen: [
+          ...spannen,
+          tag.isBefore(anfang)
+              ? DateTimeRange(start: tag, end: anfang)
+              : DateTimeRange(start: anfang, end: tag),
+        ],
+      );
+    } else if (spannen.where((s) => _enthaelt(s, tag)).firstOrNull
+        case final spanne?) {
+      _melde(spannen: [...spannen]..remove(spanne));
+    } else {
+      setState(() => _anfang = tag);
+    }
+  }
+
+  String _hinweis(AppLocalizations l10n) {
+    final verknuepfung = widget.auswahl.verknuepfung;
+    if (verknuepfung == null) return l10n.kalenderHinweisOhneWahl;
+    final und = verknuepfung == Verknuepfung.und;
+    if (!_zeitspanne) {
+      return und ? l10n.kalenderHinweisTageUnd : l10n.kalenderHinweisTageOder;
+    }
+    final art = und
+        ? l10n.kalenderHinweisSpannenUnd
+        : l10n.kalenderHinweisSpannenOder;
+    final zusatz = _anfang == null
+        ? l10n.kalenderHinweisAnfangEnde
+        : l10n.kalenderHinweisEnde;
+    return '$art · $zusatz';
+  }
+
+  Widget _pfeil(IconData icon, String tooltip, int schritt) => IconButton(
+    style: IconButton.styleFrom(
+      backgroundColor: Theme.of(context).colorScheme.surfaceContainerHigh,
+    ),
+    tooltip: tooltip,
+    icon: Icon(icon),
+    onPressed: () => setState(
+      () => _monat = DateUtils.addMonthsToMonthDate(_monat, schritt),
+    ),
+  );
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final material = MaterialLocalizations.of(context);
+    final locale = Localizations.localeOf(context).toString();
+    final text = Theme.of(context).textTheme;
+    final leise = Theme.of(context).colorScheme.onSurfaceVariant;
+    // Montag zuerst: so viele leere Felder stehen vor dem Ersten.
+    final versatz = _monat.weekday - DateTime.monday;
+    final laenge = DateUtils.getDaysInMonth(_monat.year, _monat.month);
+
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Row(
+          children: [
+            Expanded(
+              child: Text(
+                DateFormat.yMMMM(locale).format(_monat),
+                style: text.titleMedium,
+              ),
+            ),
+            _pfeil(
+              Icons.chevron_left_rounded,
+              material.previousMonthTooltip,
+              -1,
+            ),
+            const SizedBox(width: AppSpacing.sm),
+            _pfeil(Icons.chevron_right_rounded, material.nextMonthTooltip, 1),
+          ],
+        ),
+        const SizedBox(height: AppSpacing.sm),
+        Row(
+          children: [
+            // 2024 beginnt mit einem Montag.
+            for (var i = 1; i <= 7; i++)
+              Expanded(
+                child: Text(
+                  DateFormat('ccc', locale).format(DateTime(2024, 1, i)),
+                  textAlign: TextAlign.center,
+                  style: text.labelSmall?.copyWith(color: leise),
+                ),
+              ),
+          ],
+        ),
+        for (var woche = 0; woche * 7 < versatz + laenge; woche++)
+          Row(
+            children: [
+              for (var i = woche * 7; i < woche * 7 + 7; i++)
+                Expanded(
+                  child: i < versatz || i >= versatz + laenge
+                      ? const SizedBox()
+                      : _tag(
+                          DateTime(_monat.year, _monat.month, i - versatz + 1),
+                          laenge,
+                        ),
+                ),
+            ],
+          ),
+        const Divider(),
+        Row(
+          children: [
+            Expanded(
+              child: Wrap(
+                spacing: AppSpacing.sm,
+                crossAxisAlignment: WrapCrossAlignment.center,
+                children: [
+                  SegmentSchalter<Verknuepfung>(
+                    klein: true,
+                    optionen: {
+                      Verknuepfung.und: l10n.kalenderUnd,
+                      Verknuepfung.oder: l10n.kalenderOder,
+                    },
+                    gewaehlt: widget.auswahl.verknuepfung,
+                    onGewaehlt: (wert) => _melde(verknuepfung: wert),
+                  ),
+                  FilterChip(
+                    avatar: const Icon(Icons.date_range_rounded),
+                    label: Text(l10n.kalenderZeitspanne),
+                    selected: _zeitspanne,
+                    onSelected: (an) => setState(() {
+                      _zeitspanne = an;
+                      _anfang = null;
+                    }),
+                  ),
+                ],
+              ),
+            ),
+            ?widget.zeilenEnde,
+          ],
+        ),
+        const SizedBox(height: AppSpacing.sm),
+        Semantics(
+          liveRegion: true,
+          child: Text(_hinweis(l10n), style: text.bodySmall),
+        ),
+      ],
+    );
+  }
+
+  Widget _tag(DateTime tag, int monatsLaenge) {
+    final scheme = Theme.of(context).colorScheme;
+    // Alle Treffer, weil sich Spannen überlappen dürfen.
+    final spannen = widget.auswahl.spannen.where((s) => _enthaelt(s, tag));
+    final gewaehlt =
+        widget.auswahl.tage.contains(tag) ||
+        tag == _anfang ||
+        spannen.any((s) => tag == s.start || tag == s.end);
+    final heute = tag == _heute;
+    const rund = Radius.circular(AppRadius.full);
+    final material = MaterialLocalizations.of(context);
+    final datum = material.formatFullDate(tag);
+
+    return Semantics(
+      key: ValueKey(tag),
+      button: true,
+      selected: gewaehlt || spannen.isNotEmpty,
+      label: heute ? '$datum, ${material.currentDateLabel}' : datum,
+      excludeSemantics: true,
+      onTap: () => _tippe(tag),
+      child: InkWell(
+        customBorder: const CircleBorder(),
+        onTap: () => _tippe(tag),
+        child: SizedBox(
+          height: kMinInteractiveDimension,
+          child: Stack(
+            alignment: Alignment.center,
+            children: [
+              if (spannen.isNotEmpty)
+                Container(
+                  height: _kreis,
+                  decoration: BoxDecoration(
+                    color: scheme.secondaryContainer,
+                    borderRadius: BorderRadius.horizontal(
+                      left:
+                          spannen.every((s) => tag == s.start) ||
+                              tag.weekday == DateTime.monday ||
+                              tag.day == 1
+                          ? rund
+                          : Radius.zero,
+                      right:
+                          spannen.every((s) => tag == s.end) ||
+                              tag.weekday == DateTime.sunday ||
+                              tag.day == monatsLaenge
+                          ? rund
+                          : Radius.zero,
+                    ),
+                  ),
+                ),
+              Container(
+                width: _kreis,
+                height: _kreis,
+                alignment: Alignment.center,
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  color: gewaehlt
+                      ? scheme.primary
+                      : heute
+                      ? scheme.secondaryContainer
+                      : null,
+                  border: heute
+                      ? Border.all(color: scheme.secondary, width: 2)
+                      : null,
+                ),
+                child: Text(
+                  '${tag.day}',
+                  style: TextStyle(
+                    color: gewaehlt
+                        ? scheme.onPrimary
+                        : heute
+                        ? scheme.primary
+                        : null,
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Großer Kalender als Dialog oder Sheet; null heißt abgebrochen.
+Future<DatumsAuswahl?> waehleDatum(
+  BuildContext context, {
+  DatumsAuswahl start = const DatumsAuswahl(),
+}) {
+  var auswahl = start;
+  Widget inhalt(BuildContext context) => Padding(
+    padding: const EdgeInsets.all(AppSpacing.md),
+    child: StatefulBuilder(
+      builder: (context, setState) => Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Row(
+            children: [
+              Expanded(
+                child: Text(
+                  context.l10n.datumWaehlen,
+                  style: Theme.of(context).textTheme.titleLarge,
+                ),
+              ),
+              const CloseButton(),
+            ],
+          ),
+          ScrubbitKalender(
+            auswahl: auswahl,
+            onGeaendert: (neu) => setState(() => auswahl = neu),
+            zeilenEnde: BildKnopf(
+              bild: 'assets/knoepfe/done-haken.png',
+              bildAus: 'assets/knoepfe/done-haken-inaktiv.png',
+              label: context.l10n.uebernehmen,
+              onTap: auswahl.vollstaendig
+                  ? () => Navigator.pop(context, auswahl)
+                  : null,
+            ),
+          ),
+        ],
+      ),
+    ),
+  );
+
+  if (MediaQuery.sizeOf(context).width < AppSpacing.contentMaxWidth) {
+    return showAppSheet(context, builder: inhalt);
+  }
+  return showDialog(
+    context: context,
+    builder: (context) => Dialog(
+      alignment: Alignment.centerRight,
+      child: SizedBox(
+        width: 520,
+        child: SingleChildScrollView(child: inhalt(context)),
+      ),
+    ),
+  );
+}

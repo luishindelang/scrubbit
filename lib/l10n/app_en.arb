@@ -143,5 +143,17 @@
       }
     }
   },
-  "notFoundBackHome": "Back to home"
+  "notFoundBackHome": "Back to home",
+  "datumWaehlen": "Choose date",
+  "uebernehmen": "Apply",
+  "kalenderUnd": "AND",
+  "kalenderOder": "OR",
+  "kalenderZeitspanne": "Date range",
+  "kalenderHinweisOhneWahl": "Please choose AND or OR (AND = every day/range, OR = one of them)",
+  "kalenderHinweisTageUnd": "Do on every selected day",
+  "kalenderHinweisTageOder": "Do on one of the selected days",
+  "kalenderHinweisSpannenUnd": "Do in every date range",
+  "kalenderHinweisSpannenOder": "Do in one of the date ranges",
+  "kalenderHinweisAnfangEnde": "tap start and end, several possible",
+  "kalenderHinweisEnde": "now tap the last day"
 }
