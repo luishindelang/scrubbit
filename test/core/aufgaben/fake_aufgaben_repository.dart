@@ -5,7 +5,7 @@ import 'package:scrubbit/core/network/network.dart';
 class FakeAufgabenRepository implements AufgabenRepository {
   FakeAufgabenRepository({this.error, this.vorlagenListe = const []});
 
-  /// Wird beim Anlegen geworfen.
+  /// Wird beim Anlegen, Ändern und Löschen geworfen.
   final AppException? error;
 
   /// Antwort von [vorlagen], egal welche Suche.
@@ -20,10 +20,25 @@ class FakeAufgabenRepository implements AufgabenRepository {
     return vorlagenListe;
   }
 
+  final geaendert = <Aufgabe>[];
+  final geloescht = <String>[];
+
   @override
   Future<void> anlegen(Aufgabe aufgabe) async {
     if (error case final e?) throw e;
     angelegt.add(aufgabe);
+  }
+
+  @override
+  Future<void> aendern(Aufgabe aufgabe) async {
+    if (error case final e?) throw e;
+    geaendert.add(aufgabe);
+  }
+
+  @override
+  Future<void> loeschen(String id) async {
+    if (error case final e?) throw e;
+    geloescht.add(id);
   }
 
   @override

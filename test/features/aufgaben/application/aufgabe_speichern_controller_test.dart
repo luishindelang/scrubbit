@@ -48,4 +48,80 @@ void main() {
     expect(ok, isFalse);
     expect(c.read(aufgabeSpeichernProvider).error, fehler);
   });
+
+  test('speichern mit id ruft aendern statt anlegen', () async {
+    final repository = FakeAufgabenRepository();
+    final c = container(repository);
+    const bestehend = Aufgabe(
+      id: 'x1',
+      householdId: 'a',
+      emoji: '🧹',
+      titel: 'Fegen',
+      art: Art.einmalig,
+    );
+
+    final ok = await c
+        .read(aufgabeSpeichernProvider.notifier)
+        .speichern(bestehend);
+
+    expect(ok, isTrue);
+    expect(repository.geaendert, [bestehend]);
+    expect(repository.angelegt, isEmpty);
+  });
+
+  test('speichern ohne id ruft anlegen statt aendern', () async {
+    final repository = FakeAufgabenRepository();
+    final c = container(repository);
+
+    await c.read(aufgabeSpeichernProvider.notifier).speichern(aufgabe);
+
+    expect(repository.angelegt, [aufgabe]);
+    expect(repository.geaendert, isEmpty);
+  });
+
+  test(
+    'speichern mit id und Fehler setzt AsyncError und liefert false',
+    () async {
+      const fehler = NetworkException('Kaputt');
+      final c = container(FakeAufgabenRepository(error: fehler));
+
+      final ok = await c
+          .read(aufgabeSpeichernProvider.notifier)
+          .speichern(
+            const Aufgabe(
+              id: 'x1',
+              householdId: 'a',
+              emoji: '🧹',
+              titel: 'Fegen',
+              art: Art.einmalig,
+            ),
+          );
+
+      expect(ok, isFalse);
+      expect(c.read(aufgabeSpeichernProvider).error, fehler);
+    },
+  );
+
+  test('loeschen gibt die id ans Repository und liefert true', () async {
+    final repository = FakeAufgabenRepository();
+    final c = container(repository);
+
+    final ok = await c.read(aufgabeSpeichernProvider.notifier).loeschen('x1');
+
+    expect(ok, isTrue);
+    expect(repository.geloescht, ['x1']);
+    expect(c.read(aufgabeSpeichernProvider).hasError, isFalse);
+  });
+
+  test('loeschen mit Fehler setzt AsyncError und liefert false', () async {
+    const fehler = NetworkException('Kaputt');
+    final repository = FakeAufgabenRepository(error: fehler);
+    final c = container(repository);
+
+    final ok = await c.read(aufgabeSpeichernProvider.notifier).loeschen('x1');
+
+    expect(ok, isFalse);
+    expect(c.read(aufgabeSpeichernProvider).error, fehler);
+    expect(repository.geloescht, isEmpty);
+  });
 }

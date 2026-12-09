@@ -214,6 +214,14 @@
   "aufgabeVorlagenTitel": "Schon mal angelegt",
   "aufgabeSpeichern": "Speichern",
   "aufgabeWeiter": "Weiter",
+  "aufgabeLoeschen": "Löschen",
+  "aufgabeLoeschenTitel": "„{titel}“ löschen?",
+  "@aufgabeLoeschenTitel": {
+    "placeholders": {
+      "titel": { "type": "String" }
+    }
+  },
+  "aufgabeLoeschenText": "Die Aufgabe verschwindet für alle. Gesammelte Punkte und der Verlauf bleiben.",
   "aufgabeZurueck": "Zurück",
   "aufgabeOderEiner": "ODER – einer reicht",
   "aufgabeUndAlle": "UND – alle Gewählten",
