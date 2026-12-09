@@ -72,6 +72,12 @@ class _UebersichtScreenState extends ConsumerState<UebersichtScreen> {
         actions: [
           if (eltern)
             IconButton(
+              icon: const Icon(Icons.insights_rounded),
+              tooltip: l10n.statistikTitle,
+              onPressed: () => context.goNamed(AppRoute.statistik.name),
+            ),
+          if (eltern)
+            IconButton(
               icon: const Icon(Icons.group_rounded),
               tooltip: l10n.nutzerTitle,
               onPressed: () => context.goNamed(AppRoute.nutzer.name),

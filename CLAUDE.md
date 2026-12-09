@@ -94,7 +94,7 @@ Feature-first. `lib/features/<name>/{presentation,application,data,domain}/`, nu
 - `lib/features/nutzer/` – Nutzer-Seite; Mitglieder-Daten in `lib/core/nutzer/` (Darstellung in `scrubbit.members`); Einladen/Entfernen nur im Portal.
 - `lib/features/aufgaben/` – Aufgabe anlegen (`showAufgabeFormular`, `wiederholt: true` startet mit Wiederholen) und bearbeiten/löschen (`showAufgabeBearbeiten`, weich über `geloescht`), zurückholen als neue Aufgabe (`showAufgabeZurueckholen`) und abhaken (`showAufgabe`, schreibt `completions`); der Start-Knopf wird im Router in den `StartScreen` gereicht.
 - `lib/features/start/` – Start: Spalten Heute/Woche/Monat (`startSpalten`), Nutzer-Filter, Wischen = neu laden, Tipp auf Karte öffnet `aufgabeOeffnen` (vom Router hereingereicht).
-- `lib/features/uebersicht/` – Wiederkehrend-Liste (Suche, Kategorie-Filter); `PunkteGrafik`, `VerlaufListe` (Eltern holen Gelöschtes zurück); `aufgabeOeffnen`, `neueWiederkehrend`, `zurueckholen` kommen vom Router. `kalender`, `gutscheine` noch leer (Grundgerüst).
+- `lib/features/uebersicht/` – Wiederkehrend-Liste (Suche, Kategorie-Filter); `PunkteGrafik`, `VerlaufListe` (Eltern holen Gelöschtes zurück); Eltern-Statistik `StatistikScreen` (rechnet `statistikBerechnen` aus Rohdaten, lädt alles ohne Limit); `aufgabeOeffnen`, `neueWiederkehrend`, `zurueckholen` kommen vom Router. `kalender`, `gutscheine` noch leer (Grundgerüst).
 - `test/` – spiegelt `lib/`. Einstieg `buildTestApp()` aus `test/test_app.dart`.
 
 ## Regeln
