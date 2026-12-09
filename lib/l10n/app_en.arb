@@ -245,5 +245,35 @@
   "wiederholungAb": "From {datum}",
   "wiederholungBis": "until {datum}",
   "wiederholungMale": "{n, plural, =1{once} other{{n} times}}",
-  "wiederholungOhneEnde": "no end"
+  "wiederholungOhneEnde": "no end",
+  "startHeute": "Today",
+  "startWoche": "This week",
+  "startMonat": "This month",
+  "startWocheKurz": "Week",
+  "startMonatKurz": "Month",
+  "startFilterAlle": "All",
+  "startLeer": "Nothing to do",
+  "startNeuLaden": "Reload",
+  "startOder": "or",
+  "startUnd": "and",
+  "startGlocke": "News",
+  "startUhr": "{zeit}",
+  "@startUhr": {
+    "placeholders": {
+      "zeit": {
+        "type": "String"
+      }
+    }
+  },
+  "startUhrBis": "{von} – {bis}",
+  "@startUhrBis": {
+    "placeholders": {
+      "von": {
+        "type": "String"
+      },
+      "bis": {
+        "type": "String"
+      }
+    }
+  }
 }

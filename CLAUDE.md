@@ -93,7 +93,8 @@ Feature-first. `lib/features/<name>/{presentation,application,data,domain}/`, nu
 - `lib/features/household/` – `HouseholdGate` vor den Board-Seiten.
 - `lib/features/nutzer/` – Nutzer-Seite; Mitglieder-Daten in `lib/core/nutzer/` (Darstellung in `scrubbit.members`); Einladen/Entfernen nur im Portal.
 - `lib/features/aufgaben/` – Aufgabe anlegen (`showAufgabeFormular`); der Start-Knopf wird im Router in den `StartScreen` gereicht.
-- `lib/features/start`, `uebersicht`, `kalender`, `gutscheine` – Seiten der App, noch leer (Grundgerüst); Inhalt kommt je Issue über `new-feature`.
+- `lib/features/start/` – Start: Spalten Heute/Woche/Monat (`startSpalten`), Nutzer-Filter, Wischen = neu laden.
+- `lib/features/uebersicht`, `kalender`, `gutscheine` – Seiten der App, noch leer (Grundgerüst); Inhalt kommt je Issue über `new-feature`.
 - `test/` – spiegelt `lib/`. Einstieg `buildTestApp()` aus `test/test_app.dart`.
 
 ## Regeln

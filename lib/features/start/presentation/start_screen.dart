@@ -1,11 +1,25 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../app/router/routes.dart';
+import '../../../core/aufgaben/aufgaben_provider.dart';
+import '../../../core/aufgaben/termin.dart';
+import '../../../core/datum/datums_auswahl.dart';
 import '../../../core/l10n/l10n.dart';
+import '../../../core/network/network.dart';
+import '../../../core/nutzer/members_provider.dart';
+import '../../../core/punkte/punkte_provider.dart';
+import '../../../core/theme/theme.dart';
+import '../../../core/widgets/segment_schalter.dart';
+import '../application/start_filter_provider.dart';
+import '../domain/start_spalten.dart';
+import 'nutzer_filter.dart';
+import 'start_kopf.dart';
+import 'start_spalte.dart';
 
-/// Startseite mit den anstehenden Aufgaben. Noch leer (Grundgerüst).
-class StartScreen extends StatelessWidget {
+/// Startseite mit den anstehenden Aufgaben: Tablet drei Spalten, Handy Umschalter.
+class StartScreen extends ConsumerStatefulWidget {
   const StartScreen({super.key, this.schloss, this.neueAufgabe});
 
   /// Von der App hereingereicht, weil Features sich nicht importieren.
@@ -13,32 +27,152 @@ class StartScreen extends StatelessWidget {
   final Widget? neueAufgabe;
 
   @override
+  ConsumerState<StartScreen> createState() => _StartScreenState();
+}
+
+class _StartScreenState extends ConsumerState<StartScreen> {
+  late final AppLifecycleListener _lifecycle;
+  var _spalte = Spalte.heute;
+
+  @override
+  void initState() {
+    super.initState();
+    // Der Filter wird nicht gespeichert: wer zurückkommt, sieht wieder Alle.
+    _lifecycle = AppLifecycleListener(
+      onResume: () => ref.read(startFilterProvider.notifier).zuruecksetzen(),
+    );
+  }
+
+  @override
+  void dispose() {
+    _lifecycle.dispose();
+    super.dispose();
+  }
+
+  Future<void> _neuLaden() async {
+    ref.read(startFilterProvider.notifier).zuruecksetzen();
+    ref
+      ..invalidate(punktestandProvider)
+      ..invalidate(membersProvider)
+      ..invalidate(aufgabenProvider);
+    try {
+      await ref.read(aufgabenProvider.future);
+    } on Object {
+      // Der Fehler steht im Provider und wird in der Liste gezeigt.
+    }
+  }
+
+  @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
+    final heute = DateUtils.dateOnly(ref.watch(uhrProvider)());
     return Scaffold(
       appBar: AppBar(
         title: Text(l10n.homeTitle),
         actions: [
           IconButton(
-            icon: const Icon(Icons.calendar_month_rounded),
-            tooltip: l10n.kalenderTitle,
-            onPressed: () => context.goNamed(AppRoute.kalender.name),
-          ),
-          IconButton(
-            icon: const Icon(Icons.stars_rounded),
-            tooltip: l10n.uebersichtTitle,
-            onPressed: () => context.goNamed(AppRoute.uebersicht.name),
+            icon: const Icon(Icons.notifications_rounded),
+            tooltip: l10n.startGlocke,
+            onPressed: null,
           ),
           IconButton(
             icon: const Icon(Icons.settings_rounded),
             tooltip: l10n.settingsTooltip,
             onPressed: () => context.goNamed(AppRoute.settings.name),
           ),
-          ?schloss,
+          ?widget.schloss,
         ],
       ),
-      floatingActionButton: neueAufgabe,
-      body: const SizedBox.shrink(),
+      floatingActionButton: widget.neueAufgabe,
+      body: LayoutBuilder(
+        builder: (context, box) {
+          final handy = box.maxWidth < 900;
+          return Column(
+            children: [
+              StartKopf(heute: heute),
+              NutzerFilter(handy: handy),
+              Expanded(child: _inhalt(context, heute, handy)),
+            ],
+          );
+        },
+      ),
+    );
+  }
+
+  Widget _inhalt(BuildContext context, DateTime heute, bool handy) {
+    final aufgaben = ref.watch(aufgabenProvider);
+    final members = ref.watch(membersProvider).value ?? const [];
+    final nutzerId = ref.watch(startFilterProvider);
+    return aufgaben.when(
+      // Auch beim Neuladen den Fortschritt zeigen, nicht die alte Liste.
+      skipLoadingOnRefresh: false,
+      loading: () => const Center(child: CircularProgressIndicator()),
+      error: (fehler, _) => Center(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          spacing: AppSpacing.md,
+          children: [
+            Text(mapException(fehler).message),
+            FilledButton(
+              onPressed: () => ref.invalidate(aufgabenProvider),
+              child: Text(context.l10n.startNeuLaden),
+            ),
+          ],
+        ),
+      ),
+      data: (liste) {
+        final spalten = startSpalten(liste, heute: heute, nutzerId: nutzerId);
+        StartSpalte spalte(Spalte s) => StartSpalte(
+          spalte: s,
+          eintraege: spalten[s]!,
+          members: members,
+          handy: handy,
+          onRefresh: _neuLaden,
+        );
+        if (!handy) {
+          return Row(
+            children: [
+              for (final s in Spalte.values) Expanded(child: spalte(s)),
+            ],
+          );
+        }
+        final l10n = context.l10n;
+        String name(Spalte s) =>
+            '${switch (s) {
+              Spalte.heute => l10n.startHeute,
+              Spalte.woche => l10n.startWocheKurz,
+              Spalte.monat => l10n.startMonatKurz,
+            }} ${spalten[s]!.length}';
+        return Column(
+          children: [
+            SegmentSchalter<Spalte>(
+              optionen: {for (final s in Spalte.values) s: name(s)},
+              gewaehlt: _spalte,
+              onGewaehlt: (s) => setState(() => _spalte = s),
+            ),
+            Expanded(
+              child: Stack(
+                children: [
+                  spalte(_spalte),
+                  // Hinter den Karten antippbar bleiben, deshalb ohne Berührung.
+                  Positioned.fill(
+                    child: IgnorePointer(
+                      child: Align(
+                        alignment: const Alignment(-0.3, 1),
+                        child: Image.asset(
+                          'assets/logos/frosch-kopf.png',
+                          height: 64,
+                          excludeFromSemantics: true,
+                        ),
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ],
+        );
+      },
     );
   }
 }
