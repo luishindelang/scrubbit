@@ -12,8 +12,9 @@ import '../../../core/theme/theme.dart';
 import '../../../core/widgets/bild_knopf.dart';
 import '../application/verpasst_provider.dart';
 
-/// Öffnet die verpassten Aufgaben; Einträge gehen nur durch Erledigen oder Verschieben.
-// Beide Callbacks kommen von außen, weil Features sich nicht importieren.
+/// Öffnet die verpassten Aufgaben; Einträge gehen nur durch Erledigen oder
+/// Verschieben. Beide Callbacks kommen von außen, weil Features sich nicht
+/// importieren.
 Future<void> showVerpasst(
   BuildContext context, {
   required Future<void> Function(BuildContext, Aufgabe, Termin) aufgabeOeffnen,

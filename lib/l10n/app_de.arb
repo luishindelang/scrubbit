@@ -381,6 +381,14 @@
       }
     }
   },
+  "startUeberfaellig": "bis {zeit} Uhr · überfällig",
+  "@startUeberfaellig": {
+    "placeholders": {
+      "zeit": {
+        "type": "String"
+      }
+    }
+  },
   "startUhrBis": "{von} – {bis} Uhr",
   "@startUhrBis": {
     "placeholders": {

@@ -6,6 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/aufgaben/aufgabe.dart';
 import '../../../core/aufgaben/termin.dart';
+import '../../../core/aufgaben/ueberfaellig.dart';
 import '../../../core/aufgaben/wann_satz.dart';
 import '../../../core/datum/datums_auswahl.dart';
 import '../../../core/l10n/l10n.dart';
@@ -185,27 +186,9 @@ class _AufgabeAnsichtState extends ConsumerState<AufgabeAnsicht> {
         spacing: AppSpacing.lg,
         children: [
           _kopf(context),
-          DecoratedBox(
-            key: widget.termin.verpasst ? const Key('verpasstWann') : null,
-            decoration: BoxDecoration(
-              color: widget.termin.verpasst
-                  ? theme.colorScheme.errorContainer
-                  : null,
-              borderRadius: BorderRadius.circular(AppRadius.sm),
-            ),
-            child: Padding(
-              padding: widget.termin.verpasst
-                  ? const EdgeInsets.all(AppSpacing.sm)
-                  : EdgeInsets.zero,
-              child: Text(
-                wannSatz(l10n, _aufgabe, locale, termin: widget.termin),
-                style: theme.textTheme.titleMedium?.copyWith(
-                  color: widget.termin.verpasst
-                      ? theme.colorScheme.onErrorContainer
-                      : null,
-                ),
-              ),
-            ),
+          _wann(
+            context,
+            wannSatz(l10n, _aufgabe, locale, termin: widget.termin),
           ),
           if (_notiz.isNotEmpty || eltern) _notizBox(context, eltern),
           _punkteZeile(context, eltern || _pinOk),
@@ -243,6 +226,37 @@ class _AufgabeAnsichtState extends ConsumerState<AufgabeAnsicht> {
             ],
           ),
         ],
+      ),
+    );
+  }
+
+  Widget _wann(BuildContext context, String satz) {
+    final theme = Theme.of(context);
+    final hatFenster =
+        widget.termin.spalte == Spalte.heute && fensterEnde(_aufgabe) != null;
+    final jetzt = hatFenster
+        ? ref.watch(jetztProvider).value ?? ref.read(uhrProvider)()
+        : null;
+    final rot =
+        widget.termin.verpasst ||
+        (jetzt != null && istUeberfaellig(_aufgabe, widget.termin, jetzt));
+    if (!rot) {
+      return Text(satz, style: theme.textTheme.titleMedium);
+    }
+    return DecoratedBox(
+      key: widget.termin.verpasst ? const Key('verpasstWann') : null,
+      decoration: BoxDecoration(
+        color: theme.colorScheme.errorContainer,
+        borderRadius: BorderRadius.circular(AppRadius.sm),
+      ),
+      child: Padding(
+        padding: const EdgeInsets.all(AppSpacing.md),
+        child: Text(
+          satz,
+          style: theme.textTheme.titleMedium?.copyWith(
+            color: theme.colorScheme.error,
+          ),
+        ),
       ),
     );
   }
