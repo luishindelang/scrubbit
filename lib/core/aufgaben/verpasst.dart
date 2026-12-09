@@ -18,11 +18,13 @@ class Verpasst {
 }
 
 /// Verpasste Termine vor [heute]: wichtige zuerst, dann der älteste Tag.
+/// [alleWichtig] macht jedes Ergebnis wichtig (Einstellung des Haushalts).
 List<Verpasst> verpasstFuer(
   List<Aufgabe> aufgaben,
   DateTime heute, {
   List<Verschiebung> verschiebungen = const [],
   List<Erledigung> erledigungen = const [],
+  bool alleWichtig = false,
 }) {
   final h = DateUtils.dateOnly(heute);
   final ergebnis = <Verpasst>[];
@@ -45,7 +47,7 @@ List<Verpasst> verpasstFuer(
       if (erledigtFlag || !ende.isBefore(h)) return;
       ergebnis.add(
         Verpasst(
-          aufgabe: a,
+          aufgabe: alleWichtig ? a.copyWith(wichtig: true) : a,
           termin: Termin(
             spalte: Spalte.heute,
             tage: ranges,

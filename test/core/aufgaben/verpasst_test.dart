@@ -283,4 +283,41 @@ void main() {
 
     expect(l.map((e) => e.aufgabe.id), ['c', 'a', 'b']);
   });
+
+  group('alleWichtig', () {
+    test('false lässt das wichtig-Flag der Aufgabe unverändert', () {
+      final l = verpasstFuer([
+        einmalig([tag(22)]),
+      ], heute);
+
+      expect(l.single.aufgabe.wichtig, isFalse);
+    });
+
+    test('true macht jedes Ergebnis wichtig', () {
+      final l = verpasstFuer(
+        [
+          einmalig([tag(22)], id: 'a'),
+          einmalig([tag(21)], id: 'b', wichtig: true),
+        ],
+        heute,
+        alleWichtig: true,
+      );
+
+      expect(l.map((e) => e.aufgabe.wichtig), [true, true]);
+    });
+
+    test('true sortiert alle nach ältestem Tag statt wichtige zuerst', () {
+      final l = verpasstFuer(
+        [
+          einmalig([tag(22)], id: 'a', wichtig: true),
+          einmalig([tag(20)], id: 'b'),
+          einmalig([tag(21)], id: 'c'),
+        ],
+        heute,
+        alleWichtig: true,
+      );
+
+      expect(l.map((e) => e.aufgabe.id), ['b', 'c', 'a']);
+    });
+  });
 }

@@ -112,6 +112,37 @@ class Aufgabe {
   /// `created_at`; zählt als Beginn, wenn `beginnt` fehlt. Wird nicht geschrieben.
   final DateTime? angelegt;
 
+  // shortcut: nur `wichtig` ist änderbar; weitere Felder ergänzen, wenn jemand sie braucht.
+  Aufgabe copyWith({bool? wichtig}) => Aufgabe(
+    id: id,
+    householdId: householdId,
+    emoji: emoji,
+    titel: titel,
+    art: art,
+    wichtig: wichtig ?? this.wichtig,
+    kategorieId: kategorieId,
+    punkte: punkte,
+    nutzer: nutzer,
+    werModus: werModus,
+    notiz: notiz,
+    wann: wann,
+    tage: tage,
+    verknuepfung: verknuepfung,
+    rhythmusAnzahl: rhythmusAnzahl,
+    rhythmusEinheit: rhythmusEinheit,
+    wochentage: wochentage,
+    kalendertage: kalendertage,
+    abAbhaken: abAbhaken,
+    beginnt: beginnt,
+    endet: endet,
+    endetAnzahl: endetAnzahl,
+    endetAm: endetAm,
+    uhrzeitVon: uhrzeitVon,
+    uhrzeitBis: uhrzeitBis,
+    geloescht: geloescht,
+    angelegt: angelegt,
+  );
+
   Map<String, dynamic> toJson() => {
     'household_id': householdId,
     'emoji': emoji,

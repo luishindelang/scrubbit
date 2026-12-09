@@ -4,10 +4,14 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:scrubbit/app/router/routes.dart';
 import 'package:scrubbit/core/household/household_providers.dart';
 import 'package:scrubbit/core/network/network.dart';
+import 'package:scrubbit/core/einstellungen/einstellungen.dart';
+import 'package:scrubbit/core/einstellungen/einstellungen_repository.dart';
+import 'package:scrubbit/core/modus/modus_provider.dart';
 import 'package:scrubbit/core/portal/portal_provider.dart';
 import 'package:scrubbit/core/theme/theme.dart';
 import 'package:scrubbit/core/nutzer/members_repository.dart';
 
+import '../../core/einstellungen/fake_einstellungen_repository.dart';
 import '../../core/household/fake_household_repository.dart';
 import '../../test_app.dart';
 import '../../core/nutzer/fake_members_repository.dart';
@@ -18,6 +22,8 @@ void main() {
     FakeMembersRepository repository, {
     List<Uri>? opened,
     bool portalOpens = true,
+    FakeEinstellungenRepository? einstellungen,
+    bool kind = false,
   }) async {
     // Hoch genug, damit alle Karten und der Knopf darunter gebaut sind.
     tester.view.physicalSize = const Size(800, 1600);
@@ -29,6 +35,9 @@ void main() {
         overrides: [
           currentHouseholdProvider.overrideWithValue(const AsyncData(anna)),
           membersRepositoryProvider.overrideWithValue(repository),
+          einstellungenRepositoryProvider.overrideWithValue(
+            einstellungen ?? FakeEinstellungenRepository(),
+          ),
           portalOpenerProvider.overrideWithValue((uri) async {
             opened?.add(uri);
             return portalOpens;
@@ -37,7 +46,17 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
+    if (kind) {
+      await ProviderScope.containerOf(
+        tester.element(find.byType(Scaffold).first),
+      ).read(modusProvider.notifier).sperren();
+      await tester.pumpAndSettle();
+    }
   }
+
+  Finder schalter(String text) => find.widgetWithText(SwitchListTile, text);
+  const strafpunkte = 'Strafpunkte bei wichtigen Aufgaben';
+  const verpasste = 'Verpasste automatisch wichtig machen';
 
   Finder inCard(String userId, Finder matching) =>
       find.descendant(of: find.byKey(ValueKey(userId)), matching: matching);
@@ -179,6 +198,95 @@ void main() {
     );
 
     expect(find.text('Nutzer konnten nicht geladen werden'), findsOneWidget);
+  });
+
+  testWidgets('Eltern sehen die Schalter mit dem Anfangszustand', (
+    tester,
+  ) async {
+    await pumpScreen(
+      tester,
+      FakeMembersRepository(),
+      einstellungen: FakeEinstellungenRepository(
+        start: const Einstellungen(strafpunkte: true, verpassteWichtig: false),
+      ),
+    );
+
+    expect(find.text('Verpasste Aufgaben'), findsOneWidget);
+    expect(tester.widget<SwitchListTile>(schalter(strafpunkte)).value, isTrue);
+    expect(tester.widget<SwitchListTile>(schalter(verpasste)).value, isFalse);
+  });
+
+  testWidgets('Schalter zeigen umgekehrten Anfangszustand', (tester) async {
+    await pumpScreen(
+      tester,
+      FakeMembersRepository(),
+      einstellungen: FakeEinstellungenRepository(
+        start: const Einstellungen(strafpunkte: false, verpassteWichtig: true),
+      ),
+    );
+
+    expect(tester.widget<SwitchListTile>(schalter(strafpunkte)).value, isFalse);
+    expect(tester.widget<SwitchListTile>(schalter(verpasste)).value, isTrue);
+  });
+
+  testWidgets('Strafpunkte-Schalter speichert strafpunkte', (tester) async {
+    final einstellungen = FakeEinstellungenRepository();
+    await pumpScreen(
+      tester,
+      FakeMembersRepository(),
+      einstellungen: einstellungen,
+    );
+
+    await tap(tester, schalter(strafpunkte));
+
+    expect(einstellungen.gespeichert.single, (
+      'a',
+      const Einstellungen(strafpunkte: false),
+    ));
+  });
+
+  testWidgets('Verpasste-Schalter speichert verpassteWichtig', (tester) async {
+    final einstellungen = FakeEinstellungenRepository();
+    await pumpScreen(
+      tester,
+      FakeMembersRepository(),
+      einstellungen: einstellungen,
+    );
+
+    await tap(tester, schalter(verpasste));
+
+    expect(einstellungen.gespeichert.single, (
+      'a',
+      const Einstellungen(verpassteWichtig: true),
+    ));
+  });
+
+  testWidgets('Speicherfehler beim Schalter zeigt eine SnackBar', (
+    tester,
+  ) async {
+    await pumpScreen(
+      tester,
+      FakeMembersRepository(),
+      einstellungen: FakeEinstellungenRepository(
+        saveError: const NetworkException(),
+      ),
+    );
+
+    await tap(tester, schalter(strafpunkte));
+
+    expect(
+      find.widgetWithText(SnackBar, 'Keine Verbindung zum Server.'),
+      findsOneWidget,
+    );
+  });
+
+  testWidgets('Kinder-Modus zeigt den Abschnitt Verpasste Aufgaben nicht', (
+    tester,
+  ) async {
+    await pumpScreen(tester, FakeMembersRepository(), kind: true);
+
+    expect(find.text('Verpasste Aufgaben'), findsNothing);
+    expect(find.byType(SwitchListTile), findsNothing);
   });
 
   testWidgets('Speicherfehler zeigt eine SnackBar mit der Meldung', (
