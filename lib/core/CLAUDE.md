@@ -20,6 +20,7 @@ Alles, was mehr als ein Feature braucht. Kein Feature-Wissen hier drin. Wenn etw
 - `widgets/segment_schalter.dart` – `SegmentSchalter` für die Pillen-Umschalter des Designs, statt `SegmentedButton`.
 - `widgets/scrubbit_kalender.dart` – `ScrubbitKalender` (inline) und `waehleDatum`, für mehrere Tage und Spannen; nur ein einzelner Tag: `showDatePicker`.
 - `widgets/bild_knopf.dart` – `BildKnopf` für die Bild-Knöpfe aus `assets/knoepfe/`.
+- `widgets/geschafft_overlay.dart` – `zeigeGeschafft(context, personen)`: Feier-Overlay nach dem Abhaken (Frosch oder Konfetti, zufällig; Tipp oder 2,5 s schließt).
 - `widgets/aufgaben_karte.dart` – jede Aufgabe in Listen darüber; nimmt einfache Werte, kein Aufgaben-Modell. Dazu `widgets/wichtig_zeichen.dart`.
 - `assets/` (Wurzel): Schriften sind variable Fonts, `FontWeight` genügt; neue Schrift braucht ihren OFL-Text in `main.dart`.
 
