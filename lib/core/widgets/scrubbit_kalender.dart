@@ -43,11 +43,11 @@ class _ScrubbitKalenderState extends State<ScrubbitKalender> {
     widget.heute ?? DateTime.now(),
   );
   late DateTime _monat = _startMonat();
-  bool _zeitspanne = false;
-  DateTime? _anfang;
+  late bool _zeitspanne = widget.auswahl.offenerAnfang != null;
 
   DateTime _startMonat() {
     final gewaehlt = [
+      ?widget.auswahl.offenerAnfang,
       ...widget.auswahl.tage,
       for (final spanne in widget.auswahl.spannen) spanne.start,
     ]..sort();
@@ -58,11 +58,14 @@ class _ScrubbitKalenderState extends State<ScrubbitKalender> {
     Set<DateTime>? tage,
     List<DateTimeRange>? spannen,
     Verknuepfung? verknuepfung,
+    DateTime? anfang,
+    bool anfangWeg = false,
   }) => widget.onGeaendert(
     DatumsAuswahl(
       tage: tage ?? widget.auswahl.tage,
       spannen: spannen ?? widget.auswahl.spannen,
       verknuepfung: verknuepfung ?? widget.auswahl.verknuepfung,
+      offenerAnfang: anfangWeg ? null : anfang ?? widget.auswahl.offenerAnfang,
     ),
   );
 
@@ -77,10 +80,10 @@ class _ScrubbitKalenderState extends State<ScrubbitKalender> {
       );
       return;
     }
-    final anfang = _anfang;
+    final anfang = widget.auswahl.offenerAnfang;
     if (anfang != null) {
-      setState(() => _anfang = null);
       _melde(
+        anfangWeg: true,
         spannen: [
           ...spannen,
           tag.isBefore(anfang)
@@ -92,7 +95,7 @@ class _ScrubbitKalenderState extends State<ScrubbitKalender> {
         case final spanne?) {
       _melde(spannen: [...spannen]..remove(spanne));
     } else {
-      setState(() => _anfang = tag);
+      _melde(anfang: tag);
     }
   }
 
@@ -110,7 +113,7 @@ class _ScrubbitKalenderState extends State<ScrubbitKalender> {
     final art = und
         ? l10n.kalenderHinweisSpannenUnd
         : l10n.kalenderHinweisSpannenOder;
-    final zusatz = _anfang == null
+    final zusatz = widget.auswahl.offenerAnfang == null
         ? l10n.kalenderHinweisAnfangEnde
         : l10n.kalenderHinweisEnde;
     return '$art · $zusatz';
@@ -211,10 +214,10 @@ class _ScrubbitKalenderState extends State<ScrubbitKalender> {
                       avatar: const Icon(Icons.date_range_rounded),
                       label: Text(l10n.kalenderZeitspanne),
                       selected: _zeitspanne,
-                      onSelected: (an) => setState(() {
-                        _zeitspanne = an;
-                        _anfang = null;
-                      }),
+                      onSelected: (an) {
+                        setState(() => _zeitspanne = an);
+                        if (!an) _melde(anfangWeg: true);
+                      },
                     ),
                 ],
               ),
@@ -240,7 +243,7 @@ class _ScrubbitKalenderState extends State<ScrubbitKalender> {
     final spannen = widget.auswahl.spannen.where((s) => _enthaelt(s, tag));
     final gewaehlt =
         widget.auswahl.tage.contains(tag) ||
-        tag == _anfang ||
+        tag == widget.auswahl.offenerAnfang ||
         spannen.any((s) => tag == s.start || tag == s.end);
     final heute = tag == _heute;
     const rund = Radius.circular(AppRadius.full);
