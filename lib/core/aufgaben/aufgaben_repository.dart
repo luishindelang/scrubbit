@@ -41,6 +41,12 @@ class AufgabenRepository {
         return vorlagenDistinct(rows.map(Aufgabe.fromJson).toList());
       });
 
+  /// Auch gelöschte; null, wenn es die Zeile nicht (mehr) gibt.
+  Future<Aufgabe?> nachId(String id) => guard(() async {
+    final row = await _table.select().eq('id', id).maybeSingle();
+    return row == null ? null : Aufgabe.fromJson(row);
+  });
+
   Future<void> aendern(Aufgabe aufgabe) => guard(() async {
     final id = aufgabe.id;
     assert(id != null, 'aendern braucht eine id');

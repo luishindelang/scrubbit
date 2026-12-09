@@ -83,6 +83,8 @@ final routerProvider = Provider<GoRouter>((ref) {
                     showAufgabe(c, a, t, pinAbfrage: elternPinAbfragen),
                 neueWiederkehrend: (c) =>
                     showAufgabeFormular(c, wiederholt: true),
+                zurueckholen: (c, e) =>
+                    showAufgabeZurueckholen(c, e.aufgabeId!),
               ),
             ),
             routes: [

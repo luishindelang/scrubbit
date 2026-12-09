@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 
 import '../../../core/aufgaben/aufgabe.dart';
+import '../../../core/aufgaben/aufgaben_repository.dart';
 import '../../../core/aufgaben/rhythmus_text.dart';
 import '../../../core/aufgaben/tage.dart';
 import '../../../core/datum/datums_auswahl.dart';
@@ -43,6 +44,25 @@ Future<void> showAufgabeBearbeiten(BuildContext context, Aufgabe aufgabe) {
   return zeigeAufgabeFlaeche(context, AufgabeFormular(aufgabe: aufgabe));
 }
 
+/// Holt eine (gelöschte) Aufgabe als neue zurück; die alte bleibt gelöscht.
+Future<void> showAufgabeZurueckholen(
+  BuildContext context,
+  String aufgabeId,
+) async {
+  final container = ProviderScope.containerOf(context);
+  if (container.read(modusProvider) == Modus.kind) return;
+  final messenger = ScaffoldMessenger.of(context);
+  final Aufgabe? a;
+  try {
+    a = await container.read(aufgabenRepositoryProvider).nachId(aufgabeId);
+  } on AppException catch (e) {
+    messenger.showSnackBar(SnackBar(content: Text(e.message)));
+    return;
+  }
+  if (a == null || !context.mounted) return;
+  await zeigeAufgabeFlaeche(context, AufgabeFormular(vorlage: a));
+}
+
 /// Gemeinsame Fläche für Formular und Aufgaben-Ansicht.
 Future<T?> zeigeAufgabeFlaeche<T>(BuildContext context, Widget formular) {
   if (MediaQuery.sizeOf(context).width < AppSpacing.contentMaxWidth) {
@@ -65,9 +85,17 @@ enum _Editor { wann, uhrzeit, wiederholen, kategorie, notiz }
 /// Formular für eine neue Aufgabe, einmalig oder wiederkehrend; mit
 /// [aufgabe] zum Bearbeiten und Löschen.
 class AufgabeFormular extends ConsumerStatefulWidget {
-  const AufgabeFormular({super.key, this.aufgabe, this.wiederholt = false});
+  const AufgabeFormular({
+    super.key,
+    this.aufgabe,
+    this.vorlage,
+    this.wiederholt = false,
+  });
 
   final Aufgabe? aufgabe;
+
+  /// Zurückholen: Felder vorbelegt, aber eine neue Aufgabe (ohne Wann).
+  final Aufgabe? vorlage;
 
   /// Neue Aufgabe startet mit „Wiederholen“ (Übersicht, Plus bei Wiederkehrend).
   final bool wiederholt;
@@ -106,8 +134,12 @@ class _AufgabeFormularState extends ConsumerState<AufgabeFormular> {
   void initState() {
     super.initState();
     _wiederholt = widget.wiederholt;
-    final a = widget.aufgabe;
+    final a = widget.aufgabe ?? widget.vorlage;
     if (a == null) return;
+    // Eine Vorlage übernimmt direkt: Kategorien und Personen sind hier noch
+    // nicht geladen, build() ignoriert Unbekanntes.
+    final bearbeiten = widget.aufgabe != null;
+    _vorlageGewaehlt = !bearbeiten;
     _emoji.text = a.emoji;
     _name.text = a.titel;
     _notiz.text = a.notiz ?? '';
@@ -116,6 +148,10 @@ class _AufgabeFormularState extends ConsumerState<AufgabeFormular> {
     _punkte = a.punkte;
     _nutzer.addAll(a.nutzer);
     _alleMuessen = a.werModus == WerModus.alle;
+    if (!bearbeiten) {
+      _wiederholt = a.art == Art.wiederkehrend;
+      return;
+    }
     _von = a.uhrzeitVon;
     _bis = a.uhrzeitBis;
     if (a.art == Art.wiederkehrend) {
