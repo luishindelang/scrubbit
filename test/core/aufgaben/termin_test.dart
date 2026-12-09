@@ -295,6 +295,29 @@ void main() {
       expect(t.tage, isEmpty);
     });
 
+    test('wann woche mit einem Tag ist ein Einzeltag, keine ganze Woche', () {
+      final t = terminFuer(einmalig([tag(juli(25))], wann: Wann.woche), heute)!;
+
+      expect(t.spalte, Spalte.woche);
+      expect(t.tage, [tag(juli(25))]);
+    });
+
+    test('wann monat mit einem Tag ist ein Einzeltag, kein ganzer Monat', () {
+      final t = terminFuer(einmalig([tag(juli(29))], wann: Wann.monat), heute)!;
+
+      expect(t.spalte, Spalte.monat);
+      expect(t.tage, [tag(juli(29))]);
+    });
+
+    test('wann monat mit Spanne mitten im Monat ist keine ganze Woche', () {
+      final t = terminFuer(
+        einmalig([spanne(juli(28), juli(30))], wann: Wann.monat),
+        heute,
+      )!;
+
+      expect(t.tage, [spanne(juli(28), juli(30))]);
+    });
+
     test('ganzer vergangener Monat gibt null', () {
       expect(
         terminFuer(

@@ -50,12 +50,14 @@ Termin? terminFuer(Aufgabe aufgabe, DateTime heute) {
     ]);
   }
 
-  final ganz = switch (aufgabe.wann) {
-    Wann.woche => Spalte.woche,
-    Wann.monat => Spalte.monat,
+  // „Ganz“ nur bei einer Spanne über die ganze Woche/den ganzen Monat; ein
+  // einzelner Tag oder eine Teilspanne bleibt ein Termin mit Tagen.
+  final ganz = switch ((aufgabe.wann, aufgabe.tage)) {
+    (Wann.woche, [final t]) when _ganzeWoche(t) => Spalte.woche,
+    (Wann.monat, [final t]) when _ganzerMonat(t) => Spalte.monat,
     _ => null,
   };
-  if (ganz != null && aufgabe.tage.length == 1) {
+  if (ganz != null) {
     final ende = DateUtils.dateOnly(aufgabe.tage.single.end);
     return ende.isBefore(h) ? null : ergebnis(ganz, const []);
   }
@@ -145,4 +147,16 @@ bool _zaehlt(Aufgabe a, DateTime tag, DateTime start, int n) {
     case null:
       return false;
   }
+}
+
+bool _ganzeWoche(DateTimeRange t) {
+  final start = DateUtils.dateOnly(t.start);
+  return start.weekday == DateTime.monday &&
+      DateUtils.dateOnly(t.end) == DateUtils.addDaysToDate(start, 6);
+}
+
+bool _ganzerMonat(DateTimeRange t) {
+  final start = DateUtils.dateOnly(t.start);
+  return start.day == 1 &&
+      DateUtils.dateOnly(t.end) == DateTime(start.year, start.month + 1, 0);
 }

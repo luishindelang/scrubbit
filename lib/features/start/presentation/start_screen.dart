@@ -20,7 +20,7 @@ import 'start_spalte.dart';
 
 // Frosch am Handy unten, etwas links der Mitte (Canvas V2HandyStart).
 const _froschStelle = Alignment(-0.3, 1);
-const _froschHoehe = 64.0;
+const _froschHoehe = 38.0;
 
 /// Startseite mit den anstehenden Aufgaben: Tablet drei Spalten, Handy Umschalter.
 class StartScreen extends ConsumerStatefulWidget {
