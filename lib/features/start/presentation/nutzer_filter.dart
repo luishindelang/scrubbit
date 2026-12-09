@@ -36,24 +36,103 @@ class NutzerFilter extends ConsumerWidget {
                     ? null
                     : parseHexColor(m.farbe) ?? farben.primary;
                 final key = ValueKey('filter-${id ?? 'alle'}');
+                if (handy) {
+                  return _PersonKreis(
+                    key: key,
+                    name: name,
+                    farbe: farbe,
+                    zeichen: m?.zeichen,
+                    gewaehlt: gewaehlt == id,
+                    onTap: () => filter.waehlen(id),
+                  );
+                }
                 return ChoiceChip(
                   key: key,
                   tooltip: name,
                   avatar: farbe == null
                       ? null
                       : CircleAvatar(backgroundColor: farbe),
-                  // Am Handy nur das Zeichen, der Name steht im Tooltip.
-                  label: handy
-                      ? (m == null
-                            ? const Icon(Icons.group_rounded)
-                            : Text(m.zeichen))
-                      : Text(name),
+                  label: Text(name),
                   selected: gewaehlt == id,
                   onSelected: (_) => filter.waehlen(id),
                 );
               },
             ),
         ],
+      ),
+    );
+  }
+}
+
+// Maße aus V2HandyStart: Kreis 32, Ring 2 mit 2 Abstand.
+const _kreis = 32.0;
+const _ring = 2.0;
+
+/// Runder Personen-Knopf am Handy (V2HandyStart); Alle hat kein [zeichen].
+class _PersonKreis extends StatelessWidget {
+  const _PersonKreis({
+    super.key,
+    required this.name,
+    required this.farbe,
+    required this.zeichen,
+    required this.gewaehlt,
+    required this.onTap,
+  });
+
+  final String name;
+  final Color? farbe;
+  final String? zeichen;
+  final bool gewaehlt;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final farben = Theme.of(context).colorScheme;
+    final grund = farbe ?? farben.surfaceContainerLowest;
+    return Tooltip(
+      message: name,
+      child: Semantics(
+        button: true,
+        selected: gewaehlt,
+        label: name,
+        excludeSemantics: true,
+        onTap: onTap,
+        child: DecoratedBox(
+          decoration: BoxDecoration(
+            shape: BoxShape.circle,
+            border: Border.all(
+              color: gewaehlt ? farben.primary : Colors.transparent,
+              width: _ring,
+            ),
+          ),
+          child: Padding(
+            padding: const EdgeInsets.all(_ring),
+            child: Material(
+              color: grund,
+              shape: const CircleBorder(),
+              child: InkWell(
+                customBorder: const CircleBorder(),
+                onTap: onTap,
+                child: SizedBox.square(
+                  dimension: _kreis,
+                  child: Center(
+                    child: zeichen == null
+                        ? Icon(
+                            Icons.group_rounded,
+                            size: AppSpacing.lg + AppSpacing.xs,
+                            color: farben.primary,
+                          )
+                        : Text(
+                            zeichen!,
+                            style: Theme.of(context).textTheme.labelLarge
+                                ?.copyWith(color: onDataColor(grund)),
+                          ),
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ),
       ),
     );
   }

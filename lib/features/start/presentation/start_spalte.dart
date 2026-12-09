@@ -32,6 +32,7 @@ class StartSpalte extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
+    final farben = Theme.of(context).colorScheme;
     final titel = switch (spalte) {
       Spalte.heute => l10n.startHeute,
       Spalte.woche => l10n.startWoche,
@@ -75,7 +76,13 @@ class StartSpalte extends StatelessWidget {
             spacing: AppSpacing.sm,
             children: [
               Text(titel, style: Theme.of(context).textTheme.headlineSmall),
-              Chip(label: Text('${eintraege.length}')),
+              Chip(
+                backgroundColor: farben.secondaryContainer,
+                labelStyle: Theme.of(
+                  context,
+                ).textTheme.labelLarge?.copyWith(color: farben.primary),
+                label: Text('${eintraege.length}'),
+              ),
               if (spalte == Spalte.heute) ...[
                 const Spacer(),
                 Image.asset(

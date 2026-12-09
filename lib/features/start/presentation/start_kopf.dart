@@ -58,6 +58,7 @@ class StartKopf extends ConsumerWidget {
             ),
           ),
           ActionChip(
+            backgroundColor: farben.surfaceContainerLowest,
             tooltip: l10n.uebersichtTitle,
             onPressed: () => context.goNamed(AppRoute.uebersicht.name),
             label: Wrap(
