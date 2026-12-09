@@ -103,16 +103,25 @@ Termin? terminFuer(
   }
 
   // Verschoben wird die ganze Spanne auf einen Einzeltag.
-  final eintraege = [
-    for (final t in aufgabe.tage)
-      (
-        range: switch (verschoben(t.start)) {
-          final v? => DateTimeRange(start: v.auf, end: v.auf),
-          null => t,
-        },
-        von: DateUtils.dateOnly(t.start),
-      ),
-  ].where((e) => !_erledigt(e.range, eigeneErledigungen)).toList();
+  final eintraege =
+      [
+            for (final t in aufgabe.tage)
+              (
+                range: switch (verschoben(t.start)) {
+                  final v? => DateTimeRange(start: v.auf, end: v.auf),
+                  null => t,
+                },
+                von: DateUtils.dateOnly(t.start),
+              ),
+          ]
+          .where(
+            (e) => !_erledigt(
+              e.range,
+              eigeneErledigungen,
+              aufgabe.verknuepfung == Verknuepfung.und,
+            ),
+          )
+          .toList();
 
   // „Ganz“ nur bei einer Spanne über die ganze Woche/den ganzen Monat; ein
   // einzelner Tag oder eine Teilspanne bleibt ein Termin mit Tagen.
@@ -215,11 +224,16 @@ bool _zaehlt(Aufgabe a, DateTime tag, DateTime start, int n) {
   }
 }
 
-bool _erledigt(DateTimeRange range, List<Erledigung> erledigungen) {
+// Bei UND steht je Abhaken nur ein Tag in geplant; er erledigt die Spanne, in der er liegt.
+bool _erledigt(DateTimeRange range, List<Erledigung> erledigungen, bool und) {
   final start = DateUtils.dateOnly(range.start);
   final ende = DateUtils.dateOnly(range.end);
   return erledigungen.any((e) {
     final g = e.geplant;
+    if (g != null && und) {
+      final tag = DateUtils.dateOnly(g.start);
+      return !tag.isBefore(start) && !tag.isAfter(ende);
+    }
     return g == null ||
         (!DateUtils.dateOnly(g.start).isAfter(start) &&
             !ende.isAfter(DateUtils.dateOnly(g.end)));
