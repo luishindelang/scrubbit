@@ -1,13 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:intl/intl.dart';
 import 'package:scrubbit/core/erledigungen/erledigung.dart';
 
 void main() {
-  // Postgres-Text einer tstzrange, unabhängig von der Zeitzone der Maschine.
-  String tz(DateTime lokal) =>
-      '${DateFormat('yyyy-MM-dd HH:mm:ss').format(lokal.toUtc())}+00';
-
   Map<String, dynamic> zeile({Object? geplant}) => {
     'household_id': 'a',
     'aufgabe_id': 't1',
@@ -36,27 +31,30 @@ void main() {
     expect(Erledigung.fromJson(zeile()).geplant, isNull);
   });
 
-  test('fromJson: lokale Mitternacht als UTC-Wert ist genau dieser Tag', () {
-    final start = DateTime(2026, 12, 9);
-    final ende = DateTime(2026, 12, 10);
-    final text = '["${tz(start)}","${tz(ende)}")';
-
-    final e = Erledigung.fromJson(zeile(geplant: text));
+  test('fromJson: UTC-Mitternacht ist genau dieser Tag', () {
+    const text = '["2026-12-09 00:00:00+00","2026-12-10 00:00:00+00")';
 
     expect(
-      e.geplant,
+      Erledigung.fromJson(zeile(geplant: text)).geplant,
+      DateTimeRange(start: DateTime(2026, 12, 9), end: DateTime(2026, 12, 9)),
+    );
+  });
+
+  test('fromJson: Tag in UTC, nicht in der Geräte-Zone (23:00 UTC bleibt)', () {
+    // Würde bei toLocal in UTC+1 oder mehr auf den Folgetag kippen.
+    const text = '["2026-12-09 23:00:00+00","2026-12-10 23:00:00+00")';
+
+    expect(
+      Erledigung.fromJson(zeile(geplant: text)).geplant,
       DateTimeRange(start: DateTime(2026, 12, 9), end: DateTime(2026, 12, 9)),
     );
   });
 
   test('fromJson macht das exklusive Ende inklusive (minus ein Tag)', () {
-    final text =
-        '["${tz(DateTime(2026, 12, 7))}","${tz(DateTime(2026, 12, 10))}")';
-
-    final e = Erledigung.fromJson(zeile(geplant: text));
+    const text = '["2026-12-07 00:00:00+00","2026-12-10 00:00:00+00")';
 
     expect(
-      e.geplant,
+      Erledigung.fromJson(zeile(geplant: text)).geplant,
       DateTimeRange(start: DateTime(2026, 12, 7), end: DateTime(2026, 12, 9)),
     );
   });

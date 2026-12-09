@@ -25,6 +25,8 @@ class ErledigungenRepository {
         .from('completions')
         .select()
         .eq('household_id', householdId)
+        // Hart gelöschte Aufgabe: aufgabe_id wird NULL (ON DELETE SET NULL).
+        .not('aufgabe_id', 'is', null)
         .gte('erledigt_am', seit.toUtc().toIso8601String());
     return rows.map(Erledigung.fromJson).toList();
   });

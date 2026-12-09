@@ -57,6 +57,8 @@ void main() {
     expect(anfrage.headers['Accept-Profile'], 'scrubbit');
     expect(anfrage.url.queryParameters['household_id'], 'eq.a');
     expect(anfrage.url.queryParameters['erledigt_am'], startsWith('gte.'));
+    // aufgabe_id ist nullable (hart gelöschte Aufgabe, ON DELETE SET NULL).
+    expect(anfrage.url.queryParameters['aufgabe_id'], 'not.is.null');
   });
 
   test('liste mit Serverfehler wirft eine AppException', () async {

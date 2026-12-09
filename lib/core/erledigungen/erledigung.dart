@@ -55,13 +55,16 @@ class Erledigung {
   }
 }
 
-/// tstzrange-Text, z. B. `["2026-12-09 23:00:00+00","2026-12-10 23:00:00+00")`.
+/// tstzrange-Text, z. B. `["2026-12-09 00:00:00+00","2026-12-10 00:00:00+00")`.
+/// #26 schreibt das Datum ohne Zone (= UTC-Mitternacht), also zählt der UTC-Tag.
 DateTimeRange _spanne(String text) {
-  DateTime tag(String s) => DateUtils.dateOnly(
-    DateTime.parse(
+  DateTime tag(String s) {
+    final t = DateTime.parse(
       s.replaceAll('"', '').trim().replaceFirst(' ', 'T'),
-    ).toLocal(),
-  );
+    ).toUtc();
+    return DateTime(t.year, t.month, t.day);
+  }
+
   final [von, bis] = text.substring(1, text.length - 1).split(',');
   return DateTimeRange(
     start: tag(von),
