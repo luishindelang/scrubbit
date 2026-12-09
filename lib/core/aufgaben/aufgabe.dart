@@ -41,6 +41,7 @@ class Aufgabe {
     this.uhrzeitVon,
     this.uhrzeitBis,
     this.geloescht = false,
+    this.angelegt,
   });
 
   factory Aufgabe.fromJson(Map<String, dynamic> json) => Aufgabe(
@@ -73,6 +74,10 @@ class Aufgabe {
     uhrzeitVon: _uhrzeit(json['uhrzeit_von']),
     uhrzeitBis: _uhrzeit(json['uhrzeit_bis']),
     geloescht: json['geloescht'] as bool,
+    // timestamptz: das lokale Datum zählt, nicht das UTC-Datum.
+    angelegt: json['created_at'] == null
+        ? null
+        : DateTime.parse(json['created_at'] as String).toLocal(),
   );
 
   final String? id;
@@ -103,6 +108,9 @@ class Aufgabe {
   final TimeOfDay? uhrzeitVon;
   final TimeOfDay? uhrzeitBis;
   final bool geloescht;
+
+  /// `created_at`; zählt als Beginn, wenn `beginnt` fehlt. Wird nicht geschrieben.
+  final DateTime? angelegt;
 
   Map<String, dynamic> toJson() => {
     'household_id': householdId,

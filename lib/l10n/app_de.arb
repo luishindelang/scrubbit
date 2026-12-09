@@ -315,5 +315,35 @@
       }
     }
   },
-  "wiederholungOhneEnde": "ohne Ende"
+  "wiederholungOhneEnde": "ohne Ende",
+  "startHeute": "Heute",
+  "startWoche": "Diese Woche",
+  "startMonat": "Diesen Monat",
+  "startWocheKurz": "Woche",
+  "startMonatKurz": "Monat",
+  "startFilterAlle": "Alle",
+  "startLeer": "Nichts zu tun",
+  "startNeuLaden": "Neu laden",
+  "startOder": "oder",
+  "startUnd": "und",
+  "startGlocke": "Neuigkeiten",
+  "startUhr": "{zeit} Uhr",
+  "@startUhr": {
+    "placeholders": {
+      "zeit": {
+        "type": "String"
+      }
+    }
+  },
+  "startUhrBis": "{von} – {bis} Uhr",
+  "@startUhrBis": {
+    "placeholders": {
+      "von": {
+        "type": "String"
+      },
+      "bis": {
+        "type": "String"
+      }
+    }
+  }
 }

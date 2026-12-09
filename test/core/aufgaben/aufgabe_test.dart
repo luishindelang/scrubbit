@@ -89,6 +89,35 @@ void main() {
     ]);
   });
 
+  test('fromJson liest created_at als angelegt', () {
+    final gelesen = Aufgabe.fromJson({
+      ...spalten,
+      'id': 't1',
+      'created_at': '2026-12-08T10:00:00Z',
+    });
+
+    expect(gelesen.angelegt, isNotNull);
+    expect(gelesen.angelegt!.year, 2026);
+    expect(gelesen.angelegt!.month, 12);
+  });
+
+  test('fromJson ohne created_at lässt angelegt leer', () {
+    expect(Aufgabe.fromJson({...spalten, 'id': 't1'}).angelegt, isNull);
+  });
+
+  test('toJson schreibt angelegt nicht', () {
+    final mit = Aufgabe(
+      householdId: 'a',
+      emoji: '🧹',
+      titel: 'Fegen',
+      art: Art.einmalig,
+      angelegt: dez(1),
+    );
+
+    expect(mit.toJson().containsKey('created_at'), isFalse);
+    expect(mit.toJson().containsKey('angelegt'), isFalse);
+  });
+
   test('verknuepfung zeitspannen wird als null gelesen', () {
     final gelesen = Aufgabe.fromJson({
       ...spalten,

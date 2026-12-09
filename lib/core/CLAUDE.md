@@ -2,7 +2,8 @@
 
 Alles, was mehr als ein Feature braucht. Kein Feature-Wissen hier drin. Wenn etwas nur ein Feature nutzt, gehört es in dessen Ordner.
 
-- `aufgaben/` – Modell, Repository für `scrubbit.tasks` und `tageFuer`; hier, weil Start und Kalender sie brauchen werden.
+- `aufgaben/` – Modell, Repository und `aufgabenProvider` für `scrubbit.tasks`, `tageFuer`, `terminFuer` (Spalte Heute/Woche/Monat, `vorkommen`); hier, weil Start und Kalender sie brauchen.
+- `punkte/` – `punktestandProvider` (View `punktestand`), hier, weil Start und Übersicht ihn zeigen.
 - `auth/current_user_provider.dart` – Login-Status (`currentUserProvider`); Anmelden/Abmelden bleibt in `features/auth`.
 - `household/` – Board = Haushalt: alle Features lesen `currentHouseholdProvider`.
 - `kategorien/` – Aufgaben-Kategorien samt Dialog (`showKategorien`), hier, weil mehrere Seiten sie brauchen.
