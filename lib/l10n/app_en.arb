@@ -318,6 +318,14 @@
       }
     }
   },
+  "startUeberfaellig": "until {zeit} · overdue",
+  "@startUeberfaellig": {
+    "placeholders": {
+      "zeit": {
+        "type": "String"
+      }
+    }
+  },
   "startUhrBis": "{von} – {bis}",
   "@startUhrBis": {
     "placeholders": {
