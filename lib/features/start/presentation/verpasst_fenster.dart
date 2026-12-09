@@ -22,6 +22,7 @@ Future<void> showVerpasst(
 }) => showDialog<void>(
   context: context,
   builder: (_) => Dialog(
+    insetPadding: const EdgeInsets.all(AppSpacing.md),
     child: ConstrainedBox(
       constraints: const BoxConstraints(maxWidth: 780),
       child: VerpasstFenster(
@@ -106,6 +107,9 @@ class VerpasstFenster extends ConsumerWidget {
   }
 }
 
+// Ab dieser Zeilenbreite stehen die Knöpfe neben dem Text (Canvas V2Verpasst).
+const _breitAb = 520.0;
+
 class _Zeile extends ConsumerWidget {
   const _Zeile({
     required this.verpasst,
@@ -143,61 +147,85 @@ class _Zeile extends ConsumerWidget {
         onTap: oeffnen,
         child: Padding(
           padding: const EdgeInsets.all(AppSpacing.md),
-          child: Row(
-            spacing: AppSpacing.md,
-            children: [
-              Text(a.emoji, style: theme.textTheme.headlineMedium),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(a.titel, style: theme.textTheme.titleMedium),
-                    Text(
-                      wann,
-                      style: theme.textTheme.bodyMedium?.copyWith(
-                        color: farben.error,
+          child: LayoutBuilder(
+            builder: (context, box) {
+              final breit = box.maxWidth >= _breitAb;
+              final info = [
+                Text(a.emoji, style: theme.textTheme.headlineMedium),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        a.titel,
+                        style: theme.textTheme.titleMedium,
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
                       ),
-                    ),
-                  ],
+                      Text(
+                        wann,
+                        style: theme.textTheme.bodyMedium?.copyWith(
+                          color: farben.error,
+                        ),
+                      ),
+                    ],
+                  ),
                 ),
-              ),
-              if (a.wichtig)
-                Row(
-                  mainAxisSize: MainAxisSize.min,
-                  spacing: AppSpacing.xs,
-                  children: [
-                    Icon(
-                      Icons.stars_rounded,
-                      color: farben.onTertiaryContainer,
+                if (a.wichtig)
+                  Row(
+                    mainAxisSize: MainAxisSize.min,
+                    spacing: AppSpacing.xs,
+                    children: [
+                      Icon(
+                        Icons.stars_rounded,
+                        color: farben.onTertiaryContainer,
+                      ),
+                      Text(
+                        l10n.verpasstAbzug(a.punkte),
+                        style: theme.textTheme.titleMedium,
+                      ),
+                    ],
+                  ),
+              ];
+              final knoepfe = Wrap(
+                alignment: WrapAlignment.end,
+                crossAxisAlignment: WrapCrossAlignment.center,
+                spacing: AppSpacing.md,
+                children: [
+                  if (eltern)
+                    TextButton(
+                      onPressed: () => verschieben(context, a, termin),
+                      child: Text(l10n.aufgabeVerschieben),
                     ),
-                    Text(
-                      l10n.verpasstAbzug(a.punkte),
-                      style: theme.textTheme.titleMedium,
+                  InkWell(
+                    onTap: oeffnen,
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Text(l10n.aufgabeGeschafft),
+                        BildKnopf(
+                          bild: 'assets/knoepfe/geschafft.png',
+                          bildAus: 'assets/knoepfe/geschafft-inaktiv.png',
+                          label: l10n.aufgabeGeschafft,
+                          groesse: 48,
+                          onTap: oeffnen,
+                        ),
+                      ],
                     ),
-                  ],
-                ),
-              if (eltern)
-                TextButton(
-                  onPressed: () => verschieben(context, a, termin),
-                  child: Text(l10n.aufgabeVerschieben),
-                ),
-              InkWell(
-                onTap: oeffnen,
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Text(l10n.aufgabeGeschafft),
-                    BildKnopf(
-                      bild: 'assets/knoepfe/geschafft.png',
-                      bildAus: 'assets/knoepfe/geschafft-inaktiv.png',
-                      label: l10n.aufgabeGeschafft,
-                      groesse: 48,
-                      onTap: oeffnen,
-                    ),
-                  ],
-                ),
-              ),
-            ],
+                  ),
+                ],
+              );
+              // Schmal (Handy) stehen die Knöpfe unter dem Text.
+              return breit
+                  ? Row(spacing: AppSpacing.md, children: [...info, knoepfe])
+                  : Column(
+                      spacing: AppSpacing.sm,
+                      children: [
+                        Row(spacing: AppSpacing.md, children: info),
+                        Align(alignment: Alignment.centerRight, child: knoepfe),
+                      ],
+                    );
+            },
           ),
         ),
       ),

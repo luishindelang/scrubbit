@@ -32,7 +32,7 @@ String wannSatz(
     final verschoben =
         termin != null &&
         termin.tage.isNotEmpty &&
-        termin.tage.any((t) => !aufgabe.tage.contains(t));
+        (termin.verpasst || termin.tage.any((t) => !aufgabe.tage.contains(t)));
     final tage = verschoben ? termin.tage : aufgabe.tage;
     teile.add(switch (verschoben ? Wann.datum : aufgabe.wann) {
       Wann.morgen => l10n.aufgabeMorgen,

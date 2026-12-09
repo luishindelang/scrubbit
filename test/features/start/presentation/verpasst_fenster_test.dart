@@ -46,8 +46,9 @@ void main() {
     WidgetTester tester,
     List<Aufgabe> aufgaben, {
     bool kind = false,
+    Size groesse = const Size(800, 1600),
   }) async {
-    tester.view.physicalSize = const Size(800, 1600);
+    tester.view.physicalSize = groesse;
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
     erledigungen = FakeErledigungenRepository(vorhanden: <Erledigung>[]);
@@ -97,6 +98,27 @@ void main() {
     await tester.tap(find.text('auf'));
     await tester.pumpAndSettle();
   }
+
+  testWidgets('Handy 390 px: lange Titel laufen nicht über', (tester) async {
+    await oeffne(tester, [
+      Aufgabe(
+        id: '1',
+        householdId: 'a',
+        emoji: '🧹',
+        titel: 'Sehr langer Titel einer wichtigen Aufgabe im Haushalt',
+        art: Art.einmalig,
+        wichtig: true,
+        tage: [tag(22)],
+      ),
+    ], groesse: const Size(390, 844));
+
+    expect(tester.takeException(), isNull);
+    expect(find.text('Geschafft!'), findsOneWidget);
+    expect(
+      tester.getSize(find.byType(VerpasstFenster)).width,
+      greaterThan(330),
+    );
+  });
 
   testWidgets('Titel nennt die Anzahl', (tester) async {
     await oeffne(tester, [einmalig('1', 22), einmalig('2', 21)]);
