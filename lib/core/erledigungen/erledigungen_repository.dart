@@ -16,6 +16,18 @@ class ErledigungenRepository {
         .from('completions')
         .insert(erledigung.toJson());
   });
+
+  // shortcut: nur die letzten 90 Tage, älter erledigte einmalige Termine mit Zieltag in der Zukunft tauchen wieder auf; bei Bedarf nach geplant filtern
+  Future<List<Erledigung>> liste(String householdId) => guard(() async {
+    final seit = DateTime.now().subtract(const Duration(days: 90));
+    final rows = await _client
+        .schema('scrubbit')
+        .from('completions')
+        .select()
+        .eq('household_id', householdId)
+        .gte('erledigt_am', seit.toUtc().toIso8601String());
+    return rows.map(Erledigung.fromJson).toList();
+  });
 }
 
 final erledigungenRepositoryProvider = Provider<ErledigungenRepository>((ref) {

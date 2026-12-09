@@ -1,6 +1,7 @@
 import '../../../core/aufgaben/aufgabe.dart';
 import '../../../core/aufgaben/termin.dart';
 import '../../../core/aufgaben/verschiebung.dart';
+import '../../../core/erledigungen/erledigung.dart';
 
 class StartEintrag {
   const StartEintrag(this.aufgabe, this.termin);
@@ -15,6 +16,7 @@ Map<Spalte, List<StartEintrag>> startSpalten(
   required DateTime heute,
   String? nutzerId,
   List<Verschiebung> verschiebungen = const [],
+  List<Erledigung> erledigungen = const [],
 }) {
   final spalten = {for (final s in Spalte.values) s: <StartEintrag>[]};
   for (final aufgabe in aufgaben) {
@@ -23,7 +25,12 @@ Map<Spalte, List<StartEintrag>> startSpalten(
         !aufgabe.nutzer.contains(nutzerId)) {
       continue;
     }
-    if (terminFuer(aufgabe, heute, verschiebungen: verschiebungen)
+    if (terminFuer(
+          aufgabe,
+          heute,
+          verschiebungen: verschiebungen,
+          erledigungen: erledigungen,
+        )
         case final termin?) {
       spalten[termin.spalte]!.add(StartEintrag(aufgabe, termin));
     }

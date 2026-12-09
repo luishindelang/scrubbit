@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/aufgaben/aufgabe.dart';
 import '../../../core/aufgaben/aufgaben_provider.dart';
 import '../../../core/erledigungen/erledigung.dart';
+import '../../../core/erledigungen/erledigungen_provider.dart';
 import '../../../core/erledigungen/erledigungen_repository.dart';
 import '../../../core/household/household_providers.dart';
 import '../../../core/punkte/punkte_provider.dart';
@@ -47,7 +48,8 @@ class AufgabeAbhakenController extends Notifier<AsyncValue<void>> {
       if (!ergebnis.hasError) {
         ref
           ..invalidate(aufgabenProvider)
-          ..invalidate(punktestandProvider);
+          ..invalidate(punktestandProvider)
+          ..invalidate(erledigungenProvider);
       }
     }
     return !ergebnis.hasError;
