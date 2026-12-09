@@ -384,6 +384,24 @@
   "punkteGesamt": "All time",
   "punkteGrafikLeer": "No people yet",
   "punkteGrafikFehler": "Points could not be loaded",
+  "statistikVerpasst": "Missed",
+  "statistikVerschoben": "Postponed",
+  "statistikWichtigVerpasst": "Important missed",
+  "statistikZuSpaet": "Late",
+  "statistikStrafpunkte": "{n, plural, =1{1 penalty point} other{{n} penalty points}}",
+  "@statistikStrafpunkte": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "statistikBegriffVerpasst": "Missed: not done, the deadline has passed.",
+  "statistikBegriffVerschoben": "Postponed: moved to another day.",
+  "statistikBegriffWichtig": "Important missed: missed and marked important; also counted under Missed.",
+  "statistikBegriffZuSpaet": "Late: done after the planned period.",
+  "statistikBegriffStrafpunkte": "Penalty points: points deducted for missed tasks.",
+  "statistikSheetLeer": "Nothing in the chosen period",
   "punkteGrafikSemantik": "Score: {liste}",
   "@punkteGrafikSemantik": {
     "placeholders": {

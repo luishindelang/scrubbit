@@ -440,6 +440,24 @@
   "punkteGesamt": "Gesamt",
   "punkteGrafikLeer": "Noch keine Personen",
   "punkteGrafikFehler": "Punkte konnten nicht geladen werden",
+  "statistikVerpasst": "Verpasst",
+  "statistikVerschoben": "Verschoben",
+  "statistikWichtigVerpasst": "Wichtige verpasst",
+  "statistikZuSpaet": "Zu spät",
+  "statistikStrafpunkte": "{n, plural, =1{1 Strafpunkt} other{{n} Strafpunkte}}",
+  "@statistikStrafpunkte": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "statistikBegriffVerpasst": "Verpasst: nicht erledigt, die Frist ist vorbei.",
+  "statistikBegriffVerschoben": "Verschoben: auf einen anderen Tag gelegt.",
+  "statistikBegriffWichtig": "Wichtige verpasst: verpasst und als wichtig markiert; zählt auch bei Verpasst.",
+  "statistikBegriffZuSpaet": "Zu spät: nach dem geplanten Zeitraum erledigt.",
+  "statistikBegriffStrafpunkte": "Strafpunkte: Punkte, die für Verpasstes abgezogen wurden.",
+  "statistikSheetLeer": "Nichts im gewählten Zeitraum",
   "punkteGrafikSemantik": "Punktestand: {liste}",
   "@punkteGrafikSemantik": {
     "placeholders": {
