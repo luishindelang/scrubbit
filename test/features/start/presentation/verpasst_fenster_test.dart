@@ -6,6 +6,8 @@ import 'package:scrubbit/core/aufgaben/aufgaben_repository.dart';
 import 'package:scrubbit/core/aufgaben/termin.dart';
 import 'package:scrubbit/core/aufgaben/verschiebungen_repository.dart';
 import 'package:scrubbit/core/datum/datums_auswahl.dart';
+import 'package:scrubbit/core/einstellungen/einstellungen.dart';
+import 'package:scrubbit/core/einstellungen/einstellungen_repository.dart';
 import 'package:scrubbit/core/erledigungen/erledigung.dart';
 import 'package:scrubbit/core/erledigungen/erledigungen_provider.dart';
 import 'package:scrubbit/core/erledigungen/erledigungen_repository.dart';
@@ -17,6 +19,7 @@ import 'package:scrubbit/features/start/presentation/verpasst_fenster.dart';
 
 import '../../../core/aufgaben/fake_aufgaben_repository.dart';
 import '../../../core/aufgaben/fake_verschiebungen_repository.dart';
+import '../../../core/einstellungen/fake_einstellungen_repository.dart';
 import '../../../core/erledigungen/fake_erledigungen_repository.dart';
 import '../../../core/household/fake_household_repository.dart';
 import '../../../test_app.dart';
@@ -47,6 +50,7 @@ void main() {
     List<Aufgabe> aufgaben, {
     bool kind = false,
     Size groesse = const Size(800, 1600),
+    Einstellungen einstellungen = const Einstellungen(),
   }) async {
     tester.view.physicalSize = groesse;
     tester.view.devicePixelRatio = 1;
@@ -66,6 +70,9 @@ void main() {
             FakeVerschiebungenRepository(),
           ),
           erledigungenRepositoryProvider.overrideWithValue(erledigungen),
+          einstellungenRepositoryProvider.overrideWithValue(
+            FakeEinstellungenRepository(start: einstellungen),
+          ),
           uhrProvider.overrideWithValue(() => DateTime(2025, 7, 23, 10)),
         ],
         child: MaterialApp(
@@ -136,6 +143,24 @@ void main() {
     await oeffne(tester, [einmalig('1', 22, wichtig: true), einmalig('2', 21)]);
 
     expect(find.text('−3'), findsOneWidget);
+  });
+
+  testWidgets('verpasste_wichtig an: unwichtige Aufgabe zeigt −3', (
+    tester,
+  ) async {
+    await oeffne(tester, [
+      einmalig('1', 22),
+    ], einstellungen: const Einstellungen(verpassteWichtig: true));
+
+    expect(find.text('−3'), findsOneWidget);
+  });
+
+  testWidgets('verpasste_wichtig aus: unwichtige Aufgabe zeigt kein −3', (
+    tester,
+  ) async {
+    await oeffne(tester, [einmalig('1', 22)]);
+
+    expect(find.text('−3'), findsNothing);
   });
 
   testWidgets('gestern fällige Aufgabe zeigt Gestern fällig', (tester) async {

@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../core/einstellungen/einstellungen_provider.dart';
 import '../../../core/l10n/l10n.dart';
+import '../../../core/modus/modus_provider.dart';
 import '../../../core/network/network.dart';
 import '../../../core/portal/portal_provider.dart';
 import '../../../core/theme/theme.dart';
@@ -50,6 +52,8 @@ class NutzerScreen extends ConsumerWidget {
 
   Widget _list(BuildContext context, WidgetRef ref, List<Member> members) {
     final l10n = context.l10n;
+    final einstellungen = ref.watch(einstellungenProvider).value;
+    final notifier = ref.read(einstellungenProvider.notifier);
     return ReorderableListView.builder(
       padding: const EdgeInsets.all(AppSpacing.md),
       buildDefaultDragHandles: false,
@@ -73,6 +77,27 @@ class NutzerScreen extends ConsumerWidget {
             child: Text(l10n.nutzerAdd),
           ),
           ?pinAendern,
+          if (ref.watch(modusProvider) == Modus.eltern &&
+              einstellungen != null) ...[
+            const SizedBox(height: AppSpacing.lg),
+            Text(
+              l10n.nutzerVerpasstTitel,
+              style: Theme.of(context).textTheme.titleMedium,
+            ),
+            Text(l10n.nutzerVerpasstErklaerung),
+            SwitchListTile(
+              title: Text(l10n.nutzerStrafpunkte),
+              subtitle: Text(l10n.nutzerStrafpunkteHinweis),
+              value: einstellungen.strafpunkte,
+              onChanged: (v) => _save(context, notifier.setStrafpunkte(v)),
+            ),
+            SwitchListTile(
+              title: Text(l10n.nutzerVerpassteWichtig),
+              subtitle: Text(l10n.nutzerVerpassteWichtigHinweis),
+              value: einstellungen.verpassteWichtig,
+              onChanged: (v) => _save(context, notifier.setVerpassteWichtig(v)),
+            ),
+          ],
         ],
       ),
     );
