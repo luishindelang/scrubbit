@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 
 import '../../../core/aufgaben/aufgabe.dart';
-import '../../../core/aufgaben/rhythmus_text.dart';
 import '../../../core/aufgaben/wann_satz.dart';
 import '../../../core/kategorien/kategorie.dart';
 import '../../../core/l10n/l10n.dart';
@@ -42,7 +41,8 @@ class AufgabeZusammenfassung extends StatelessWidget {
     return PopScope(
       canPop: false,
       onPopInvokedWithResult: (didPop, _) {
-        // Nach dem Speichern schließt pop die Seite; dann nicht zurück.
+        // System-Zurück soll zum Formular führen statt das Fenster zu schließen;
+        // das Schließen nach dem Speichern ruft didPop == true.
         if (!didPop) onZurueck();
       },
       child: Padding(
@@ -74,13 +74,7 @@ class AufgabeZusammenfassung extends StatelessWidget {
               wannSatz(l10n, aufgabe, locale),
               style: theme.textTheme.titleLarge,
             ),
-            Wrap(
-              spacing: AppSpacing.md,
-              children: [
-                Text(rhythmusText(l10n, aufgabe, locale)),
-                if (kategorie case final k?) Text('${k.emoji} ${k.name}'),
-              ],
-            ),
+            if (kategorie case final k?) Text('${k.emoji} ${k.name}'),
             if (notiz != null) Text(notiz),
             Row(
               spacing: AppSpacing.md,
@@ -102,15 +96,17 @@ class AufgabeZusammenfassung extends StatelessWidget {
                     : l10n.aufgabeOderEiner,
               ),
             if (fehler != null)
-              Text(fehler!, style: TextStyle(color: theme.colorScheme.error)),
+              Text(
+                fehler!,
+                style: theme.textTheme.bodyMedium?.copyWith(
+                  color: theme.colorScheme.error,
+                ),
+              ),
             Row(
               children: [
-                SizedBox(
-                  width: 140,
-                  child: TextButton(
-                    onPressed: onZurueck,
-                    child: Text(l10n.aufgabeZurueck),
-                  ),
+                TextButton(
+                  onPressed: onZurueck,
+                  child: Text(l10n.aufgabeZurueck),
                 ),
                 const Spacer(),
                 BildKnopf(
