@@ -329,6 +329,51 @@ void main() {
     });
   });
 
+  group('verpasst', () {
+    // jetzt = 7.12.2026; gestern = 6.12.
+    DateTimeRange tag(int t) =>
+        DateTimeRange(start: DateTime(2026, 12, t), end: DateTime(2026, 12, t));
+    Termin verpasst(int t, {Verknuepfung? v}) => Termin(
+      spalte: Spalte.heute,
+      tage: [tag(t)],
+      von: DateTime(2026, 12, t),
+      verknuepfung: v,
+      verpasst: true,
+    );
+
+    testWidgets('verpasster Termin zeigt die rote Wann-Zeile', (tester) async {
+      await oeffne(tester, t: verpasst(6));
+
+      expect(im(find.byKey(const Key('verpasstWann'))), findsOneWidget);
+    });
+
+    testWidgets('normaler Termin hat keine rote Wann-Zeile', (tester) async {
+      await oeffne(tester);
+
+      expect(find.byKey(const Key('verpasstWann')), findsNothing);
+    });
+
+    testWidgets('Abhaken eines verpassten Termins schreibt geplant = gestern', (
+      tester,
+    ) async {
+      await oeffne(tester, t: verpasst(6));
+      await tippe(tester, person('alex'));
+      await tippe(tester, geschafft);
+
+      expect(repo.abgehakt.single.geplant, tag(6));
+    });
+
+    testWidgets('Abhaken eines verpassten UND-Tags schreibt dessen Tag', (
+      tester,
+    ) async {
+      await oeffne(tester, t: verpasst(5, v: Verknuepfung.und));
+      await tippe(tester, person('alex'));
+      await tippe(tester, geschafft);
+
+      expect(repo.abgehakt.single.geplant, tag(5));
+    });
+  });
+
   group('Geschafft!', () {
     testWidgets('schreibt wer, Punkte und Zeit und schließt mit Ergebnis', (
       tester,

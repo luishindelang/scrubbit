@@ -147,11 +147,13 @@ class _AufgabeAnsichtState extends ConsumerState<AufgabeAnsicht> {
     ).showSnackBar(SnackBar(content: Text(mapException(fehler).message)));
   }
 
-  // Bei UND zählt nur der angezeigte Tag: der erste offene, mindestens heute.
+  // Bei UND zählt nur der angezeigte Tag: der erste offene, mindestens heute (verpasst: sein Tag).
   DateTimeRange _undTag(DateTimeRange erste) {
     final heute = DateUtils.dateOnly(ref.read(uhrProvider)());
     final start = DateUtils.dateOnly(erste.start);
-    final tag = start.isBefore(heute) ? heute : start;
+    final tag = start.isBefore(heute) && !widget.termin.verpasst
+        ? heute
+        : start;
     return DateTimeRange(start: tag, end: tag);
   }
 
@@ -235,10 +237,14 @@ class _AufgabeAnsichtState extends ConsumerState<AufgabeAnsicht> {
     final jetzt = hatFenster
         ? ref.watch(jetztProvider).value ?? ref.read(uhrProvider)()
         : null;
-    if (jetzt == null || !istUeberfaellig(_aufgabe, widget.termin, jetzt)) {
+    final rot =
+        widget.termin.verpasst ||
+        (jetzt != null && istUeberfaellig(_aufgabe, widget.termin, jetzt));
+    if (!rot) {
       return Text(satz, style: theme.textTheme.titleMedium);
     }
     return DecoratedBox(
+      key: widget.termin.verpasst ? const Key('verpasstWann') : null,
       decoration: BoxDecoration(
         color: theme.colorScheme.errorContainer,
         borderRadius: BorderRadius.circular(AppRadius.sm),

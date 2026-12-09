@@ -90,6 +90,24 @@ void main() {
     expect(wannSatz(l10n, a, 'de', termin: unverschoben), 'Heute');
   });
 
+  test('wannSatz nennt bei verpasstem Termin den verpassten Tag', () {
+    final a = Aufgabe(
+      householdId: 'a',
+      emoji: '🧹',
+      titel: 'Fegen',
+      art: Art.einmalig,
+      wann: Wann.heute,
+      tage: [tag(9)],
+    );
+    final t = Termin(
+      spalte: Spalte.heute,
+      tage: [tag(9)],
+      von: DateTime(2026, 12, 9),
+      verpasst: true,
+    );
+    expect(wannSatz(l10n, a, 'de', termin: t), '9. Dez.');
+  });
+
   test('wannSatz einmalig nennt Heute, Morgen, Woche und Monat', () {
     expect(
       [

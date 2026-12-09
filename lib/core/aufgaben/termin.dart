@@ -16,6 +16,7 @@ class Termin {
     this.tage = const [],
     this.von,
     this.verknuepfung,
+    this.verpasst = false,
   });
 
   final Spalte spalte;
@@ -26,6 +27,9 @@ class Termin {
   /// Ursprungstag, auch wenn der Termin verschoben ist; Schlüssel der Verschiebung.
   final DateTime? von;
   final Verknuepfung? verknuepfung;
+
+  /// Der Termin liegt in der Vergangenheit und ist nicht erledigt.
+  final bool verpasst;
 }
 
 /// Spalte und Tage einer Aufgabe, null = nichts Anstehendes.
@@ -115,7 +119,7 @@ Termin? terminFuer(
               ),
           ]
           .where(
-            (e) => !_erledigt(
+            (e) => !erledigt(
               e.range,
               eigeneErledigungen,
               aufgabe.verknuepfung == Verknuepfung.und,
@@ -225,7 +229,7 @@ bool _zaehlt(Aufgabe a, DateTime tag, DateTime start, int n) {
 }
 
 // Bei UND steht je Abhaken nur ein Tag in geplant; er erledigt die Spanne, in der er liegt.
-bool _erledigt(DateTimeRange range, List<Erledigung> erledigungen, bool und) {
+bool erledigt(DateTimeRange range, List<Erledigung> erledigungen, bool und) {
   final start = DateUtils.dateOnly(range.start);
   final ende = DateUtils.dateOnly(range.end);
   return erledigungen.any((e) {

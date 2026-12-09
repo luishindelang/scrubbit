@@ -20,6 +20,8 @@ import '../domain/start_spalten.dart';
 import 'nutzer_filter.dart';
 import 'start_kopf.dart';
 import 'start_spalte.dart';
+import 'verpasst_fenster.dart';
+import 'verpasst_streifen.dart';
 
 // Frosch am Handy unten, etwas links der Mitte (Canvas V2HandyStart).
 const _froschStelle = Alignment(-0.3, 1);
@@ -32,12 +34,14 @@ class StartScreen extends ConsumerStatefulWidget {
     this.schloss,
     this.neueAufgabe,
     this.aufgabeOeffnen,
+    this.verschieben,
   });
 
   /// Von der App hereingereicht, weil Features sich nicht importieren.
   final Widget? schloss;
   final Widget? neueAufgabe;
   final Future<void> Function(BuildContext, Aufgabe, Termin)? aufgabeOeffnen;
+  final Future<bool> Function(BuildContext, Aufgabe, Termin)? verschieben;
 
   @override
   ConsumerState<StartScreen> createState() => _StartScreenState();
@@ -77,6 +81,13 @@ class _StartScreenState extends ConsumerState<StartScreen> {
     }
   }
 
+  void _verpasstOeffnen() {
+    final oeffnen = widget.aufgabeOeffnen;
+    final verschieben = widget.verschieben;
+    if (oeffnen == null || verschieben == null) return;
+    showVerpasst(context, aufgabeOeffnen: oeffnen, verschieben: verschieben);
+  }
+
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
@@ -105,6 +116,7 @@ class _StartScreenState extends ConsumerState<StartScreen> {
           return Column(
             children: [
               StartKopf(heute: heute),
+              VerpasstStreifen(handy: handy, onTap: _verpasstOeffnen),
               NutzerFilter(handy: handy),
               Expanded(child: _inhalt(context, heute, handy)),
             ],

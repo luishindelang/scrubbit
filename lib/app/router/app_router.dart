@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../core/config/env.dart';
 import '../../features/aufgaben/presentation/aufgabe_ansicht.dart';
+import '../../features/aufgaben/presentation/aufgabe_verschieben.dart';
 import '../../features/aufgaben/presentation/neue_aufgabe_knopf.dart';
 import '../../features/auth/application/auth_provider.dart';
 import '../../features/auth/presentation/login_screen.dart';
@@ -68,6 +69,7 @@ final routerProvider = Provider<GoRouter>((ref) {
             neueAufgabe: const NeueAufgabeKnopf(),
             aufgabeOeffnen: (c, a, t) =>
                 showAufgabe(c, a, t, pinAbfrage: elternPinAbfragen),
+            verschieben: showVerschieben,
           ),
         ),
         routes: [
