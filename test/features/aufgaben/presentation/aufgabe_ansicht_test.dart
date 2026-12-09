@@ -55,6 +55,7 @@ void main() {
   Future<void> oeffne(
     WidgetTester tester, {
     Aufgabe a = aufgabe,
+    Termin? t,
     bool kind = false,
     FakeErledigungenRepository? erledigungen,
     bool pin = true,
@@ -96,7 +97,7 @@ void main() {
     ergebnis = showAufgabe(
       context,
       a,
-      termin,
+      t ?? termin,
       pinAbfrage: (_) async {
         pinAufrufe++;
         return pinAntwort;
@@ -281,6 +282,50 @@ void main() {
       await tippe(tester, geschafft);
 
       expect(repo.abgehakt.single.erledigtAm, DateTime(2026, 12, 7, 9));
+    });
+  });
+
+  group('UND/ODER beim Abhaken', () {
+    DateTimeRange tag(int t) =>
+        DateTimeRange(start: DateTime(2026, 12, t), end: DateTime(2026, 12, t));
+    Termin mitTagen(Verknuepfung v, List<DateTimeRange> tage) =>
+        Termin(spalte: Spalte.woche, tage: tage, verknuepfung: v);
+
+    testWidgets('UND schreibt nur den ersten Tag, mindestens heute', (
+      tester,
+    ) async {
+      await oeffne(tester, t: mitTagen(Verknuepfung.und, [tag(9), tag(11)]));
+      await tippe(tester, person('alex'));
+      await tippe(tester, geschafft);
+      expect(repo.abgehakt.single.geplant, tag(9));
+    });
+
+    testWidgets('UND: Spanne ab gestern zählt ab heute', (tester) async {
+      await oeffne(
+        tester,
+        t: mitTagen(Verknuepfung.und, [
+          DateTimeRange(
+            start: DateTime(2026, 12, 5),
+            end: DateTime(2026, 12, 9),
+          ),
+        ]),
+      );
+      await tippe(tester, person('alex'));
+      await tippe(tester, geschafft);
+      expect(repo.abgehakt.single.geplant, tag(7));
+    });
+
+    testWidgets('ODER schreibt die ganze Spanne wie bisher', (tester) async {
+      await oeffne(tester, t: mitTagen(Verknuepfung.oder, [tag(9), tag(11)]));
+      await tippe(tester, person('alex'));
+      await tippe(tester, geschafft);
+      expect(
+        repo.abgehakt.single.geplant,
+        DateTimeRange(
+          start: DateTime(2026, 12, 9),
+          end: DateTime(2026, 12, 11),
+        ),
+      );
     });
   });
 
