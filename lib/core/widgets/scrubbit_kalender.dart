@@ -20,6 +20,7 @@ class ScrubbitKalender extends StatefulWidget {
     this.ersterTag,
     this.blaettern = true,
     this.zeitspanne = true,
+    this.einzeltag = false,
     this.zeilenEnde,
   });
 
@@ -32,6 +33,9 @@ class ScrubbitKalender extends StatefulWidget {
   final bool blaettern;
 
   final bool zeitspanne;
+
+  /// Genau ein Tag: Antippen ersetzt die Wahl, keine Verknüpfung, keine Spanne.
+  final bool einzeltag;
   final Widget? zeilenEnde;
 
   @override
@@ -43,7 +47,8 @@ class _ScrubbitKalenderState extends State<ScrubbitKalender> {
     widget.heute ?? DateTime.now(),
   );
   late DateTime _monat = _startMonat();
-  late bool _zeitspanne = widget.auswahl.offenerAnfang != null;
+  late bool _zeitspanne =
+      !widget.einzeltag && widget.auswahl.offenerAnfang != null;
 
   DateTime _startMonat() {
     final gewaehlt = [
@@ -73,6 +78,12 @@ class _ScrubbitKalenderState extends State<ScrubbitKalender> {
       !tag.isBefore(s.start) && !tag.isAfter(s.end);
 
   void _tippe(DateTime tag) {
+    if (widget.einzeltag) {
+      widget.onGeaendert(
+        DatumsAuswahl(tage: {tag}, verknuepfung: Verknuepfung.oder),
+      );
+      return;
+    }
     final DatumsAuswahl(:tage, :spannen) = widget.auswahl;
     if (!_zeitspanne) {
       _melde(
@@ -196,37 +207,40 @@ class _ScrubbitKalenderState extends State<ScrubbitKalender> {
         Row(
           children: [
             Expanded(
-              child: Wrap(
-                spacing: AppSpacing.sm,
-                crossAxisAlignment: WrapCrossAlignment.center,
-                children: [
-                  SegmentSchalter<Verknuepfung>(
-                    klein: true,
-                    optionen: {
-                      Verknuepfung.und: l10n.kalenderUnd,
-                      Verknuepfung.oder: l10n.kalenderOder,
-                    },
-                    gewaehlt: widget.auswahl.verknuepfung,
-                    onGewaehlt: (wert) => _melde(verknuepfung: wert),
-                  ),
-                  if (widget.zeitspanne)
-                    FilterChip(
-                      avatar: const Icon(Icons.date_range_rounded),
-                      label: Text(l10n.kalenderZeitspanne),
-                      selected: _zeitspanne,
-                      onSelected: (an) {
-                        setState(() => _zeitspanne = an);
-                        if (!an) _melde(anfangWeg: true);
-                      },
+              child: widget.einzeltag
+                  ? const SizedBox()
+                  : Wrap(
+                      spacing: AppSpacing.sm,
+                      crossAxisAlignment: WrapCrossAlignment.center,
+                      children: [
+                        SegmentSchalter<Verknuepfung>(
+                          klein: true,
+                          optionen: {
+                            Verknuepfung.und: l10n.kalenderUnd,
+                            Verknuepfung.oder: l10n.kalenderOder,
+                          },
+                          gewaehlt: widget.auswahl.verknuepfung,
+                          onGewaehlt: (wert) => _melde(verknuepfung: wert),
+                        ),
+                        if (widget.zeitspanne)
+                          FilterChip(
+                            avatar: const Icon(Icons.date_range_rounded),
+                            label: Text(l10n.kalenderZeitspanne),
+                            selected: _zeitspanne,
+                            onSelected: (an) {
+                              setState(() => _zeitspanne = an);
+                              if (!an) _melde(anfangWeg: true);
+                            },
+                          ),
+                      ],
                     ),
-                ],
-              ),
             ),
             ?widget.zeilenEnde,
           ],
         ),
         // Ohne Zeitspannen gibt es erst ab zwei Tagen etwas zu verknüpfen.
-        if (widget.zeitspanne || widget.auswahl.tage.length > 1) ...[
+        if (!widget.einzeltag &&
+            (widget.zeitspanne || widget.auswahl.tage.length > 1)) ...[
           const SizedBox(height: AppSpacing.sm),
           Semantics(
             liveRegion: true,
@@ -332,6 +346,7 @@ Future<DatumsAuswahl?> waehleDatum(
   DatumsAuswahl start = const DatumsAuswahl(),
   DateTime? heute,
   DateTime? ersterTag,
+  bool einzeltag = false,
 }) {
   var auswahl = start;
   Widget inhalt(BuildContext context) => Padding(
@@ -354,6 +369,7 @@ Future<DatumsAuswahl?> waehleDatum(
           ScrubbitKalender(
             heute: heute,
             ersterTag: ersterTag,
+            einzeltag: einzeltag,
             auswahl: auswahl,
             onGeaendert: (neu) => setState(() => auswahl = neu),
             zeilenEnde: BildKnopf(

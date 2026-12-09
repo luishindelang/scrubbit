@@ -367,6 +367,15 @@ void main() {
       },
     );
 
+    testWidgets('Eltern: Verschieben-Knopf ist neben Bearbeiten sichtbar', (
+      tester,
+    ) async {
+      await oeffne(tester);
+
+      expect(im(find.text('Verschieben')), findsOneWidget);
+      expect(im(find.text('Bearbeiten')), findsOneWidget);
+    });
+
     testWidgets('Kind: weder Bearbeiten noch Verschieben', (tester) async {
       await oeffne(tester, kind: true);
 

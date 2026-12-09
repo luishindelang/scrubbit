@@ -4,22 +4,35 @@ import 'package:flutter/material.dart';
 
 import '../datum/datums_auswahl.dart';
 import 'aufgabe.dart';
+import 'verschiebung.dart';
 
 enum Spalte { heute, woche, monat }
 
 /// Wo eine Aufgabe ansteht und an welchen Tagen.
 class Termin {
-  const Termin({required this.spalte, this.tage = const [], this.verknuepfung});
+  const Termin({
+    required this.spalte,
+    this.tage = const [],
+    this.von,
+    this.verknuepfung,
+  });
 
   final Spalte spalte;
 
   /// Spannen (Ende inklusive), die die Spalte bestimmen; leer bei ganzer Woche/Monat.
   final List<DateTimeRange> tage;
+
+  /// Ursprungstag, auch wenn der Termin verschoben ist; Schlüssel der Verschiebung.
+  final DateTime? von;
   final Verknuepfung? verknuepfung;
 }
 
 /// Spalte und Tage einer Aufgabe, null = nichts Anstehendes.
-Termin? terminFuer(Aufgabe aufgabe, DateTime heute) {
+Termin? terminFuer(
+  Aufgabe aufgabe,
+  DateTime heute, {
+  List<Verschiebung> verschiebungen = const [],
+}) {
   final h = DateUtils.dateOnly(heute);
   final sonntag = DateTime(
     h.year,
@@ -36,48 +49,88 @@ Termin? terminFuer(Aufgabe aufgabe, DateTime heute) {
       ? Spalte.monat
       : null;
 
-  Termin? ergebnis(Spalte spalte, List<DateTimeRange> tage) =>
-      Termin(spalte: spalte, tage: tage, verknuepfung: aufgabe.verknuepfung);
+  Termin? ergebnis(Spalte spalte, List<DateTimeRange> tage, DateTime von) =>
+      Termin(
+        spalte: spalte,
+        tage: tage,
+        von: von,
+        verknuepfung: aufgabe.verknuepfung,
+      );
+
+  // Ein Ziel in der Vergangenheit gilt nicht: Der Ursprungstag bleibt.
+  Verschiebung? verschoben(DateTime von) => verschiebungen
+      .where(
+        (v) =>
+            v.aufgabeId == aufgabe.id &&
+            v.von == DateUtils.dateOnly(von) &&
+            !v.auf.isBefore(h),
+      )
+      .firstOrNull;
 
   if (aufgabe.art == Art.wiederkehrend) {
     final bis = sonntag.isAfter(monatsende) ? sonntag : monatsende;
-    final tage = vorkommen(aufgabe, von: h, bis: bis);
+    final eigene = [
+      for (final v in verschiebungen)
+        if (v.aufgabeId == aufgabe.id && !v.auf.isBefore(h)) v,
+    ];
+    final tage =
+        [
+            for (final t in vorkommen(aufgabe, von: h, bis: bis))
+              if (!eigene.any((v) => v.von == t)) (tag: t, von: t),
+            for (final v in eigene) (tag: v.auf, von: v.von),
+          ].where((e) => spalteFuer(e.tag) != null).toList()
+          ..sort((a, b) => a.tag.compareTo(b.tag));
     if (tage.isEmpty) return null;
-    final spalte = spalteFuer(tage.first)!;
+    final spalte = spalteFuer(tage.first.tag)!;
     return ergebnis(spalte, [
-      for (final t in tage)
-        if (spalteFuer(t) == spalte) DateTimeRange(start: t, end: t),
-    ]);
+      for (final e in tage)
+        if (spalteFuer(e.tag) == spalte)
+          DateTimeRange(start: e.tag, end: e.tag),
+    ], tage.first.von);
   }
+
+  // Verschoben wird die ganze Spanne auf einen Einzeltag.
+  final eintraege = [
+    for (final t in aufgabe.tage)
+      (
+        range: switch (verschoben(t.start)) {
+          final v? => DateTimeRange(start: v.auf, end: v.auf),
+          null => t,
+        },
+        von: DateUtils.dateOnly(t.start),
+      ),
+  ];
 
   // „Ganz“ nur bei einer Spanne über die ganze Woche/den ganzen Monat; ein
   // einzelner Tag oder eine Teilspanne bleibt ein Termin mit Tagen.
-  final ganz = switch ((aufgabe.wann, aufgabe.tage)) {
-    (Wann.woche, [final t]) when _ganzeWoche(t) => Spalte.woche,
-    (Wann.monat, [final t]) when _ganzerMonat(t) => Spalte.monat,
+  final ganz = switch ((aufgabe.wann, eintraege)) {
+    (Wann.woche, [final e]) when _ganzeWoche(e.range) => Spalte.woche,
+    (Wann.monat, [final e]) when _ganzerMonat(e.range) => Spalte.monat,
     _ => null,
   };
   if (ganz != null) {
-    final ende = DateUtils.dateOnly(aufgabe.tage.single.end);
-    return ende.isBefore(h) ? null : ergebnis(ganz, const []);
+    final e = eintraege.single;
+    return DateUtils.dateOnly(e.range.end).isBefore(h)
+        ? null
+        : ergebnis(ganz, const [], e.von);
   }
 
   final offen = [
-    for (final t in aufgabe.tage)
-      if (!DateUtils.dateOnly(t.end).isBefore(h)) t,
-  ]..sort((a, b) => a.start.compareTo(b.start));
+    for (final e in eintraege)
+      if (!DateUtils.dateOnly(e.range.end).isBefore(h)) e,
+  ]..sort((a, b) => a.range.start.compareTo(b.range.start));
   DateTime kandidat(DateTimeRange t) {
     final start = DateUtils.dateOnly(t.start);
     return start.isBefore(h) ? h : start;
   }
 
   if (offen.isEmpty) return null;
-  final spalte = spalteFuer(kandidat(offen.first));
+  final spalte = spalteFuer(kandidat(offen.first.range));
   if (spalte == null) return null;
   return ergebnis(spalte, [
-    for (final t in offen)
-      if (spalteFuer(kandidat(t)) == spalte) t,
-  ]);
+    for (final e in offen)
+      if (spalteFuer(kandidat(e.range)) == spalte) e.range,
+  ], offen.first.von);
 }
 
 /// Vorkommen einer wiederkehrenden Aufgabe, nur Datum, aufsteigend, in [von, bis].

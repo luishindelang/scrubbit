@@ -258,6 +258,8 @@
   },
   "aufgabePunkteSchloss": "Change points – parent PIN required",
   "aufgabeBearbeiten": "Edit",
+  "aufgabeVerschieben": "Postpone",
+  "verschiebenAnderesDatum": "Choose another date",
   "wiederholungAm": "on",
   "rhythmusEinmalig": "once",
   "rhythmusTage": "{n, plural, =1{every day} other{every {n} days}}",
