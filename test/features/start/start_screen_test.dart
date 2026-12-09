@@ -142,9 +142,9 @@ void main() {
     await tester.pumpWidget(await standardApp());
     await tester.pumpAndSettle();
 
-    await tester.tap(find.byTooltip('Übersicht & Punkte'));
+    await tester.tap(find.byTooltip('Übersicht'));
     await tester.pumpAndSettle();
-    expect(find.widgetWithText(AppBar, 'Übersicht & Punkte'), findsOneWidget);
+    expect(find.widgetWithText(AppBar, 'Übersicht'), findsOneWidget);
   });
 
   group('Kopf', () {
@@ -189,9 +189,9 @@ void main() {
     ) async {
       await pumpTablet(tester);
 
-      await tap(tester, find.byTooltip('Übersicht & Punkte'));
+      await tap(tester, find.byTooltip('Übersicht'));
 
-      expect(find.widgetWithText(AppBar, 'Übersicht & Punkte'), findsOneWidget);
+      expect(find.widgetWithText(AppBar, 'Übersicht'), findsOneWidget);
     });
 
     testWidgets('Glocke ist sichtbar ohne Aktion', (tester) async {

@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../core/config/env.dart';
 import '../../features/aufgaben/presentation/aufgabe_ansicht.dart';
+import '../../features/aufgaben/presentation/aufgabe_formular.dart';
 import '../../features/aufgaben/presentation/aufgabe_verschieben.dart';
 import '../../features/aufgaben/presentation/neue_aufgabe_knopf.dart';
 import '../../features/auth/application/auth_provider.dart';
@@ -76,8 +77,14 @@ final routerProvider = Provider<GoRouter>((ref) {
           GoRoute(
             path: AppRoute.uebersicht.segment,
             name: AppRoute.uebersicht.name,
-            builder: (context, state) =>
-                const HouseholdGate(child: UebersichtScreen()),
+            builder: (context, state) => HouseholdGate(
+              child: UebersichtScreen(
+                aufgabeOeffnen: (c, a, t) =>
+                    showAufgabe(c, a, t, pinAbfrage: elternPinAbfragen),
+                neueWiederkehrend: (c) =>
+                    showAufgabeFormular(c, wiederholt: true),
+              ),
+            ),
             routes: [
               GoRoute(
                 path: AppRoute.statistik.segment,
