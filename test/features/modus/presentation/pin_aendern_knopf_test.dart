@@ -8,12 +8,12 @@ import 'package:scrubbit/core/modus/modus_provider.dart';
 import 'package:scrubbit/core/network/network.dart';
 import 'package:scrubbit/features/modus/data/pin_aendern_repository.dart';
 import 'package:scrubbit/features/modus/data/pin_repository.dart';
-import 'package:scrubbit/features/nutzer/data/members_repository.dart';
-import 'package:scrubbit/features/nutzer/domain/member.dart';
+import 'package:scrubbit/core/nutzer/members_repository.dart';
+import 'package:scrubbit/core/nutzer/member.dart';
 
 import '../../../core/household/fake_household_repository.dart';
 import '../../../test_app.dart';
-import '../../nutzer/fake_members_repository.dart';
+import '../../../core/nutzer/fake_members_repository.dart';
 import 'schloss_knopf_test.dart' show FakePinRepository;
 
 class FakePinAendernRepository implements PinAendernRepository {

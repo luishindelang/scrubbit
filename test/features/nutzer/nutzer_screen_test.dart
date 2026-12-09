@@ -6,11 +6,11 @@ import 'package:scrubbit/core/household/household_providers.dart';
 import 'package:scrubbit/core/network/network.dart';
 import 'package:scrubbit/core/portal/portal_provider.dart';
 import 'package:scrubbit/core/theme/theme.dart';
-import 'package:scrubbit/features/nutzer/data/members_repository.dart';
+import 'package:scrubbit/core/nutzer/members_repository.dart';
 
 import '../../core/household/fake_household_repository.dart';
 import '../../test_app.dart';
-import 'fake_members_repository.dart';
+import '../../core/nutzer/fake_members_repository.dart';
 
 void main() {
   Future<void> pumpScreen(

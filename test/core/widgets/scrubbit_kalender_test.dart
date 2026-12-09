@@ -29,6 +29,8 @@ void main() {
   Future<List<DatumsAuswahl>> zeigeKalender(
     WidgetTester tester, {
     DatumsAuswahl start = const DatumsAuswahl(),
+    DateTime? ersterTag,
+    bool blaettern = true,
   }) async {
     flaeche(tester, const Size(500, 1000));
     final meldungen = <DatumsAuswahl>[];
@@ -40,6 +42,8 @@ void main() {
             builder: (context, setState) => ScrubbitKalender(
               auswahl: auswahl,
               heute: dez(8),
+              ersterTag: ersterTag,
+              blaettern: blaettern,
               onGeaendert: (neu) {
                 meldungen.add(neu);
                 setState(() => auswahl = neu);
@@ -270,6 +274,82 @@ void main() {
 
     expect(meldungen.last.spannen, [spanne(14, 16)]);
     expect(meldungen.last.offenerAnfang, isNull);
+  });
+
+  testWidgets('ohne ersterTag ist auch Vergangenes wählbar', (tester) async {
+    final meldungen = await zeigeKalender(tester);
+
+    await tippeTag(tester, 7);
+
+    expect(meldungen.last.tage, {dez(7)});
+  });
+
+  testWidgets('Tage vor ersterTag sind nicht wählbar, er selbst schon', (
+    tester,
+  ) async {
+    final meldungen = await zeigeKalender(tester, ersterTag: dez(8));
+
+    await tippeTag(tester, 7);
+    expect(meldungen, isEmpty);
+
+    await tippeTag(tester, 8);
+    expect(meldungen.last.tage, {dez(8)});
+  });
+
+  testWidgets('ohne blaettern gibt es keine Monats-Pfeile', (tester) async {
+    await zeigeKalender(tester, blaettern: false);
+
+    expect(find.byIcon(Icons.chevron_left_rounded), findsNothing);
+    expect(find.byIcon(Icons.chevron_right_rounded), findsNothing);
+  });
+
+  testWidgets('mit zeitspanne false gibt es keinen Zeitspanne-Chip', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      app(
+        SingleChildScrollView(
+          child: ScrubbitKalender(
+            auswahl: const DatumsAuswahl(),
+            heute: dez(8),
+            zeitspanne: false,
+            onGeaendert: (_) {},
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.widgetWithText(FilterChip, 'Zeitspanne'), findsNothing);
+  });
+
+  testWidgets('ohne Zeitspanne kommt der Hinweis erst ab zwei Tagen', (
+    tester,
+  ) async {
+    var auswahl = const DatumsAuswahl();
+    await tester.pumpWidget(
+      app(
+        SingleChildScrollView(
+          child: StatefulBuilder(
+            builder: (context, setState) => ScrubbitKalender(
+              auswahl: auswahl,
+              heute: dez(8),
+              zeitspanne: false,
+              onGeaendert: (neu) => setState(() => auswahl = neu),
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    final hinweis = find.textContaining('Bitte UND oder ODER');
+
+    await tippeTag(tester, 10);
+    expect(hinweis, findsNothing);
+
+    await tippeTag(tester, 11);
+    expect(hinweis, findsOneWidget);
+    expect(find.textContaining('Spanne'), findsNothing);
   });
 
   testWidgets('X gibt null zurück', (tester) async {
