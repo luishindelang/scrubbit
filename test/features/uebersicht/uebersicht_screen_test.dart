@@ -167,6 +167,43 @@ void main() {
       );
     });
 
+    testWidgets(
+      'Handy: Überschrift bricht nicht um, Uhrzeit-Pille bleibt sichtbar',
+      (tester) async {
+        await pump(
+          tester,
+          size: handy,
+          liste: [
+            Aufgabe(
+              householdId: 'a',
+              emoji: '🧹',
+              titel: 'Fegen',
+              art: Art.wiederkehrend,
+              rhythmusAnzahl: 2,
+              rhythmusEinheit: RhythmusEinheit.wochen,
+              wochentage: const [1, 4],
+              abAbhaken: true,
+              uhrzeitVon: const TimeOfDay(hour: 19, minute: 30),
+            ),
+          ],
+        );
+        await tap(tester, find.text('Wiederkehrend'));
+        final titel = find.text('Wiederkehrend').last;
+        expect(
+          tester.renderObject<RenderParagraph>(titel).size.height,
+          lessThan(40),
+        );
+        expect(tester.takeException(), isNull);
+        for (final f in [
+          find.textContaining('ab dem Abhaken'),
+          find.text('19:30 Uhr'),
+        ]) {
+          expect(f, findsOneWidget);
+          expect(tester.getRect(f).right, lessThanOrEqualTo(390));
+        }
+      },
+    );
+
     testWidgets('Pillen zeigen Rhythmus, Wochentage und Uhrzeit', (
       tester,
     ) async {
@@ -189,6 +226,16 @@ void main() {
 
       await tap(tester, find.byTooltip('Suche löschen'));
       expect(find.text('Spülen'), findsOneWidget);
+    });
+
+    testWidgets('Tablet: lange Kategorie-Chips werden nicht abgeschnitten', (
+      tester,
+    ) async {
+      await pump(tester, size: const Size(1100, 800));
+      for (final t in ['🍳 Küche', '🛁 Bad', 'Kategorien']) {
+        final r = tester.getRect(find.text(t).first);
+        expect(r.right, lessThanOrEqualTo(550));
+      }
     });
 
     testWidgets('Kategorie-Chip filtert', (tester) async {

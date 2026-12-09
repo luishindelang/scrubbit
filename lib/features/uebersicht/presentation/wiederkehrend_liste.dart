@@ -87,11 +87,22 @@ class _WiederkehrendListeState extends ConsumerState<WiederkehrendListe> {
         Row(
           spacing: AppSpacing.sm,
           children: [
-            Flexible(
-              child: Text(l10n.uebersichtWiederkehrend, style: text.titleLarge),
+            Expanded(
+              child: Row(
+                spacing: AppSpacing.sm,
+                children: [
+                  Flexible(
+                    child: Text(
+                      l10n.uebersichtWiederkehrend,
+                      style: text.titleLarge,
+                      maxLines: 1,
+                      softWrap: false,
+                    ),
+                  ),
+                  Text('${alle.length}', style: text.titleMedium),
+                ],
+              ),
             ),
-            Text('${alle.length}', style: text.titleMedium),
-            const Spacer(),
             if (eltern && widget.neueWiederkehrend != null)
               IconButton.filledTonal(
                 tooltip: l10n.uebersichtNeuWiederkehrend,
@@ -115,30 +126,28 @@ class _WiederkehrendListeState extends ConsumerState<WiederkehrendListe> {
                   ),
           ),
         ),
-        SingleChildScrollView(
-          scrollDirection: Axis.horizontal,
-          child: Row(
-            spacing: AppSpacing.sm,
-            children: [
+        Wrap(
+          spacing: AppSpacing.sm,
+          runSpacing: AppSpacing.sm,
+          children: [
+            ChoiceChip(
+              label: Text(l10n.startFilterAlle),
+              selected: _kategorieId == null,
+              onSelected: (_) => setState(() => _kategorieId = null),
+            ),
+            for (final k in kategorien)
               ChoiceChip(
-                label: Text(l10n.startFilterAlle),
-                selected: _kategorieId == null,
-                onSelected: (_) => setState(() => _kategorieId = null),
+                label: Text('${k.emoji} ${k.name}'),
+                selected: _kategorieId == k.id,
+                onSelected: (_) => setState(() => _kategorieId = k.id),
               ),
-              for (final k in kategorien)
-                ChoiceChip(
-                  label: Text('${k.emoji} ${k.name}'),
-                  selected: _kategorieId == k.id,
-                  onSelected: (_) => setState(() => _kategorieId = k.id),
-                ),
-              if (eltern)
-                ActionChip(
-                  avatar: const Icon(Icons.edit_rounded),
-                  label: Text(l10n.kategorienTitle),
-                  onPressed: () => showKategorien(context),
-                ),
-            ],
-          ),
+            if (eltern)
+              ActionChip(
+                avatar: const Icon(Icons.edit_rounded),
+                label: Text(l10n.kategorienTitle),
+                onPressed: () => showKategorien(context),
+              ),
+          ],
         ),
         if (aufgaben.isLoading)
           const Center(child: CircularProgressIndicator())
