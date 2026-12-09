@@ -10,6 +10,7 @@ import 'package:scrubbit/core/household/household_providers.dart';
 import 'package:scrubbit/core/kategorien/kategorien_repository.dart';
 import 'package:scrubbit/core/modus/modus_provider.dart';
 import 'package:scrubbit/core/nutzer/members_repository.dart';
+import 'package:scrubbit/features/uebersicht/presentation/punkte_grafik.dart';
 import 'package:scrubbit/features/aufgaben/presentation/aufgabe_ansicht.dart';
 
 import '../../core/aufgaben/fake_aufgaben_repository.dart';
@@ -116,7 +117,7 @@ void main() {
       tester,
     ) async {
       await pump(tester);
-      expect(find.byKey(const Key('punkteGrafikPlatz')), findsOneWidget);
+      expect(find.byType(PunkteGrafik), findsOneWidget);
       expect(find.byKey(const Key('verlaufListePlatz')), findsOneWidget);
       expect(find.text('Fegen'), findsOneWidget);
     });

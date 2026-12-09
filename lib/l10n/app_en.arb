@@ -371,5 +371,17 @@
   "uebersichtOhneKategorie": "No category",
   "uebersichtLeer": "No recurring tasks",
   "uebersichtNeuWiederkehrend": "New recurring task",
-  "uebersichtGutscheineEinloesen": "Redeem vouchers"
+  "uebersichtGutscheineEinloesen": "Redeem vouchers",
+  "punkteGrafikTitel": "Score",
+  "punkteGesamt": "All time",
+  "punkteGrafikLeer": "No people yet",
+  "punkteGrafikFehler": "Points could not be loaded",
+  "punkteGrafikSemantik": "Score: {liste}",
+  "@punkteGrafikSemantik": {
+    "placeholders": {
+      "liste": {
+        "type": "String"
+      }
+    }
+  }
 }
