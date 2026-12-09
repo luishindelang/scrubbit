@@ -16,6 +16,18 @@ class AufgabenRepository {
     await _table.insert(aufgabe.toJson());
   });
 
+  /// Frühere Aufgaben (auch gelöschte) deren Titel die Suche enthält, neueste zuerst.
+  Future<List<Aufgabe>> vorlagen(String householdId, String suche) =>
+      guard(() async {
+        final rows = await _table
+            .select()
+            .eq('household_id', householdId)
+            .ilike('titel', '%${escapeIlike(suche)}%')
+            .order('created_at', ascending: false)
+            .limit(50);
+        return vorlagenDistinct(rows.map(Aufgabe.fromJson).toList());
+      });
+
   Future<void> aendern(Aufgabe aufgabe) => guard(() async {
     final id = aufgabe.id;
     assert(id != null, 'aendern braucht eine id');
@@ -44,6 +56,18 @@ class AufgabenRepository {
         }
         return anzahl;
       });
+}
+
+String escapeIlike(String s) =>
+    s.replaceAll(r'\', r'\\').replaceAll('%', r'\%').replaceAll('_', r'\_');
+
+/// Je Titel (ohne Groß-/Kleinschreibung) die erste Aufgabe.
+List<Aufgabe> vorlagenDistinct(List<Aufgabe> liste) {
+  final gesehen = <String>{};
+  return [
+    for (final a in liste)
+      if (gesehen.add(a.titel.toLowerCase())) a,
+  ];
 }
 
 final aufgabenRepositoryProvider = Provider<AufgabenRepository>((ref) {
