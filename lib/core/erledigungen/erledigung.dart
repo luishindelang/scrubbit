@@ -23,6 +23,19 @@ class Erledigung {
   /// Der Termin, der abgehakt wurde, Ende inklusive.
   final DateTimeRange? geplant;
 
+  factory Erledigung.fromJson(Map<String, dynamic> json) => Erledigung(
+    householdId: json['household_id'] as String,
+    aufgabeId: json['aufgabe_id'] as String,
+    wer: (json['wer'] as List).cast<String>(),
+    erledigtAm: DateTime.parse(json['erledigt_am'] as String),
+    punkte: json['punkte'] as int,
+    notiz: json['notiz'] as String?,
+    geplant: switch (json['geplant']) {
+      final String text => _spanne(text),
+      _ => null,
+    },
+  );
+
   Map<String, dynamic> toJson() {
     final tag = DateFormat('yyyy-MM-dd');
     return {
@@ -40,4 +53,21 @@ class Erledigung {
       },
     };
   }
+}
+
+/// tstzrange-Text, z. B. `["2026-12-09 00:00:00+00","2026-12-10 00:00:00+00")`.
+/// #26 schreibt das Datum ohne Zone (= UTC-Mitternacht), also zählt der UTC-Tag.
+DateTimeRange _spanne(String text) {
+  DateTime tag(String s) {
+    final t = DateTime.parse(
+      s.replaceAll('"', '').trim().replaceFirst(' ', 'T'),
+    ).toUtc();
+    return DateTime(t.year, t.month, t.day);
+  }
+
+  final [von, bis] = text.substring(1, text.length - 1).split(',');
+  return DateTimeRange(
+    start: tag(von),
+    end: DateUtils.addDaysToDate(tag(bis), -1),
+  );
 }

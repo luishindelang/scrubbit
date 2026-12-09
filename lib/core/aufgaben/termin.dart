@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 
 import '../datum/datums_auswahl.dart';
 import 'aufgabe.dart';
+import '../erledigungen/erledigung.dart';
 import 'verschiebung.dart';
 
 enum Spalte { heute, woche, monat }
@@ -32,6 +33,7 @@ Termin? terminFuer(
   Aufgabe aufgabe,
   DateTime heute, {
   List<Verschiebung> verschiebungen = const [],
+  List<Erledigung> erledigungen = const [],
 }) {
   final h = DateUtils.dateOnly(heute);
   final sonntag = DateTime(
@@ -67,6 +69,11 @@ Termin? terminFuer(
       )
       .firstOrNull;
 
+  final eigeneErledigungen = [
+    for (final e in erledigungen)
+      if (e.aufgabeId == aufgabe.id) e,
+  ];
+
   if (aufgabe.art == Art.wiederkehrend) {
     final bis = sonntag.isAfter(monatsende) ? sonntag : monatsende;
     final eigene = [
@@ -75,10 +82,16 @@ Termin? terminFuer(
     ];
     final tage =
         [
-            for (final t in vorkommen(aufgabe, von: h, bis: bis))
-              if (!eigene.any((v) => v.von == t)) (tag: t, von: t),
-            for (final v in eigene) (tag: v.auf, von: v.von),
-          ].where((e) => spalteFuer(e.tag) != null).toList()
+              for (final t in vorkommen(aufgabe, von: h, bis: bis))
+                if (!eigene.any((v) => v.von == t)) (tag: t, von: t),
+              for (final v in eigene) (tag: v.auf, von: v.von),
+            ]
+            .where(
+              (e) =>
+                  spalteFuer(e.tag) != null &&
+                  !eigeneErledigungen.any((x) => x.geplant?.start == e.tag),
+            )
+            .toList()
           ..sort((a, b) => a.tag.compareTo(b.tag));
     if (tage.isEmpty) return null;
     final spalte = spalteFuer(tage.first.tag)!;
@@ -99,7 +112,7 @@ Termin? terminFuer(
         },
         von: DateUtils.dateOnly(t.start),
       ),
-  ];
+  ].where((e) => !_erledigt(e.range, eigeneErledigungen)).toList();
 
   // „Ganz“ nur bei einer Spanne über die ganze Woche/den ganzen Monat; ein
   // einzelner Tag oder eine Teilspanne bleibt ein Termin mit Tagen.
@@ -200,6 +213,17 @@ bool _zaehlt(Aufgabe a, DateTime tag, DateTime start, int n) {
     case null:
       return false;
   }
+}
+
+bool _erledigt(DateTimeRange range, List<Erledigung> erledigungen) {
+  final start = DateUtils.dateOnly(range.start);
+  final ende = DateUtils.dateOnly(range.end);
+  return erledigungen.any((e) {
+    final g = e.geplant;
+    return g == null ||
+        (!DateUtils.dateOnly(g.start).isAfter(start) &&
+            !ende.isAfter(DateUtils.dateOnly(g.end)));
+  });
 }
 
 bool _ganzeWoche(DateTimeRange t) {

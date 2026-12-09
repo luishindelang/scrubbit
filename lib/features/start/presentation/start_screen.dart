@@ -7,6 +7,7 @@ import '../../../core/aufgaben/aufgabe.dart';
 import '../../../core/aufgaben/aufgaben_provider.dart';
 import '../../../core/aufgaben/termin.dart';
 import '../../../core/aufgaben/verschiebungen_provider.dart';
+import '../../../core/erledigungen/erledigungen_provider.dart';
 import '../../../core/datum/datums_auswahl.dart';
 import '../../../core/l10n/l10n.dart';
 import '../../../core/network/network.dart';
@@ -67,7 +68,8 @@ class _StartScreenState extends ConsumerState<StartScreen> {
       ..invalidate(punktestandProvider)
       ..invalidate(membersProvider)
       ..invalidate(aufgabenProvider)
-      ..invalidate(verschiebungenProvider);
+      ..invalidate(verschiebungenProvider)
+      ..invalidate(erledigungenProvider);
     try {
       await ref.read(aufgabenProvider.future);
     } on Object {
@@ -118,6 +120,7 @@ class _StartScreenState extends ConsumerState<StartScreen> {
     final nutzerId = ref.watch(startFilterProvider);
     // Start darf nicht an Verschiebungen hängen bleiben.
     final verschiebungen = ref.watch(verschiebungenProvider).value ?? const [];
+    final erledigungen = ref.watch(erledigungenProvider).value ?? const [];
     return aufgaben.when(
       // Auch beim Neuladen den Fortschritt zeigen, nicht die alte Liste.
       skipLoadingOnRefresh: false,
@@ -141,6 +144,7 @@ class _StartScreenState extends ConsumerState<StartScreen> {
           heute: heute,
           nutzerId: nutzerId,
           verschiebungen: verschiebungen,
+          erledigungen: erledigungen,
         );
         StartSpalte spalte(Spalte s) => StartSpalte(
           spalte: s,
