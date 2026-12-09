@@ -195,6 +195,21 @@ void main() {
     expect(zurueckgeholt, e);
   });
 
+  testWidgets('Eintrag ohne Aufgabe zeigt „Gelöschte Aufgabe“ als Titel', (
+    tester,
+  ) async {
+    await zeige(tester, [
+      VerlaufEintrag(
+        art: VerlaufArt.erledigung,
+        personen: const ['u1'],
+        punkte: 3,
+        zeit: DateTime(2026, 12, 9, 8),
+      ),
+    ]);
+
+    expect(find.text('Gelöschte Aufgabe'), findsOneWidget);
+  });
+
   testWidgets('nicht gelöschte Aufgabe hat keinen Streifen', (tester) async {
     await zeige(tester, [eintrag('Fegen')]);
 

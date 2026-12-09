@@ -32,7 +32,7 @@ class ErledigungenRepository {
     return rows.map(Erledigung.fromJson).toList();
   });
 
-  // shortcut: Filter/Suche nur auf geladenen Einträgen, wachsendes limit statt Cursor; bei sehr großem Verlauf serverseitig
+  // shortcut: Filter/Suche nur auf geladenen Einträgen (Mehr laden bleibt auch bei Filter), wachsendes limit statt Cursor; bei sehr großem Verlauf serverseitig
   Future<List<VerlaufEintrag>> verlauf(String householdId, int limit) =>
       guard(() async {
         const aufgabe = '*, tasks(titel,emoji,wichtig,kategorie_id,geloescht)';

@@ -74,40 +74,43 @@ class _VerlaufListeState extends ConsumerState<VerlaufListe> {
       children: [
         Padding(
           padding: const EdgeInsets.all(AppSpacing.lg),
-          child: Row(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
             spacing: AppSpacing.sm,
             children: [
-              Expanded(
-                child: SingleChildScrollView(
-                  scrollDirection: Axis.horizontal,
-                  child: Row(
-                    spacing: AppSpacing.sm,
-                    children: [
-                      for (final m in [null, ...members])
-                        _PersonKreis(
-                          member: m,
-                          name: m?.name ?? l10n.startFilterAlle,
-                          gewaehlt: _person == m?.userId,
-                          onTap: () => setState(() => _person = m?.userId),
-                        ),
-                    ],
+              Wrap(
+                spacing: AppSpacing.sm,
+                runSpacing: AppSpacing.sm,
+                children: [
+                  for (final m in [null, ...members])
+                    _PersonKreis(
+                      member: m,
+                      name: m?.name ?? l10n.startFilterAlle,
+                      gewaehlt: _person == m?.userId,
+                      onTap: () => setState(() => _person = m?.userId),
+                    ),
+                ],
+              ),
+              Row(
+                mainAxisAlignment: MainAxisAlignment.end,
+                spacing: AppSpacing.sm,
+                children: [
+                  SegmentSchalter<bool>(
+                    klein: true,
+                    optionen: {
+                      true: l10n.verlaufNeueste,
+                      false: l10n.verlaufAelteste,
+                    },
+                    gewaehlt: _neueste,
+                    onGewaehlt: (v) => setState(() => _neueste = v),
                   ),
-                ),
-              ),
-              SegmentSchalter<bool>(
-                klein: true,
-                optionen: {
-                  true: l10n.verlaufNeueste,
-                  false: l10n.verlaufAelteste,
-                },
-                gewaehlt: _neueste,
-                onGewaehlt: (v) => setState(() => _neueste = v),
-              ),
-              IconButton(
-                icon: const Icon(Icons.search_rounded),
-                tooltip: l10n.verlaufSuchen,
-                isSelected: _sucheOffen,
-                onPressed: () => setState(() => _sucheOffen = !_sucheOffen),
+                  IconButton(
+                    icon: const Icon(Icons.search_rounded),
+                    tooltip: l10n.verlaufSuchen,
+                    isSelected: _sucheOffen,
+                    onPressed: () => setState(() => _sucheOffen = !_sucheOffen),
+                  ),
+                ],
               ),
             ],
           ),
@@ -257,7 +260,7 @@ class _Karte extends StatelessWidget {
                         spacing: AppSpacing.xs,
                         children: [
                           Text(
-                            e.titel ?? '',
+                            e.titel ?? l10n.verlaufGeloeschteAufgabe,
                             style: theme.textTheme.bodyLarge?.copyWith(
                               fontWeight: FontWeight.w700,
                             ),
