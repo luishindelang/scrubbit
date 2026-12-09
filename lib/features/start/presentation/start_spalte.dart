@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../../core/aufgaben/aufgabe.dart';
 import '../../../core/aufgaben/termin.dart';
 import '../../../core/l10n/l10n.dart';
 import '../../../core/nutzer/member.dart';
@@ -21,6 +22,7 @@ class StartSpalte extends StatelessWidget {
     required this.members,
     required this.handy,
     required this.onRefresh,
+    this.aufgabeOeffnen,
   });
 
   final Spalte spalte;
@@ -28,6 +30,7 @@ class StartSpalte extends StatelessWidget {
   final List<Member> members;
   final bool handy;
   final Future<void> Function() onRefresh;
+  final Future<void> Function(BuildContext, Aufgabe, Termin)? aufgabeOeffnen;
 
   @override
   Widget build(BuildContext context) {
@@ -63,6 +66,7 @@ class StartSpalte extends StatelessWidget {
                 eintrag: eintraege[i],
                 members: members,
                 handy: handy,
+                aufgabeOeffnen: aufgabeOeffnen,
               ),
             ),
     );

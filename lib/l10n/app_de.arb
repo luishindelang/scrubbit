@@ -225,6 +225,39 @@
   "aufgabeZurueck": "Zurück",
   "aufgabeOderEiner": "ODER – einer reicht",
   "aufgabeUndAlle": "UND – alle Gewählten",
+  "aufgabeAbhakenWer": "Wer hat’s erledigt?",
+  "aufgabeGeschafft": "Geschafft!",
+  "aufgabeErledigt": "Erledigt",
+  "aufgabeZeitJetzt": "Jetzt",
+  "aufgabeZeitVor30": "vor 30 Min",
+  "aufgabeZeitVor60": "vor 1 Std",
+  "aufgabeZeitVor120": "vor 2 Std",
+  "aufgabeZeitGestern": "Gestern",
+  "aufgabeZeitGenau": "Uhrzeit …",
+  "aufgabeZeitChip": "{label} ({zeit})",
+  "@aufgabeZeitChip": {
+    "placeholders": {
+      "label": { "type": "String" },
+      "zeit": { "type": "String" }
+    }
+  },
+  "aufgabeNotizNurDiesesMal": "Gilt nur für dieses Mal",
+  "aufgabeNotizGeaendert": "Nur für dieses Mal geändert",
+  "aufgabeNotizAendern": "Notiz ändern",
+  "aufgabePunkteNurDiesesMal": "nur dieses Mal · sonst {n}",
+  "@aufgabePunkteNurDiesesMal": {
+    "placeholders": {
+      "n": { "type": "int" }
+    }
+  },
+  "aufgabePunktWort": "{n, plural, =1{Punkt} other{Punkte}}",
+  "@aufgabePunktWort": {
+    "placeholders": {
+      "n": { "type": "int" }
+    }
+  },
+  "aufgabePunkteSchloss": "Punkte ändern – Eltern-PIN nötig",
+  "aufgabeBearbeiten": "Bearbeiten",
   "wiederholungAm": "am",
   "rhythmusEinmalig": "einmalig",
   "rhythmusTage": "{n, plural, =1{jeden Tag} other{alle {n} Tage}}",

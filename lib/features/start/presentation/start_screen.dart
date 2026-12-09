@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../app/router/routes.dart';
+import '../../../core/aufgaben/aufgabe.dart';
 import '../../../core/aufgaben/aufgaben_provider.dart';
 import '../../../core/aufgaben/termin.dart';
 import '../../../core/datum/datums_auswahl.dart';
@@ -24,11 +25,17 @@ const _froschHoehe = 38.0;
 
 /// Startseite mit den anstehenden Aufgaben: Tablet drei Spalten, Handy Umschalter.
 class StartScreen extends ConsumerStatefulWidget {
-  const StartScreen({super.key, this.schloss, this.neueAufgabe});
+  const StartScreen({
+    super.key,
+    this.schloss,
+    this.neueAufgabe,
+    this.aufgabeOeffnen,
+  });
 
   /// Von der App hereingereicht, weil Features sich nicht importieren.
   final Widget? schloss;
   final Widget? neueAufgabe;
+  final Future<void> Function(BuildContext, Aufgabe, Termin)? aufgabeOeffnen;
 
   @override
   ConsumerState<StartScreen> createState() => _StartScreenState();
@@ -132,6 +139,7 @@ class _StartScreenState extends ConsumerState<StartScreen> {
           members: members,
           handy: handy,
           onRefresh: _neuLaden,
+          aufgabeOeffnen: widget.aufgabeOeffnen,
         );
         if (!handy) {
           return Row(

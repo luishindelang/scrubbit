@@ -31,21 +31,22 @@ import 'wiederholung_editor.dart';
 
 /// Am Handy als Sheet, sonst als Leiste rechts.
 Future<void> showAufgabeFormular(BuildContext context) =>
-    _zeige(context, const AufgabeFormular());
+    zeigeAufgabeFlaeche(context, const AufgabeFormular());
 
 /// Wie [showAufgabeFormular], vorbelegt; im Kinder-Modus öffnet sich nichts.
 Future<void> showAufgabeBearbeiten(BuildContext context, Aufgabe aufgabe) {
   if (ProviderScope.containerOf(context).read(modusProvider) == Modus.kind) {
     return Future.value();
   }
-  return _zeige(context, AufgabeFormular(aufgabe: aufgabe));
+  return zeigeAufgabeFlaeche(context, AufgabeFormular(aufgabe: aufgabe));
 }
 
-Future<void> _zeige(BuildContext context, AufgabeFormular formular) {
+/// Gemeinsame Fläche für Formular und Aufgaben-Ansicht.
+Future<T?> zeigeAufgabeFlaeche<T>(BuildContext context, Widget formular) {
   if (MediaQuery.sizeOf(context).width < AppSpacing.contentMaxWidth) {
-    return showAppSheet(context, builder: (_) => formular);
+    return showAppSheet<T>(context, builder: (_) => formular);
   }
-  return showDialog(
+  return showDialog<T>(
     context: context,
     builder: (_) => Dialog(
       alignment: Alignment.centerRight,

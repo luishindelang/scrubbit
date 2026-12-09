@@ -3,12 +3,14 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../core/config/env.dart';
+import '../../features/aufgaben/presentation/aufgabe_ansicht.dart';
 import '../../features/aufgaben/presentation/neue_aufgabe_knopf.dart';
 import '../../features/auth/application/auth_provider.dart';
 import '../../features/auth/presentation/login_screen.dart';
 import '../../features/gutscheine/presentation/gutscheine_screen.dart';
 import '../../features/household/presentation/household_gate.dart';
 import '../../features/kalender/presentation/kalender_screen.dart';
+import '../../features/modus/presentation/eltern_pin_abfrage.dart';
 import '../../features/modus/presentation/pin_aendern_knopf.dart';
 import '../../features/modus/presentation/schloss_knopf.dart';
 import '../../features/not_found/presentation/not_found_screen.dart';
@@ -60,10 +62,12 @@ final routerProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: AppRoute.home.path,
         name: AppRoute.home.name,
-        builder: (context, state) => const HouseholdGate(
+        builder: (context, state) => HouseholdGate(
           child: StartScreen(
-            schloss: SchlossKnopf(),
-            neueAufgabe: NeueAufgabeKnopf(),
+            schloss: const SchlossKnopf(),
+            neueAufgabe: const NeueAufgabeKnopf(),
+            aufgabeOeffnen: (c, a, t) =>
+                showAufgabe(c, a, t, pinAbfrage: elternPinAbfragen),
           ),
         ),
         routes: [
