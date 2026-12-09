@@ -315,8 +315,15 @@ void main() {
       await tippe(tester, person('alex'));
       await tippe(tester, person('Bea'));
 
-      await tippe(tester, geschafft);
-      await tester.pump(const Duration(milliseconds: 300));
+      await tester.ensureVisible(geschafft);
+      await tester.pumpAndSettle();
+      // Kein pumpAndSettle danach: Es liefe durch die 2,5 s der Feier.
+      await tester.tap(geschafft);
+
+      // Die Feier kommt, sobald die Ansicht fertig geschlossen ist.
+      for (var i = 0; i < 40 && find.text('+2').evaluate().isEmpty; i++) {
+        await tester.pump(const Duration(milliseconds: 50));
+      }
 
       expect(find.text('+2'), findsNWidgets(2));
       await tester.pump(const Duration(seconds: 3));
