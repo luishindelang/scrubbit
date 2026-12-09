@@ -62,11 +62,12 @@ void main() {
   Finder wahl(String label) => find.widgetWithText(ChoiceChip, label);
   Finder filter(String label) => find.widgetWithText(FilterChip, label);
 
+  final weiter = find.widgetWithText(FilledButton, 'Weiter');
   final speichern = find.byWidgetPredicate(
     (w) => w is BildKnopf && w.label == 'Speichern',
   );
   bool aktiv(WidgetTester tester) =>
-      tester.widget<BildKnopf>(speichern).onTap != null;
+      tester.widget<FilledButton>(weiter).onPressed != null;
 
   Future<void> kopf(WidgetTester tester) async {
     await schreibe(tester, 'aufgabe-emoji', '🧹');
@@ -119,6 +120,7 @@ void main() {
     expect(aktiv(tester), isFalse);
 
     await tippe(tester, find.text('ODER'));
+    await tippe(tester, weiter);
     await tippe(tester, speichern);
 
     final a = repository.angelegt.single;
@@ -195,6 +197,7 @@ void main() {
     await oeffne(tester, repository);
     await heuteAusfuellen(tester);
 
+    await tippe(tester, weiter);
     await tippe(tester, speichern);
 
     final a = repository.angelegt.single;
@@ -227,6 +230,7 @@ void main() {
     await tippe(tester, find.byKey(ValueKey(tag)));
     await tippe(tester, find.text('ODER'));
     await tippe(tester, find.byTooltip('Übernehmen'));
+    await tippe(tester, weiter);
     await tippe(tester, speichern);
 
     final a = repository.angelegt.single;
@@ -256,6 +260,7 @@ void main() {
     await heuteAusfuellen(tester);
 
     await tippe(tester, find.text('Jede gewählte Person muss mitmachen'));
+    await tippe(tester, weiter);
     await tippe(tester, speichern);
 
     expect(repository.angelegt.single.werModus, WerModus.alle);
@@ -271,6 +276,7 @@ void main() {
 
     await tippe(tester, filter('Bea'));
     expect(find.byType(SwitchListTile), findsNothing);
+    await tippe(tester, weiter);
     await tippe(tester, speichern);
 
     final a = repository.angelegt.single;
@@ -295,6 +301,7 @@ void main() {
     await tippe(tester, find.text('OK'));
     await tippe(tester, key('pille-notiz'));
     await schreibe(tester, 'aufgabe-notiz', 'unter dem Tisch');
+    await tippe(tester, weiter);
     await tippe(tester, speichern);
 
     final a = repository.angelegt.single;
@@ -315,10 +322,13 @@ void main() {
     );
     await heuteAusfuellen(tester);
 
+    await tippe(tester, weiter);
     await tippe(tester, speichern);
 
     expect(find.text('Kaputt'), findsOneWidget);
     expect(find.byType(AufgabeFormular), findsOneWidget);
+
+    await tippe(tester, find.widgetWithText(TextButton, 'Zurück'));
     expect(find.widgetWithText(TextField, 'Fegen'), findsOneWidget);
   });
 
@@ -452,6 +462,7 @@ void main() {
       await tippe(tester, key('pille-wann'));
       await tippe(tester, wahl('Heute'));
 
+      await tippe(tester, weiter);
       await tippe(tester, speichern);
 
       final a = repository.angelegt.single;
@@ -486,6 +497,7 @@ void main() {
       await tippe(tester, key('pille-wann'));
       await tippe(tester, wahl('Heute'));
 
+      await tippe(tester, weiter);
       await tippe(tester, speichern);
 
       expect(repository.angelegt.single.kategorieId, isNull);
@@ -507,6 +519,7 @@ void main() {
       await tippe(tester, key('pille-wann'));
       await tippe(tester, wahl('Heute'));
 
+      await tippe(tester, weiter);
       await tippe(tester, speichern);
 
       expect(repository.angelegt.single.nutzer, ['u2']);

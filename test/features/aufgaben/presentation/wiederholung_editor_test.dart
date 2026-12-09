@@ -23,11 +23,12 @@ void main() {
   Finder inPille(String name, String text) =>
       find.descendant(of: key(name), matching: find.textContaining(text));
 
+  final weiter = find.widgetWithText(FilledButton, 'Weiter');
   final speichern = find.byWidgetPredicate(
     (w) => w is BildKnopf && w.label == 'Speichern',
   );
   bool aktiv(WidgetTester tester) =>
-      tester.widget<BildKnopf>(speichern).onTap != null;
+      tester.widget<FilledButton>(weiter).onPressed != null;
 
   Future<void> tippe(WidgetTester tester, Finder ziel) async {
     await tester.ensureVisible(ziel);
@@ -74,6 +75,7 @@ void main() {
   testWidgets('Wiederholen lässt sich ohne Wann speichern', (tester) async {
     await oeffne(tester);
 
+    await tippe(tester, weiter);
     await tippe(tester, speichern);
 
     final a = repository.angelegt.single;
@@ -97,6 +99,7 @@ void main() {
     // Bei 1 darf der Knopf gesperrt oder ganz weg sein.
     if (weniger.evaluate().isNotEmpty) await tippe(tester, weniger);
     expect(zahl(), '1');
+    await tippe(tester, weiter);
     await tippe(tester, speichern);
     expect(repository.angelegt.single.rhythmusAnzahl, 1);
   });
@@ -114,6 +117,7 @@ void main() {
     expect(aktiv(tester), isFalse);
 
     await tippe(tester, find.text('ODER'));
+    await tippe(tester, weiter);
     await tippe(tester, speichern);
 
     final a = repository.angelegt.single;
@@ -130,6 +134,7 @@ void main() {
 
     final tag = DateTime(2026, 12, 15);
     await tippe(tester, find.byKey(ValueKey(tag)));
+    await tippe(tester, weiter);
     await tippe(tester, speichern);
 
     expect(repository.angelegt.single.kalendertage, [tag]);
@@ -152,6 +157,7 @@ void main() {
     await tippe(tester, key('pille-wann'));
     await tippe(tester, wahl('Nach Anzahl'));
     await tippe(tester, find.byTooltip('mehr Wiederholungen'));
+    await tippe(tester, weiter);
     await tippe(tester, speichern);
 
     final a = repository.angelegt.single;
@@ -168,6 +174,7 @@ void main() {
 
     await tippe(tester, key('pille-wann'));
     await tippe(tester, wahl('Heute'));
+    await tippe(tester, weiter);
     await tippe(tester, speichern);
 
     final a = repository.angelegt.single;

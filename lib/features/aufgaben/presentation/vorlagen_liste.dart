@@ -28,6 +28,7 @@ class VorlagenListe extends ConsumerWidget {
           style: Theme.of(context).textTheme.labelLarge,
         ),
         ConstrainedBox(
+          // Drei Standard-ListTiles (je 56) sichtbar, der Rest scrollt.
           constraints: const BoxConstraints(maxHeight: 3 * 56),
           child: ListView(
             shrinkWrap: true,
@@ -35,7 +36,6 @@ class VorlagenListe extends ConsumerWidget {
               for (final a in liste)
                 ListTile(
                   key: ValueKey('vorlage-${a.titel}'),
-                  dense: true,
                   leading: Text(a.emoji),
                   title: Text(a.titel),
                   onTap: () => onWaehle(a),

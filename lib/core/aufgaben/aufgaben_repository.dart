@@ -16,7 +16,7 @@ class AufgabenRepository {
     await _table.insert(aufgabe.toJson());
   });
 
-  /// Frühere Aufgaben (auch gelöschte) zu einem Titelanfang, neueste zuerst.
+  /// Frühere Aufgaben (auch gelöschte) deren Titel die Suche enthält, neueste zuerst.
   Future<List<Aufgabe>> vorlagen(String householdId, String suche) =>
       guard(() async {
         final rows = await _table
@@ -47,7 +47,8 @@ class AufgabenRepository {
       });
 }
 
-String escapeIlike(String s) => s.replaceAll('%', r'\%').replaceAll('_', r'\_');
+String escapeIlike(String s) =>
+    s.replaceAll(r'\', r'\\').replaceAll('%', r'\%').replaceAll('_', r'\_');
 
 /// Je Titel (ohne Groß-/Kleinschreibung) die erste Aufgabe.
 List<Aufgabe> vorlagenDistinct(List<Aufgabe> liste) {

@@ -16,13 +16,13 @@ import '../../../core/nutzer/member.dart';
 import '../../../core/nutzer/members_provider.dart';
 import '../../../core/theme/theme.dart';
 import '../../../core/widgets/app_sheet.dart';
-import '../../../core/widgets/bild_knopf.dart';
 import '../../../core/widgets/scrubbit_kalender.dart';
 import '../../../core/widgets/segment_schalter.dart';
 import '../../../core/widgets/wichtig_zeichen.dart';
 import '../application/aufgabe_speichern_controller.dart';
 import '../application/kategorien_sortierung.dart';
 import '../domain/wiederholung.dart';
+import 'aufgabe_zusammenfassung.dart';
 import 'vorlagen_liste.dart';
 import 'wiederholung_editor.dart';
 
@@ -58,6 +58,7 @@ class _AufgabeFormularState extends ConsumerState<AufgabeFormular> {
   final _name = TextEditingController();
   final _notiz = TextEditingController();
   _Editor? _offen;
+  bool _vorschau = false;
   bool _wichtig = false;
   Wann? _wann;
   bool _wiederholt = false;
@@ -132,7 +133,7 @@ class _AufgabeFormularState extends ConsumerState<AufgabeFormular> {
     });
   }
 
-  Future<void> _speichern(String householdId, String? kategorieId) async {
+  Aufgabe _aufgabe(String householdId, String? kategorieId) {
     final notiz = _notiz.text.trim();
     final basis = Aufgabe(
       householdId: householdId,
@@ -160,9 +161,13 @@ class _AufgabeFormularState extends ConsumerState<AufgabeFormular> {
       uhrzeitVon: _von,
       uhrzeitBis: _bis,
     );
+    return _wiederholt ? _wiederholung.wendeAn(basis) : basis;
+  }
+
+  Future<void> _speichern(Aufgabe aufgabe) async {
     final ok = await ref
         .read(aufgabeSpeichernProvider.notifier)
-        .speichern(_wiederholt ? _wiederholung.wendeAn(basis) : basis);
+        .speichern(aufgabe);
     // isCurrent: Wurde inzwischen geschlossen, träfe pop die Seite darunter.
     if (ok && mounted && ModalRoute.of(context)!.isCurrent) {
       Navigator.pop(context);
@@ -186,6 +191,23 @@ class _AufgabeFormularState extends ConsumerState<AufgabeFormular> {
         _name.text.trim().isNotEmpty &&
         (_wiederholt ? _wiederholung.vollstaendig : _wannVollstaendig) &&
         _zeitGueltig;
+
+    if (_vorschau && householdId != null) {
+      final aufgabe = _aufgabe(householdId, kategorie?.id);
+      return AufgabeZusammenfassung(
+        aufgabe: aufgabe,
+        kategorie: kategorie,
+        mitglieder: [
+          for (final m in ref.watch(membersProvider).value ?? const <Member>[])
+            if (_nutzer.contains(m.userId)) m,
+        ],
+        fehler: speichern.error is AppException
+            ? (speichern.error! as AppException).message
+            : null,
+        onZurueck: () => setState(() => _vorschau = false),
+        onSpeichern: speichern.isLoading ? null : () => _speichern(aufgabe),
+      );
+    }
 
     return Padding(
       padding: const EdgeInsets.all(AppSpacing.lg),
@@ -232,22 +254,11 @@ class _AufgabeFormularState extends ConsumerState<AufgabeFormular> {
           },
           _punkteZeile(l10n),
           ..._wer(l10n),
-          if (speichern.error case final AppException e)
-            Text(
-              e.message,
-              style: TextStyle(color: Theme.of(context).colorScheme.error),
-            ),
-          Align(
-            alignment: Alignment.centerRight,
-            child: BildKnopf(
-              bild: 'assets/knoepfe/done-haken.png',
-              bildAus: 'assets/knoepfe/done-haken-inaktiv.png',
-              label: l10n.aufgabeSpeichern,
-              groesse: 56,
-              onTap: vollstaendig && householdId != null
-                  ? () => _speichern(householdId, kategorie?.id)
-                  : null,
-            ),
+          FilledButton(
+            onPressed: vollstaendig && householdId != null
+                ? () => setState(() => _vorschau = true)
+                : null,
+            child: Text(l10n.aufgabeWeiter),
           ),
         ],
       ),
