@@ -9,6 +9,7 @@ import '../../../core/aufgaben/termin.dart';
 import '../../../core/aufgaben/ueberfaellig.dart';
 import '../../../core/aufgaben/wann_satz.dart';
 import '../../../core/datum/datums_auswahl.dart';
+import '../../../core/einstellungen/einstellungen_provider.dart';
 import '../../../core/l10n/l10n.dart';
 import '../../../core/modus/modus_provider.dart';
 import '../../../core/network/network.dart';
@@ -97,13 +98,18 @@ class _AufgabeAnsichtState extends ConsumerState<AufgabeAnsicht> {
         : DateTimeRange(start: tage.first.start, end: tage.last.end);
   }
 
-  int get _basis => punkteFuer(
-    punkte: _aufgabe.punkte,
-    wichtig: _aufgabe.wichtig,
-    geplant: _geplant,
-    erledigtAm: _zeit,
-    // TODO(#33): strafpunkte und verpasstWichtig aus den Einstellungen lesen
-  );
+  // Ladend oder Fehler: Standardwerte der Einstellungen.
+  int get _basis {
+    final e = ref.read(einstellungenProvider).value;
+    return punkteFuer(
+      punkte: _aufgabe.punkte,
+      wichtig: _aufgabe.wichtig,
+      geplant: _geplant,
+      erledigtAm: _zeit,
+      strafpunkte: e?.strafpunkte ?? true,
+      verpasstWichtig: e?.verpassteWichtig ?? false,
+    );
+  }
 
   int get _punkte => _manuell ?? _basis;
 
@@ -191,6 +197,7 @@ class _AufgabeAnsichtState extends ConsumerState<AufgabeAnsicht> {
     final l10n = context.l10n;
     final theme = Theme.of(context);
     final eltern = ref.watch(modusProvider) == Modus.eltern;
+    ref.watch(einstellungenProvider); // baut neu, wenn _basis sich ändert
     final members = ref.watch(membersProvider).value ?? const <Member>[];
     final laeuft = ref.watch(aufgabeAbhakenControllerProvider).isLoading;
     final locale = Localizations.localeOf(context).toString();
