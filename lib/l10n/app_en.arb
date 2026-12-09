@@ -250,6 +250,12 @@
       "n": { "type": "int" }
     }
   },
+  "aufgabePunkteStatt": "instead of {n} points · missed",
+  "@aufgabePunkteStatt": {
+    "placeholders": {
+      "n": { "type": "int" }
+    }
+  },
   "aufgabePunktWort": "{n, plural, =1{point} other{points}}",
   "@aufgabePunktWort": {
     "placeholders": {
