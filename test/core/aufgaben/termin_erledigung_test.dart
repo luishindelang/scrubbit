@@ -3,6 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:scrubbit/core/aufgaben/aufgabe.dart';
 import 'package:scrubbit/core/aufgaben/termin.dart';
 import 'package:scrubbit/core/aufgaben/verschiebung.dart';
+import 'package:scrubbit/core/datum/datums_auswahl.dart';
 import 'package:scrubbit/core/erledigungen/erledigung.dart';
 
 void main() {
@@ -158,6 +159,49 @@ void main() {
 
       expect(t.tage, [tag(30)]);
       expect(t.tage, isNot(contains(tag(25))));
+    });
+  });
+
+  group('UND/ODER mit mehreren Tagen', () {
+    Aufgabe mehrere(Verknuepfung v) => Aufgabe(
+      id: 't1',
+      householdId: 'a',
+      emoji: '🧹',
+      titel: 'T',
+      art: Art.einmalig,
+      wann: Wann.woche,
+      verknuepfung: v,
+      tage: [tag(23), tag(25)],
+    );
+
+    test('UND: ein abgehakter Tag lässt den anderen stehen', () {
+      final t = terminFuer(
+        mehrere(Verknuepfung.und),
+        heute,
+        erledigungen: [erledigt(geplant: tag(23))],
+      );
+      expect(t!.tage, [tag(25)]);
+    });
+
+    test('UND: alle Tage abgehakt, nichts mehr offen', () {
+      final t = terminFuer(
+        mehrere(Verknuepfung.und),
+        heute,
+        erledigungen: [
+          erledigt(geplant: tag(23)),
+          erledigt(geplant: tag(25)),
+        ],
+      );
+      expect(t, isNull);
+    });
+
+    test('ODER: eine Spanne über beide Tage erledigt alles', () {
+      final t = terminFuer(
+        mehrere(Verknuepfung.oder),
+        heute,
+        erledigungen: [erledigt(geplant: spanne(23, 25))],
+      );
+      expect(t, isNull);
     });
   });
 }

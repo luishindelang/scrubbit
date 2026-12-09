@@ -132,6 +132,8 @@ class _AufgabeAnsichtState extends ConsumerState<AufgabeAnsicht> {
           notiz: _notiz.isEmpty ? null : _notiz,
           geplant: tage.isEmpty
               ? null
+              : widget.termin.verknuepfung == Verknuepfung.und
+              ? _undTag(tage.first)
               : DateTimeRange(start: tage.first.start, end: tage.last.end),
         );
     if (!mounted) return;
@@ -143,6 +145,14 @@ class _AufgabeAnsichtState extends ConsumerState<AufgabeAnsicht> {
     ScaffoldMessenger.of(
       context,
     ).showSnackBar(SnackBar(content: Text(mapException(fehler).message)));
+  }
+
+  // Bei UND zählt nur der angezeigte Tag: der erste offene, mindestens heute.
+  DateTimeRange _undTag(DateTimeRange erste) {
+    final heute = DateUtils.dateOnly(ref.read(uhrProvider)());
+    final start = DateUtils.dateOnly(erste.start);
+    final tag = start.isBefore(heute) ? heute : start;
+    return DateTimeRange(start: tag, end: tag);
   }
 
   void _bearbeiten() {
