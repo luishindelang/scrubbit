@@ -258,6 +258,8 @@
   },
   "aufgabePunkteSchloss": "Punkte ändern – Eltern-PIN nötig",
   "aufgabeBearbeiten": "Bearbeiten",
+  "aufgabeVerschieben": "Verschieben",
+  "verschiebenAnderesDatum": "Anderes Datum wählen",
   "wiederholungAm": "am",
   "rhythmusEinmalig": "einmalig",
   "rhythmusTage": "{n, plural, =1{jeden Tag} other{alle {n} Tage}}",

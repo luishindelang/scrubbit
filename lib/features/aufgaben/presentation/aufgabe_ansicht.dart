@@ -20,6 +20,7 @@ import '../application/aufgabe_abhaken_controller.dart';
 import '../domain/erledigt_zeit.dart';
 import '../../../core/widgets/geschafft_overlay.dart';
 import 'aufgabe_formular.dart';
+import 'aufgabe_verschieben.dart';
 
 /// Wer es erledigt hat und wie viele Punkte es gab.
 typedef AbhakErgebnis = ({List<Member> wer, int punkte});
@@ -148,6 +149,14 @@ class _AufgabeAnsichtState extends ConsumerState<AufgabeAnsicht> {
     showAufgabeBearbeiten(navigator.context, _aufgabe);
   }
 
+  Future<void> _verschieben() async {
+    final navigator = Navigator.of(context);
+    if (await showVerschieben(context, _aufgabe, widget.termin) &&
+        navigator.mounted) {
+      navigator.pop();
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
@@ -184,6 +193,12 @@ class _AufgabeAnsichtState extends ConsumerState<AufgabeAnsicht> {
                   icon: const Icon(Icons.edit_rounded),
                   label: Text(l10n.aufgabeBearbeiten),
                   onPressed: _bearbeiten,
+                ),
+              if (eltern)
+                TextButton.icon(
+                  icon: const Icon(Icons.double_arrow),
+                  label: Text(l10n.aufgabeVerschieben),
+                  onPressed: _verschieben,
                 ),
               const Spacer(),
               BildKnopf(
