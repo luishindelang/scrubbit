@@ -146,11 +146,13 @@ class _AufgabeAnsichtState extends ConsumerState<AufgabeAnsicht> {
     ).showSnackBar(SnackBar(content: Text(mapException(fehler).message)));
   }
 
-  // Bei UND zählt nur der angezeigte Tag: der erste offene, mindestens heute.
+  // Bei UND zählt nur der angezeigte Tag: der erste offene, mindestens heute (verpasst: sein Tag).
   DateTimeRange _undTag(DateTimeRange erste) {
     final heute = DateUtils.dateOnly(ref.read(uhrProvider)());
     final start = DateUtils.dateOnly(erste.start);
-    final tag = start.isBefore(heute) ? heute : start;
+    final tag = start.isBefore(heute) && !widget.termin.verpasst
+        ? heute
+        : start;
     return DateTimeRange(start: tag, end: tag);
   }
 
@@ -183,9 +185,27 @@ class _AufgabeAnsichtState extends ConsumerState<AufgabeAnsicht> {
         spacing: AppSpacing.lg,
         children: [
           _kopf(context),
-          Text(
-            wannSatz(l10n, _aufgabe, locale, termin: widget.termin),
-            style: theme.textTheme.titleMedium,
+          DecoratedBox(
+            key: widget.termin.verpasst ? const Key('verpasstWann') : null,
+            decoration: BoxDecoration(
+              color: widget.termin.verpasst
+                  ? theme.colorScheme.errorContainer
+                  : null,
+              borderRadius: BorderRadius.circular(AppRadius.sm),
+            ),
+            child: Padding(
+              padding: widget.termin.verpasst
+                  ? const EdgeInsets.all(AppSpacing.sm)
+                  : EdgeInsets.zero,
+              child: Text(
+                wannSatz(l10n, _aufgabe, locale, termin: widget.termin),
+                style: theme.textTheme.titleMedium?.copyWith(
+                  color: widget.termin.verpasst
+                      ? theme.colorScheme.onErrorContainer
+                      : null,
+                ),
+              ),
+            ),
           ),
           if (_notiz.isNotEmpty || eltern) _notizBox(context, eltern),
           _punkteZeile(context, eltern || _pinOk),
