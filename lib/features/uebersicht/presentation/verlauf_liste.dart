@@ -154,7 +154,7 @@ class _VerlaufListeState extends ConsumerState<VerlaufListe> {
             _Karte(
               eintrag: e,
               members: members,
-              zurueckholen: eltern && e.aufgabeGeloescht
+              zurueckholen: eltern && e.aufgabeId != null && e.geloescht
                   ? widget.onZurueckholen
                   : null,
               onTap: widget.onEintrag,

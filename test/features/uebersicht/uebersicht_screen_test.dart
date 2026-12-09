@@ -7,11 +7,13 @@ import 'package:scrubbit/app/router/routes.dart';
 import 'package:scrubbit/core/aufgaben/aufgabe.dart';
 import 'package:scrubbit/core/aufgaben/aufgaben_repository.dart';
 import 'package:scrubbit/core/erledigungen/erledigungen_repository.dart';
+import 'package:scrubbit/core/erledigungen/verlauf.dart';
 import 'package:scrubbit/core/household/household_providers.dart';
 import 'package:scrubbit/core/kategorien/kategorien_repository.dart';
 import 'package:scrubbit/core/modus/modus_provider.dart';
 import 'package:scrubbit/core/nutzer/members_repository.dart';
 import 'package:scrubbit/features/uebersicht/presentation/punkte_grafik.dart';
+import 'package:scrubbit/features/uebersicht/presentation/uebersicht_screen.dart';
 import 'package:scrubbit/features/uebersicht/presentation/verlauf_liste.dart';
 import 'package:scrubbit/features/aufgaben/presentation/aufgabe_ansicht.dart';
 
@@ -67,6 +69,7 @@ void main() {
     Size size = tablet,
     List<Aufgabe>? liste,
     bool kind = false,
+    List<VerlaufEintrag> verlauf = const [],
   }) async {
     tester.view.physicalSize = size;
     tester.view.devicePixelRatio = 1;
@@ -84,7 +87,7 @@ void main() {
           ),
           membersRepositoryProvider.overrideWithValue(FakeMembersRepository()),
           erledigungenRepositoryProvider.overrideWithValue(
-            FakeErledigungenRepository(),
+            FakeErledigungenRepository(verlaufEintraege: verlauf),
           ),
         ],
       ),
@@ -280,6 +283,61 @@ void main() {
     ) async {
       await pump(tester, liste: const []);
       expect(find.text('Keine wiederkehrenden Aufgaben'), findsOneWidget);
+    });
+  });
+
+  group('Zurückholen', () {
+    final geloescht = VerlaufEintrag(
+      art: VerlaufArt.erledigung,
+      personen: const ['u1'],
+      punkte: 3,
+      zeit: DateTime(2026, 12, 9, 8),
+      aufgabeId: 't1',
+      titel: 'Fegen',
+      emoji: '🧹',
+      geloescht: true,
+    );
+
+    Future<void> zeigeScreen(
+      WidgetTester tester, {
+      Future<void> Function(BuildContext, VerlaufEintrag)? zurueckholen,
+      bool kind = false,
+    }) async {
+      await pump(tester, liste: const [], kind: kind, verlauf: [geloescht]);
+      final context = tester.element(find.byType(Scaffold).first);
+      // ignore: unawaited_futures
+      Navigator.of(context).push(
+        MaterialPageRoute<void>(
+          builder: (_) => UebersichtScreen(zurueckholen: zurueckholen),
+        ),
+      );
+      await tester.pumpAndSettle();
+    }
+
+    testWidgets('Eltern tippen Zurückholen, Parameter bekommt den Eintrag', (
+      tester,
+    ) async {
+      VerlaufEintrag? bekommen;
+      await zeigeScreen(tester, zurueckholen: (_, e) async => bekommen = e);
+
+      await tap(tester, find.text('Zurückholen'));
+
+      expect(bekommen, geloescht);
+    });
+
+    testWidgets('Zurückholen ohne Parameter stürzt nicht ab', (tester) async {
+      await zeigeScreen(tester);
+
+      await tap(tester, find.text('Zurückholen'));
+
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('Kinder-Modus zeigt kein Zurückholen', (tester) async {
+      await zeigeScreen(tester, kind: true, zurueckholen: (_, _) async {});
+
+      expect(find.text('Gelöscht – Punkte bleiben'), findsOneWidget);
+      expect(find.text('Zurückholen'), findsNothing);
     });
   });
 }

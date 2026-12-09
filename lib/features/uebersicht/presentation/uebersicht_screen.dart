@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import '../../../app/router/routes.dart';
 import '../../../core/aufgaben/aufgabe.dart';
 import '../../../core/aufgaben/termin.dart';
+import '../../../core/erledigungen/verlauf.dart';
 import '../../../core/l10n/l10n.dart';
 import '../../../core/modus/modus_provider.dart';
 import '../../../core/theme/theme.dart';
@@ -22,11 +23,13 @@ class UebersichtScreen extends ConsumerStatefulWidget {
     super.key,
     this.aufgabeOeffnen,
     this.neueWiederkehrend,
+    this.zurueckholen,
   });
 
   /// Von der App hereingereicht, weil Features sich nicht importieren.
   final Future<void> Function(BuildContext, Aufgabe, Termin)? aufgabeOeffnen;
   final Future<void> Function(BuildContext)? neueWiederkehrend;
+  final Future<void> Function(BuildContext, VerlaufEintrag)? zurueckholen;
 
   @override
   ConsumerState<UebersichtScreen> createState() => _UebersichtScreenState();
@@ -34,6 +37,10 @@ class UebersichtScreen extends ConsumerStatefulWidget {
 
 class _UebersichtScreenState extends ConsumerState<UebersichtScreen> {
   var _liste = _Handyliste.verlauf;
+
+  Widget _verlauf(BuildContext context) => VerlaufListe(
+    onZurueckholen: (e) => widget.zurueckholen?.call(context, e),
+  );
 
   @override
   Widget build(BuildContext context) {
@@ -92,7 +99,7 @@ class _UebersichtScreenState extends ConsumerState<UebersichtScreen> {
                     children: [
                       const PunkteGrafik(),
                       const _GutscheineKachel(),
-                      const VerlaufListe(),
+                      _verlauf(context),
                     ],
                   ),
                 ),
@@ -114,7 +121,7 @@ class _UebersichtScreenState extends ConsumerState<UebersichtScreen> {
                 ),
               ),
               if (_liste == _Handyliste.verlauf)
-                const VerlaufListe()
+                _verlauf(context)
               else
                 wiederkehrend,
             ],
