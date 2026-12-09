@@ -187,36 +187,16 @@ class _PersonKreis extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final farben = Theme.of(context).colorScheme;
-    return Tooltip(
-      message: name,
-      child: Semantics(
-        button: true,
-        selected: gewaehlt,
-        label: name,
-        excludeSemantics: true,
-        child: InkWell(
-          customBorder: const CircleBorder(),
-          onTap: onTap,
-          child: DecoratedBox(
-            decoration: BoxDecoration(
-              shape: BoxShape.circle,
-              border: Border.all(
-                color: gewaehlt ? farben.primary : Colors.transparent,
-                width: 2,
-              ),
-            ),
-            child: Padding(
-              padding: const EdgeInsets.all(2),
-              child: SizedBox.square(
-                dimension: 32,
-                child: member == null
-                    ? Icon(Icons.group_rounded, color: farben.primary)
-                    : PersonAvatar(member: member!, radius: 16),
-              ),
-            ),
-          ),
-        ),
+    return IconButton(
+      tooltip: name,
+      isSelected: gewaehlt,
+      onPressed: onTap,
+      style: IconButton.styleFrom(
+        backgroundColor: gewaehlt ? farben.primaryContainer : null,
       ),
+      icon: member == null
+          ? const Icon(Icons.group_rounded)
+          : PersonAvatar(member: member!, radius: AppSpacing.md),
     );
   }
 }
@@ -308,7 +288,7 @@ class _Karte extends StatelessWidget {
                       children: [
                         Icon(
                           Icons.star_rounded,
-                          size: 15,
+                          size: AppSpacing.lg,
                           color: context.extraColors[ExtraName.star],
                         ),
                         Text(
@@ -324,24 +304,19 @@ class _Karte extends StatelessWidget {
               ),
             ),
             if (e.aufgabeGeloescht)
-              ColoredBox(
-                color: farben.surfaceContainerHigh,
-                child: Padding(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: AppSpacing.md,
-                    vertical: AppSpacing.xs,
-                  ),
-                  child: Row(
-                    children: [
-                      Expanded(child: Text(l10n.verlaufGeloescht, style: stil)),
-                      if (zurueckholen != null)
-                        TextButton(
+              ListTile(
+                dense: true,
+                tileColor: farben.surfaceContainerHigh,
+                title: Text(l10n.verlaufGeloescht, style: stil),
+                trailing: zurueckholen == null
+                    ? null
+                    : SizedBox(
+                        width: AppSpacing.tileActionWidth,
+                        child: TextButton(
                           onPressed: () => zurueckholen!(e),
                           child: Text(l10n.verlaufZurueckholen),
                         ),
-                    ],
-                  ),
-                ),
+                      ),
               ),
           ],
         ),
@@ -356,14 +331,10 @@ class _Punkt extends StatelessWidget {
   final Member? member;
 
   @override
-  Widget build(BuildContext context) => Container(
-    width: 10,
-    height: 10,
-    decoration: BoxDecoration(
-      color:
-          parseHexColor(member?.farbe ?? '') ??
-          Theme.of(context).colorScheme.outline,
-      shape: BoxShape.circle,
-    ),
+  Widget build(BuildContext context) => CircleAvatar(
+    radius: AppSpacing.xs,
+    backgroundColor:
+        parseHexColor(member?.farbe ?? '') ??
+        Theme.of(context).colorScheme.outline,
   );
 }
