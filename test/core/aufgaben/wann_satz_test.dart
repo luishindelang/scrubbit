@@ -5,6 +5,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:intl/date_symbol_data_local.dart';
 import 'package:scrubbit/core/aufgaben/aufgabe.dart';
 import 'package:scrubbit/core/aufgaben/rhythmus_text.dart';
+import 'package:scrubbit/core/aufgaben/termin.dart';
 import 'package:scrubbit/core/aufgaben/wann_satz.dart';
 import 'package:scrubbit/core/datum/datums_auswahl.dart';
 import 'package:scrubbit/core/l10n/l10n.dart';
@@ -69,6 +70,25 @@ void main() {
 
   String satz(Aufgabe a) => wannSatz(l10n, a, 'de');
   String rhythmus(Aufgabe a) => rhythmusText(l10n, a, 'de');
+
+  test('wannSatz nennt bei verschobenem Termin den Zieltag statt Heute', () {
+    final a = Aufgabe(
+      householdId: 'a',
+      emoji: '🧹',
+      titel: 'Fegen',
+      art: Art.einmalig,
+      wann: Wann.heute,
+      tage: [tag(9)],
+    );
+    final t = Termin(
+      spalte: Spalte.monat,
+      tage: [tag(18)],
+      von: DateTime(2026, 12, 9),
+    );
+    expect(wannSatz(l10n, a, 'de', termin: t), '18. Dez.');
+    final unverschoben = Termin(spalte: Spalte.heute, tage: [tag(9)]);
+    expect(wannSatz(l10n, a, 'de', termin: unverschoben), 'Heute');
+  });
 
   test('wannSatz einmalig nennt Heute, Morgen, Woche und Monat', () {
     expect(

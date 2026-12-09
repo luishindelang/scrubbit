@@ -174,7 +174,7 @@ class _AufgabeAnsichtState extends ConsumerState<AufgabeAnsicht> {
         children: [
           _kopf(context),
           Text(
-            wannSatz(l10n, _aufgabe, locale),
+            wannSatz(l10n, _aufgabe, locale, termin: widget.termin),
             style: theme.textTheme.titleMedium,
           ),
           if (_notiz.isNotEmpty || eltern) _notizBox(context, eltern),

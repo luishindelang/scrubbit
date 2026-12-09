@@ -5,9 +5,17 @@ import '../datum/datums_auswahl.dart';
 import '../l10n/l10n.dart';
 import 'aufgabe.dart';
 import 'rhythmus_text.dart';
+import 'termin.dart';
 
 /// Etwa „Diese Woche, Samstag oder Sonntag · 17:00–18:00“.
-String wannSatz(AppLocalizations l10n, Aufgabe aufgabe, String locale) {
+///
+/// Mit [termin] zählt der verschobene Tag statt „Heute“ und Co.
+String wannSatz(
+  AppLocalizations l10n,
+  Aufgabe aufgabe,
+  String locale, {
+  Termin? termin,
+}) {
   final tag = DateFormat.MMMd(locale);
   String klein(String s) => s.replaceRange(0, 1, s[0].toLowerCase());
   final verbinder =
@@ -21,15 +29,20 @@ String wannSatz(AppLocalizations l10n, Aufgabe aufgabe, String locale) {
 
   final teile = <String>[];
   if (aufgabe.art == Art.einmalig) {
-    teile.add(switch (aufgabe.wann) {
+    final verschoben =
+        termin != null &&
+        termin.tage.isNotEmpty &&
+        termin.tage.any((t) => !aufgabe.tage.contains(t));
+    final tage = verschoben ? termin.tage : aufgabe.tage;
+    teile.add(switch (verschoben ? Wann.datum : aufgabe.wann) {
       Wann.morgen => l10n.aufgabeMorgen,
       Wann.woche =>
         // Ein einzelner Bereich heißt: keine Wochentage gewählt.
-        aufgabe.tage.length > 1 || aufgabe.tage.any((t) => t.start == t.end)
-            ? '${l10n.aufgabeWoche}, ${aufgabe.tage.map((t) => DateFormat.EEEE(locale).format(t.start)).join(' $verbinder ')}'
+        tage.length > 1 || tage.any((t) => t.start == t.end)
+            ? '${l10n.aufgabeWoche}, ${tage.map((t) => DateFormat.EEEE(locale).format(t.start)).join(' $verbinder ')}'
             : l10n.aufgabeWoche,
       Wann.monat => l10n.aufgabeMonat,
-      Wann.datum => aufgabe.tage.map(spanne).join(' $verbinder '),
+      Wann.datum => tage.map(spanne).join(' $verbinder '),
       _ => l10n.aufgabeHeute,
     });
   } else {
