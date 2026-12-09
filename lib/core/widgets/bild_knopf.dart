@@ -25,14 +25,21 @@ class BildKnopf extends StatelessWidget {
       button: true,
       enabled: onTap != null,
       label: label,
-      child: InkWell(
-        customBorder: const CircleBorder(),
-        onTap: onTap,
-        child: Image.asset(
-          onTap == null ? bildAus : bild,
-          width: groesse,
-          height: groesse,
-        ),
+      // Die Tippfläche liegt über dem Bild, sonst verdeckt es den Fokus.
+      child: Stack(
+        children: [
+          Image.asset(
+            onTap == null ? bildAus : bild,
+            width: groesse,
+            height: groesse,
+          ),
+          Positioned.fill(
+            child: Material(
+              type: MaterialType.transparency,
+              child: InkWell(customBorder: const CircleBorder(), onTap: onTap),
+            ),
+          ),
+        ],
       ),
     ),
   );

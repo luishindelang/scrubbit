@@ -222,6 +222,56 @@ void main() {
     expect(ergebnisse.single?.verknuepfung, Verknuepfung.und);
   });
 
+  testWidgets('Haken ist gesperrt, solange nur der Anfang getippt ist', (
+    tester,
+  ) async {
+    await oeffne(tester, start: DatumsAuswahl(tage: {dez(10)}));
+    await tippe(tester, find.text('ODER'));
+    await zeitspanneAn(tester);
+
+    await tippeTag(tester, 14);
+    expect(haken(tester), isNull);
+
+    await tippeTag(tester, 16);
+    expect(haken(tester), isNotNull);
+  });
+
+  testWidgets('Zeitspanne ausschalten verwirft den offenen Anfang', (
+    tester,
+  ) async {
+    await oeffne(
+      tester,
+      start: DatumsAuswahl(tage: {dez(10)}, verknuepfung: Verknuepfung.oder),
+    );
+    await zeitspanneAn(tester);
+    await tippeTag(tester, 14);
+
+    // Derselbe Chip schaltet auch wieder aus.
+    await zeitspanneAn(tester);
+
+    expect(haken(tester), isNotNull);
+  });
+
+  testWidgets('offener Anfang aus der Auswahl wird beim Aufbau fortgesetzt', (
+    tester,
+  ) async {
+    final meldungen = await zeigeKalender(
+      tester,
+      start: DatumsAuswahl(offenerAnfang: dez(14)),
+    );
+    expect(
+      tester
+          .widget<FilterChip>(find.widgetWithText(FilterChip, 'Zeitspanne'))
+          .selected,
+      isTrue,
+    );
+
+    await tippeTag(tester, 16);
+
+    expect(meldungen.last.spannen, [spanne(14, 16)]);
+    expect(meldungen.last.offenerAnfang, isNull);
+  });
+
   testWidgets('X gibt null zurück', (tester) async {
     final ergebnisse = await oeffne(
       tester,
