@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 
+import '../../../core/aufgaben/aufgabe.dart';
 import '../../../core/aufgaben/termin.dart';
 import '../../../core/datum/datums_auswahl.dart';
 import '../../../core/l10n/l10n.dart';
@@ -16,11 +17,13 @@ class StartKarte extends StatelessWidget {
     required this.eintrag,
     required this.members,
     required this.handy,
+    this.aufgabeOeffnen,
   });
 
   final StartEintrag eintrag;
   final List<Member> members;
   final bool handy;
+  final Future<void> Function(BuildContext, Aufgabe, Termin)? aufgabeOeffnen;
 
   @override
   Widget build(BuildContext context) {
@@ -77,6 +80,9 @@ class StartKarte extends StatelessWidget {
       notiz: aufgabe.notiz?.isNotEmpty ?? false,
       wichtig: aufgabe.wichtig,
       handy: handy,
+      onTap: aufgabeOeffnen == null
+          ? null
+          : () => aufgabeOeffnen!(context, aufgabe, termin),
     );
   }
 
