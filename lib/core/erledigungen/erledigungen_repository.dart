@@ -3,6 +3,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../network/network.dart';
 import 'erledigung.dart';
+import 'verlauf.dart';
 
 /// Zugriff auf `scrubbit.completions`.
 class ErledigungenRepository {
@@ -30,6 +31,29 @@ class ErledigungenRepository {
         .gte('erledigt_am', seit.toUtc().toIso8601String());
     return rows.map(Erledigung.fromJson).toList();
   });
+
+  // shortcut: Filter/Suche nur auf geladenen Einträgen, wachsendes limit statt Cursor; bei sehr großem Verlauf serverseitig
+  Future<List<VerlaufEintrag>> verlauf(String householdId, int limit) =>
+      guard(() async {
+        const aufgabe = '*, tasks(titel,emoji,wichtig,kategorie_id,geloescht)';
+        final schema = _client.schema('scrubbit');
+        final erledigt = await schema
+            .from('completions')
+            .select(aufgabe)
+            .eq('household_id', householdId)
+            .order('erledigt_am', ascending: false)
+            .limit(limit);
+        final abzuege = await schema
+            .from('penalties')
+            .select(aufgabe)
+            .eq('household_id', householdId)
+            .order('am', ascending: false)
+            .limit(limit);
+        return [
+          ...erledigt.map(VerlaufEintrag.vonErledigung),
+          ...abzuege.map(VerlaufEintrag.vonAbzug),
+        ]..sort((a, b) => b.zeit.compareTo(a.zeit));
+      }).then((l) => l.take(limit).toList());
 }
 
 final erledigungenRepositoryProvider = Provider<ErledigungenRepository>((ref) {

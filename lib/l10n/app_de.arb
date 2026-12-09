@@ -419,5 +419,12 @@
         "type": "String"
       }
     }
-  }
+  },
+  "verlaufNeueste": "Neueste",
+  "verlaufAelteste": "Älteste",
+  "verlaufSuchen": "Suchen",
+  "verlaufLeer": "Noch nichts im Verlauf",
+  "verlaufZurueckholen": "Zurückholen",
+  "verlaufGeloescht": "Gelöscht – Punkte bleiben",
+  "verlaufMehrLaden": "Mehr laden"
 }
