@@ -40,14 +40,17 @@ List<Verpasst> verpasstFuer(
         .firstOrNull
         ?.auf;
 
-    void pruefen(DateTimeRange range, DateTime von, bool erledigtFlag) {
-      if (erledigtFlag || !DateUtils.dateOnly(range.end).isBefore(h)) return;
+    void pruefen(List<DateTimeRange> ranges, DateTime von, bool erledigtFlag) {
+      final ende = ranges
+          .map((r) => DateUtils.dateOnly(r.end))
+          .reduce((x, y) => x.isAfter(y) ? x : y);
+      if (erledigtFlag || !ende.isBefore(h)) return;
       ergebnis.add(
         Verpasst(
           aufgabe: alleWichtig ? a.copyWith(wichtig: true) : a,
           termin: Termin(
             spalte: Spalte.heute,
-            tage: [range],
+            tage: ranges,
             von: von,
             verknuepfung: a.verknuepfung,
             verpasst: true,
@@ -65,7 +68,7 @@ List<Verpasst> verpasstFuer(
       for (final t in tage) {
         final tag = ziel(t) ?? t;
         pruefen(
-          DateTimeRange(start: tag, end: tag),
+          [DateTimeRange(start: tag, end: tag)],
           t,
           eigeneErledigungen.any((e) => e.geplant?.start == tag),
         );
@@ -73,14 +76,27 @@ List<Verpasst> verpasstFuer(
       continue;
     }
 
-    for (final t in a.tage) {
-      final von = DateUtils.dateOnly(t.start);
-      final auf = ziel(von);
-      final range = auf == null ? t : DateTimeRange(start: auf, end: auf);
+    final und = a.verknuepfung == Verknuepfung.und;
+    final eintraege = [
+      for (final t in a.tage)
+        (
+          von: DateUtils.dateOnly(t.start),
+          range: switch (ziel(DateUtils.dateOnly(t.start))) {
+            final auf? => DateTimeRange(start: auf, end: auf),
+            null => t,
+          },
+        ),
+    ];
+    if (und || eintraege.length < 2) {
+      for (final e in eintraege) {
+        pruefen([e.range], e.von, erledigt(e.range, eigeneErledigungen, und));
+      }
+    } else {
+      // ODER: ein Verpasst für die ganze Aufgabe, nach dem letzten Eintrag.
       pruefen(
-        range,
-        von,
-        erledigt(range, eigeneErledigungen, a.verknuepfung == Verknuepfung.und),
+        [for (final e in eintraege) e.range],
+        eintraege.first.von,
+        eintraege.any((e) => erledigt(e.range, eigeneErledigungen, false)),
       );
     }
   }

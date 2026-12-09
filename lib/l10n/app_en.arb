@@ -256,6 +256,12 @@
       "n": { "type": "int" }
     }
   },
+  "aufgabePunkteStatt": "instead of {n} points · missed",
+  "@aufgabePunkteStatt": {
+    "placeholders": {
+      "n": { "type": "int" }
+    }
+  },
   "aufgabePunktWort": "{n, plural, =1{point} other{points}}",
   "@aufgabePunktWort": {
     "placeholders": {
@@ -333,6 +339,14 @@
   },
   "startUeberfaellig": "until {zeit} · overdue",
   "@startUeberfaellig": {
+    "placeholders": {
+      "zeit": {
+        "type": "String"
+      }
+    }
+  },
+  "startBisUhr": "until {zeit}",
+  "@startBisUhr": {
     "placeholders": {
       "zeit": {
         "type": "String"

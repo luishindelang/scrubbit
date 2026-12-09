@@ -14,6 +14,7 @@ import '../../../core/modus/modus_provider.dart';
 import '../../../core/network/network.dart';
 import '../../../core/nutzer/member.dart';
 import '../../../core/nutzer/members_provider.dart';
+import '../../../core/punkte/halbe_punkte.dart';
 import '../../../core/theme/theme.dart';
 import '../../../core/widgets/bild_knopf.dart';
 import '../../../core/widgets/wichtig_zeichen.dart';
@@ -77,7 +78,7 @@ class _AufgabeAnsichtState extends ConsumerState<AufgabeAnsicht> {
   final _gewaehlt = <String>{};
   late final _notizFeld = TextEditingController();
   late String _notiz = widget.aufgabe.notiz ?? '';
-  late int _punkte = widget.aufgabe.punkte;
+  int? _manuell;
   bool _notizOffen = false;
   bool _pinOk = false;
   bool _zeitOffen = false;
@@ -85,6 +86,26 @@ class _AufgabeAnsichtState extends ConsumerState<AufgabeAnsicht> {
   TimeOfDay? _genau;
 
   Aufgabe get _aufgabe => widget.aufgabe;
+
+  // Bei UND zählt nur der angezeigte Tag, sonst die ganze Spanne.
+  DateTimeRange? get _geplant {
+    final tage = widget.termin.tage;
+    return tage.isEmpty
+        ? null
+        : widget.termin.verknuepfung == Verknuepfung.und
+        ? _undTag(tage.first)
+        : DateTimeRange(start: tage.first.start, end: tage.last.end);
+  }
+
+  int get _basis => punkteFuer(
+    punkte: _aufgabe.punkte,
+    wichtig: _aufgabe.wichtig,
+    geplant: _geplant,
+    erledigtAm: _zeit,
+    // TODO(#33): strafpunkte und verpasstWichtig aus den Einstellungen lesen
+  );
+
+  int get _punkte => _manuell ?? _basis;
 
   @override
   void dispose() {
@@ -121,7 +142,6 @@ class _AufgabeAnsichtState extends ConsumerState<AufgabeAnsicht> {
       for (final m in members)
         if (_gewaehlt.contains(m.userId)) m,
     ];
-    final tage = widget.termin.tage;
     final ok = await ref
         .read(aufgabeAbhakenControllerProvider.notifier)
         .abhaken(
@@ -130,11 +150,7 @@ class _AufgabeAnsichtState extends ConsumerState<AufgabeAnsicht> {
           punkte: _punkte,
           erledigtAm: _zeit,
           notiz: _notiz.isEmpty ? null : _notiz,
-          geplant: tage.isEmpty
-              ? null
-              : widget.termin.verknuepfung == Verknuepfung.und
-              ? _undTag(tage.first)
-              : DateTimeRange(start: tage.first.start, end: tage.last.end),
+          geplant: _geplant,
         );
     if (!mounted) return;
     if (ok) {
@@ -353,6 +369,8 @@ class _AufgabeAnsichtState extends ConsumerState<AufgabeAnsicht> {
     final l10n = context.l10n;
     final theme = Theme.of(context);
     final farben = theme.colorScheme;
+    final halbiert = _manuell == null && _basis != _aufgabe.punkte;
+    final rot = halbiert ? TextStyle(color: farben.error) : null;
     final pille = DecoratedBox(
       decoration: ShapeDecoration(
         color: farben.tertiaryContainer,
@@ -371,8 +389,11 @@ class _AufgabeAnsichtState extends ConsumerState<AufgabeAnsicht> {
               Icons.stars_rounded,
               color: context.extraColors[ExtraName.star],
             ),
-            Text('$_punkte', style: theme.textTheme.titleMedium),
-            Text(l10n.aufgabePunktWort(_punkte)),
+            Text(
+              '$_punkte',
+              style: theme.textTheme.titleMedium?.copyWith(color: rot?.color),
+            ),
+            Text(l10n.aufgabePunktWort(_punkte), style: rot),
             if (!aendern) const Icon(Icons.lock_rounded, size: 16),
           ],
         ),
@@ -386,7 +407,7 @@ class _AufgabeAnsichtState extends ConsumerState<AufgabeAnsicht> {
           IconButton.filledTonal(
             tooltip: l10n.aufgabeWenigerPunkte,
             icon: const Icon(Icons.remove_rounded),
-            onPressed: () => setState(() => _punkte = max(1, _punkte - 1)),
+            onPressed: () => setState(() => _manuell = max(1, _punkte - 1)),
           ),
         if (aendern)
           pille
@@ -403,9 +424,17 @@ class _AufgabeAnsichtState extends ConsumerState<AufgabeAnsicht> {
           IconButton.filledTonal(
             tooltip: l10n.aufgabeMehrPunkte,
             icon: const Icon(Icons.add_rounded),
-            onPressed: () => setState(() => _punkte++),
+            onPressed: () => setState(() => _manuell = _punkte + 1),
           ),
-        if (_punkte != _aufgabe.punkte)
+        if (halbiert)
+          KeyedSubtree(
+            key: const Key('punkteStatt'),
+            child: Text(
+              l10n.aufgabePunkteStatt(_aufgabe.punkte),
+              style: theme.textTheme.bodySmall,
+            ),
+          )
+        else if (_manuell != null && _manuell != _aufgabe.punkte)
           Text(
             l10n.aufgabePunkteNurDiesesMal(_aufgabe.punkte),
             style: theme.textTheme.bodySmall,

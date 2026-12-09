@@ -108,6 +108,19 @@ void main() {
     expect(wannSatz(l10n, a, 'de', termin: t), '9. Dez.');
   });
 
+  test('wannSatz nennt bei verpasster Wiederholung den Tag statt Rhythmus', () {
+    final t = Termin(
+      spalte: Spalte.heute,
+      tage: [tag(9)],
+      von: DateTime(2026, 12, 9),
+      verpasst: true,
+    );
+    expect(
+      wannSatz(l10n, wieder(einheit: RhythmusEinheit.tage), 'de', termin: t),
+      '9. Dez.',
+    );
+  });
+
   test('wannSatz einmalig nennt Heute, Morgen, Woche und Monat', () {
     expect(
       [

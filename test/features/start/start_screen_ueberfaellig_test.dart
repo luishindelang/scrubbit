@@ -19,21 +19,23 @@ void main() {
   const vierzehn = TimeOfDay(hour: 14, minute: 0);
   var uhr = DateTime(2025, 7, 23, 15);
 
-  Aufgabe heute(String titel, {TimeOfDay? bis, bool wichtig = false}) =>
-      Aufgabe(
-        householdId: 'a',
-        emoji: '🧹',
-        titel: titel,
-        art: Art.einmalig,
-        tage: [
-          DateTimeRange(
-            start: DateTime(2025, 7, 23),
-            end: DateTime(2025, 7, 23),
-          ),
-        ],
-        uhrzeitVon: bis,
-        wichtig: wichtig,
-      );
+  Aufgabe heute(
+    String titel, {
+    TimeOfDay? bis,
+    TimeOfDay? nurBis,
+    bool wichtig = false,
+  }) => Aufgabe(
+    householdId: 'a',
+    emoji: '🧹',
+    titel: titel,
+    art: Art.einmalig,
+    tage: [
+      DateTimeRange(start: DateTime(2025, 7, 23), end: DateTime(2025, 7, 23)),
+    ],
+    uhrzeitVon: bis,
+    uhrzeitBis: nurBis,
+    wichtig: wichtig,
+  );
 
   Future<void> pumpStart(WidgetTester tester, Aufgabe a) async {
     tester.view.physicalSize = const Size(390, 844);
@@ -80,6 +82,14 @@ void main() {
       ?.color;
 
   const ueberfaellig = 'bis 14:00 Uhr · überfällig';
+
+  testWidgets('nur "bis" zeigt vor dem Ende eine Zeitzeile', (tester) async {
+    uhr = DateTime(2025, 7, 23, 13);
+    await pumpStart(tester, heute('Fegen', nurBis: vierzehn));
+
+    expect(find.text('bis 14:00 Uhr'), findsOneWidget);
+    await abbauen(tester);
+  });
 
   testWidgets('vorbeigegangenes Fenster zeigt überfällig und rote Karte', (
     tester,

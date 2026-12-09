@@ -256,6 +256,12 @@
       "n": { "type": "int" }
     }
   },
+  "aufgabePunkteStatt": "statt {n} Punkten · verpasst",
+  "@aufgabePunkteStatt": {
+    "placeholders": {
+      "n": { "type": "int" }
+    }
+  },
   "aufgabePunktWort": "{n, plural, =1{Punkt} other{Punkte}}",
   "@aufgabePunktWort": {
     "placeholders": {
@@ -389,6 +395,14 @@
   },
   "startUeberfaellig": "bis {zeit} Uhr · überfällig",
   "@startUeberfaellig": {
+    "placeholders": {
+      "zeit": {
+        "type": "String"
+      }
+    }
+  },
+  "startBisUhr": "bis {zeit} Uhr",
+  "@startBisUhr": {
     "placeholders": {
       "zeit": {
         "type": "String"

@@ -165,6 +165,53 @@ void main() {
     });
   });
 
+  group('einmalig ODER mit mehreren Einträgen', () {
+    const oder = Verknuepfung.oder;
+
+    test('Di+Do, heute Mi: noch nicht verpasst', () {
+      final l = verpasstFuer([
+        einmalig([tag(22), tag(24)], verknuepfung: oder),
+      ], heute);
+
+      expect(l, isEmpty);
+    });
+
+    test('Di+Do, heute Fr, nichts erledigt: genau ein Eintrag', () {
+      final l = verpasstFuer([
+        einmalig([tag(22), tag(24)], verknuepfung: oder),
+      ], DateTime(2025, 7, 25, 9));
+
+      expect(l, hasLength(1));
+      expect(l.single.termin.tage, [tag(22), tag(24)]);
+      expect(l.single.termin.von, juli(22));
+    });
+
+    test('Di erledigt (geplant Di–Do), heute Fr: nicht verpasst', () {
+      final l = verpasstFuer(
+        [
+          einmalig([tag(22), tag(24)], verknuepfung: oder),
+        ],
+        DateTime(2025, 7, 25, 9),
+        erledigungen: [erledigt(spanne(22, 24))],
+      );
+
+      expect(l, isEmpty);
+    });
+
+    test('UND Di+Do, heute Fr, nur Di erledigt: nur Do', () {
+      final l = verpasstFuer(
+        [
+          einmalig([tag(22), tag(24)], verknuepfung: Verknuepfung.und),
+        ],
+        DateTime(2025, 7, 25, 9),
+        erledigungen: [erledigt(tag(22))],
+      );
+
+      expect(l, hasLength(1));
+      expect(l.single.termin.tage, [tag(24)]);
+    });
+  });
+
   group('wiederkehrend', () {
     test('täglich gibt je Tag einen Eintrag, nie älter als 7 Tage', () {
       final l = verpasstFuer([taeglich(beginnt: juli(1))], heute);
