@@ -13,12 +13,18 @@ class DatumsAuswahl {
     this.tage = const {},
     this.spannen = const [],
     this.verknuepfung,
+    this.offenerAnfang,
   });
 
   final Set<DateTime> tage;
   final List<DateTimeRange> spannen;
   final Verknuepfung? verknuepfung;
 
+  // Erster Tag einer Spanne, deren Ende noch fehlt.
+  final DateTime? offenerAnfang;
+
   bool get vollstaendig =>
-      (tage.isNotEmpty || spannen.isNotEmpty) && verknuepfung != null;
+      (tage.isNotEmpty || spannen.isNotEmpty) &&
+      verknuepfung != null &&
+      offenerAnfang == null;
 }
