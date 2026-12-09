@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:math';
 
 import 'package:flutter/material.dart';
@@ -17,6 +18,7 @@ import '../../../core/widgets/bild_knopf.dart';
 import '../../../core/widgets/wichtig_zeichen.dart';
 import '../application/aufgabe_abhaken_controller.dart';
 import '../domain/erledigt_zeit.dart';
+import '../../../core/widgets/geschafft_overlay.dart';
 import 'aufgabe_formular.dart';
 
 /// Wer es erledigt hat und wie viele Punkte es gab.
@@ -29,10 +31,29 @@ Future<AbhakErgebnis?> showAufgabe(
   Aufgabe aufgabe,
   Termin termin, {
   required Future<bool> Function(BuildContext) pinAbfrage,
-}) => zeigeAufgabeFlaeche<AbhakErgebnis>(
-  context,
-  AufgabeAnsicht(aufgabe: aufgabe, termin: termin, pinAbfrage: pinAbfrage),
-);
+}) async {
+  // Der Navigator überlebt das Neuladen der Liste, der Karten-Context nicht.
+  final navigator = Navigator.of(context, rootNavigator: true);
+  final ergebnis = await zeigeAufgabeFlaeche<AbhakErgebnis>(
+    context,
+    AufgabeAnsicht(aufgabe: aufgabe, termin: termin, pinAbfrage: pinAbfrage),
+  );
+  if (ergebnis != null && navigator.mounted) {
+    final farben = Theme.of(navigator.context).colorScheme;
+    unawaited(
+      zeigeGeschafft(navigator.context, [
+        for (final m in ergebnis.wer)
+          GeschafftPerson(
+            name: m.name,
+            farbe: parseHexColor(m.farbe) ?? farben.primary,
+            icon: m.icon,
+            punkte: ergebnis.punkte,
+          ),
+      ]),
+    );
+  }
+  return ergebnis;
+}
 
 class AufgabeAnsicht extends ConsumerStatefulWidget {
   const AufgabeAnsicht({

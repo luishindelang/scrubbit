@@ -308,6 +308,21 @@ void main() {
       expect(ergebnisWert.wer.map((m) => m.userId), ['u1', 'u2']);
     });
 
+    testWidgets('zeigt danach die Feier mit Name und Punkten je Person', (
+      tester,
+    ) async {
+      await oeffne(tester);
+      await tippe(tester, person('alex'));
+      await tippe(tester, person('Bea'));
+
+      await tippe(tester, geschafft);
+      await tester.pump(const Duration(milliseconds: 300));
+
+      expect(find.text('+2'), findsNWidgets(2));
+      await tester.pump(const Duration(seconds: 3));
+      await tester.pumpAndSettle();
+    });
+
     testWidgets('Fehler zeigt SnackBar und die Ansicht bleibt offen', (
       tester,
     ) async {
