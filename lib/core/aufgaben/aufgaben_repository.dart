@@ -16,6 +16,18 @@ class AufgabenRepository {
     await _table.insert(aufgabe.toJson());
   });
 
+  /// Frühere Aufgaben (auch gelöschte) zu einem Titelanfang, neueste zuerst.
+  Future<List<Aufgabe>> vorlagen(String householdId, String suche) =>
+      guard(() async {
+        final rows = await _table
+            .select()
+            .eq('household_id', householdId)
+            .ilike('titel', '%${escapeIlike(suche)}%')
+            .order('created_at', ascending: false)
+            .limit(50);
+        return vorlagenDistinct(rows.map(Aufgabe.fromJson).toList());
+      });
+
   /// Anzahl nicht gelöschter Aufgaben je Kategorie-id.
   // shortcut: der Server liefert höchstens 1000 Zeilen, bei größeren
   // Haushalten per RPC zählen.
@@ -33,6 +45,17 @@ class AufgabenRepository {
         }
         return anzahl;
       });
+}
+
+String escapeIlike(String s) => s.replaceAll('%', r'\%').replaceAll('_', r'\_');
+
+/// Je Titel (ohne Groß-/Kleinschreibung) die erste Aufgabe.
+List<Aufgabe> vorlagenDistinct(List<Aufgabe> liste) {
+  final gesehen = <String>{};
+  return [
+    for (final a in liste)
+      if (gesehen.add(a.titel.toLowerCase())) a,
+  ];
 }
 
 final aufgabenRepositoryProvider = Provider<AufgabenRepository>((ref) {

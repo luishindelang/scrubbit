@@ -211,6 +211,7 @@
   "aufgabeWer": "Wer",
   "aufgabeAlle": "Alle",
   "aufgabeAlleMuessen": "Jede gewählte Person muss mitmachen",
+  "aufgabeVorlagenTitel": "Schon mal angelegt",
   "aufgabeSpeichern": "Speichern",
   "rhythmusEinmalig": "einmalig",
   "rhythmusTage": "{n, plural, =1{jeden Tag} other{alle {n} Tage}}",

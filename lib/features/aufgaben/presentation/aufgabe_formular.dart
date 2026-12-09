@@ -23,6 +23,7 @@ import '../../../core/widgets/wichtig_zeichen.dart';
 import '../application/aufgabe_speichern_controller.dart';
 import '../application/kategorien_sortierung.dart';
 import '../domain/wiederholung.dart';
+import 'vorlagen_liste.dart';
 import 'wiederholung_editor.dart';
 
 /// Am Handy als Sheet, sonst als Leiste rechts.
@@ -71,6 +72,7 @@ class _AufgabeFormularState extends ConsumerState<AufgabeFormular> {
   int _punkte = 1;
   final _nutzer = <String>{};
   bool _alleMuessen = false;
+  bool _vorlageGewaehlt = false;
 
   @override
   void dispose() {
@@ -108,6 +110,27 @@ class _AufgabeFormularState extends ConsumerState<AufgabeFormular> {
   }
 
   bool get _mehrerePersonen => _nutzer.isEmpty || _nutzer.length >= 2;
+
+  /// Wann, Uhrzeit und Wiederholen bleiben, wie sie sind.
+  void _uebernehmen(Aufgabe v) {
+    final kategorien = ref.read(kategorienProvider).value ?? const [];
+    final personen = ref.read(membersProvider).value ?? const <Member>[];
+    setState(() {
+      _emoji.text = v.emoji;
+      _name.text = v.titel;
+      _wichtig = v.wichtig;
+      _punkte = v.punkte;
+      _notiz.text = v.notiz ?? '';
+      _alleMuessen = v.werModus == WerModus.alle;
+      _kategorieId = kategorien.any((k) => k.id == v.kategorieId)
+          ? v.kategorieId
+          : null;
+      _nutzer
+        ..clear()
+        ..addAll(v.nutzer.where((u) => personen.any((m) => m.userId == u)));
+      _vorlageGewaehlt = true;
+    });
+  }
 
   Future<void> _speichern(String householdId, String? kategorieId) async {
     final notiz = _notiz.text.trim();
@@ -172,6 +195,8 @@ class _AufgabeFormularState extends ConsumerState<AufgabeFormular> {
         spacing: AppSpacing.md,
         children: [
           _kopf(l10n),
+          if (!_vorlageGewaehlt)
+            VorlagenListe(suche: _name.text, onWaehle: _uebernehmen),
           Wrap(
             spacing: AppSpacing.sm,
             children: [
@@ -268,7 +293,7 @@ class _AufgabeFormularState extends ConsumerState<AufgabeFormular> {
             labelText: l10n.aufgabeName,
             counterText: '',
           ),
-          onChanged: (_) => setState(() {}),
+          onChanged: (_) => setState(() => _vorlageGewaehlt = false),
         ),
       ),
       IconButton(

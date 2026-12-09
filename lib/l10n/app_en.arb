@@ -211,6 +211,7 @@
   "aufgabeWer": "Who",
   "aufgabeAlle": "Everyone",
   "aufgabeAlleMuessen": "Every selected person has to take part",
+  "aufgabeVorlagenTitel": "Created before",
   "aufgabeSpeichern": "Save",
   "rhythmusEinmalig": "once",
   "rhythmusTage": "{n, plural, =1{every day} other{every {n} days}}",
