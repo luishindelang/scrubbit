@@ -213,6 +213,14 @@
   "aufgabeAlleMuessen": "Every selected person has to take part",
   "aufgabeSpeichern": "Save",
   "aufgabeWeiter": "Next",
+  "aufgabeLoeschen": "Delete",
+  "aufgabeLoeschenTitel": "Delete “{titel}”?",
+  "@aufgabeLoeschenTitel": {
+    "placeholders": {
+      "titel": { "type": "String" }
+    }
+  },
+  "aufgabeLoeschenText": "The task disappears for everyone. Collected points and the history stay.",
   "aufgabeZurueck": "Back",
   "aufgabeOderEiner": "OR – one is enough",
   "aufgabeUndAlle": "AND – everyone chosen",

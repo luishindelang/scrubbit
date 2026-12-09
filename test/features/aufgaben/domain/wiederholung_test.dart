@@ -142,4 +142,102 @@ void main() {
       reason: 'bei Jahren sind es zwei Termine ohne UND/ODER',
     );
   });
+
+  group('vonAufgabe', () {
+    test('Tage mit Beginn, Enddatum und abAbhaken laufen im Kreis', () {
+      final a = Wiederholung(
+        anzahl: 3,
+        abAbhaken: true,
+        beginnt: dez(10),
+        endet: Endet.datum,
+        endetAm: dez(20),
+      ).wendeAn(basis);
+
+      final w = Wiederholung.vonAufgabe(a);
+
+      expect(
+        (w.anzahl, w.einheit, w.abAbhaken),
+        (3, RhythmusEinheit.tage, true),
+      );
+      expect((w.beginnt, w.endet, w.endetAm), (dez(10), Endet.datum, dez(20)));
+    });
+
+    test('Wochen bringen Wochentage und Verknüpfung zurück', () {
+      final a = const Wiederholung(
+        anzahl: 2,
+        einheit: RhythmusEinheit.wochen,
+        anWochentagen: true,
+        wochentage: {4, 1},
+        wochenVerknuepfung: Verknuepfung.und,
+      ).wendeAn(basis);
+
+      final w = Wiederholung.vonAufgabe(a);
+
+      expect((w.anzahl, w.einheit), (2, RhythmusEinheit.wochen));
+      expect(w.anWochentagen, isTrue);
+      expect(w.wochentage, {1, 4});
+      expect(w.wochenVerknuepfung, Verknuepfung.und);
+      expect(w.vollstaendig, isTrue);
+    });
+
+    test('Wochen ohne Wochentage bleiben ohne anWochentagen', () {
+      final a = const Wiederholung(
+        einheit: RhythmusEinheit.wochen,
+      ).wendeAn(basis);
+
+      expect(Wiederholung.vonAufgabe(a).anWochentagen, isFalse);
+    });
+
+    test('Monate bringen Kalendertage und Verknüpfung zurück', () {
+      final a = Wiederholung(
+        einheit: RhythmusEinheit.monate,
+        kalender: DatumsAuswahl(
+          tage: {dez(15), dez(3)},
+          verknuepfung: Verknuepfung.oder,
+        ),
+      ).wendeAn(basis);
+
+      final w = Wiederholung.vonAufgabe(a);
+
+      expect(w.einheit, RhythmusEinheit.monate);
+      expect(w.kalender.tage, {dez(3), dez(15)});
+      expect(w.kalender.verknuepfung, Verknuepfung.oder);
+      expect(w.vollstaendig, isTrue);
+    });
+
+    test('Jahre bringen Kalendertage zurück', () {
+      final a = Wiederholung(
+        einheit: RhythmusEinheit.jahre,
+        kalender: DatumsAuswahl(tage: {dez(24)}),
+      ).wendeAn(basis);
+
+      final w = Wiederholung.vonAufgabe(a);
+
+      expect(w.einheit, RhythmusEinheit.jahre);
+      expect(w.kalender.tage, {dez(24)});
+    });
+
+    test('Ende nach Anzahl bringt die Anzahl zurück', () {
+      final a = const Wiederholung(
+        endet: Endet.anzahl,
+        endetAnzahl: 5,
+      ).wendeAn(basis);
+
+      final w = Wiederholung.vonAufgabe(a);
+
+      expect((w.endet, w.endetAnzahl), (Endet.anzahl, 5));
+    });
+
+    test('wendeAn behält die id der Aufgabe', () {
+      final mitId = Aufgabe(
+        id: 'x1',
+        householdId: 'a',
+        emoji: '🧹',
+        titel: 'Fegen',
+        art: Art.einmalig,
+      );
+
+      expect(const Wiederholung().wendeAn(mitId).id, 'x1');
+    });
+  });
 }

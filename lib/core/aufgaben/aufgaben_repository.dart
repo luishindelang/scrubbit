@@ -16,6 +16,17 @@ class AufgabenRepository {
     await _table.insert(aufgabe.toJson());
   });
 
+  Future<void> aendern(Aufgabe aufgabe) => guard(() async {
+    final id = aufgabe.id;
+    assert(id != null, 'aendern braucht eine id');
+    await _table.update(aufgabe.toJson()).eq('id', id!);
+  });
+
+  /// Weich: Verlauf und Punkte behalten ihre Verknüpfung zur Aufgabe.
+  Future<void> loeschen(String id) => guard(() async {
+    await _table.update({'geloescht': true}).eq('id', id);
+  });
+
   /// Anzahl nicht gelöschter Aufgaben je Kategorie-id.
   // shortcut: der Server liefert höchstens 1000 Zeilen, bei größeren
   // Haushalten per RPC zählen.
