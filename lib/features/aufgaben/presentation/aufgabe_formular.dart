@@ -30,8 +30,10 @@ import 'vorlagen_liste.dart';
 import 'wiederholung_editor.dart';
 
 /// Am Handy als Sheet, sonst als Leiste rechts.
-Future<void> showAufgabeFormular(BuildContext context) =>
-    zeigeAufgabeFlaeche(context, const AufgabeFormular());
+Future<void> showAufgabeFormular(
+  BuildContext context, {
+  bool wiederholt = false,
+}) => zeigeAufgabeFlaeche(context, AufgabeFormular(wiederholt: wiederholt));
 
 /// Wie [showAufgabeFormular], vorbelegt; im Kinder-Modus öffnet sich nichts.
 Future<void> showAufgabeBearbeiten(BuildContext context, Aufgabe aufgabe) {
@@ -63,9 +65,12 @@ enum _Editor { wann, uhrzeit, wiederholen, kategorie, notiz }
 /// Formular für eine neue Aufgabe, einmalig oder wiederkehrend; mit
 /// [aufgabe] zum Bearbeiten und Löschen.
 class AufgabeFormular extends ConsumerStatefulWidget {
-  const AufgabeFormular({super.key, this.aufgabe});
+  const AufgabeFormular({super.key, this.aufgabe, this.wiederholt = false});
 
   final Aufgabe? aufgabe;
+
+  /// Neue Aufgabe startet mit „Wiederholen“ (Übersicht, Plus bei Wiederkehrend).
+  final bool wiederholt;
 
   @override
   ConsumerState<AufgabeFormular> createState() => _AufgabeFormularState();
@@ -100,6 +105,7 @@ class _AufgabeFormularState extends ConsumerState<AufgabeFormular> {
   @override
   void initState() {
     super.initState();
+    _wiederholt = widget.wiederholt;
     final a = widget.aufgabe;
     if (a == null) return;
     _emoji.text = a.emoji;

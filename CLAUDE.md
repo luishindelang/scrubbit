@@ -92,9 +92,9 @@ Feature-first. `lib/features/<name>/{presentation,application,data,domain}/`, nu
 - `lib/features/settings/` – Theme-Modus, Sprache und eigene Designs, persistiert; Links ins Portal. Vorlage für Notifier mit Persistenz.
 - `lib/features/household/` – `HouseholdGate` vor den Board-Seiten.
 - `lib/features/nutzer/` – Nutzer-Seite; Mitglieder-Daten in `lib/core/nutzer/` (Darstellung in `scrubbit.members`); Einladen/Entfernen nur im Portal.
-- `lib/features/aufgaben/` – Aufgabe anlegen (`showAufgabeFormular`) und bearbeiten/löschen (`showAufgabeBearbeiten`, weich über `geloescht`) und abhaken (`showAufgabe`, schreibt `completions`); der Start-Knopf wird im Router in den `StartScreen` gereicht.
+- `lib/features/aufgaben/` – Aufgabe anlegen (`showAufgabeFormular`, `wiederholt: true` startet mit Wiederholen) und bearbeiten/löschen (`showAufgabeBearbeiten`, weich über `geloescht`) und abhaken (`showAufgabe`, schreibt `completions`); der Start-Knopf wird im Router in den `StartScreen` gereicht.
 - `lib/features/start/` – Start: Spalten Heute/Woche/Monat (`startSpalten`), Nutzer-Filter, Wischen = neu laden, Tipp auf Karte öffnet `aufgabeOeffnen` (vom Router hereingereicht).
-- `lib/features/uebersicht`, `kalender`, `gutscheine` – Seiten der App, noch leer (Grundgerüst); Inhalt kommt je Issue über `new-feature`.
+- `lib/features/uebersicht/` – Wiederkehrend-Liste (Suche, Kategorie-Filter); Plätze `PunkteGrafik`/`VerlaufListe` für #36/#37; `aufgabeOeffnen` und `neueWiederkehrend` kommen vom Router. `kalender`, `gutscheine` noch leer (Grundgerüst).
 - `test/` – spiegelt `lib/`. Einstieg `buildTestApp()` aus `test/test_app.dart`.
 
 ## Regeln

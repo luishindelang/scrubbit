@@ -128,10 +128,19 @@ class AufgabenKarte extends StatelessWidget {
                       ),
                       if (infos.isNotEmpty) ...[
                         const SizedBox(height: AppSpacing.xs),
-                        _schiebbar(
-                          context,
-                          Row(spacing: AppSpacing.sm, children: infos),
-                        ),
+                        // Pillen brechen um, damit keine hinter dem Rand verschwindet.
+                        if (pillen.isNotEmpty)
+                          Wrap(
+                            spacing: AppSpacing.sm,
+                            runSpacing: AppSpacing.xs,
+                            crossAxisAlignment: WrapCrossAlignment.center,
+                            children: infos,
+                          )
+                        else
+                          _schiebbar(
+                            context,
+                            Row(spacing: AppSpacing.sm, children: infos),
+                          ),
                       ],
                     ],
                   ),
@@ -277,14 +286,17 @@ class AufgabenKarte extends StatelessWidget {
     child: Padding(
       padding: const EdgeInsets.symmetric(horizontal: AppSpacing.sm),
       child: Row(
+        mainAxisSize: MainAxisSize.min,
         spacing: AppSpacing.xs,
         children: [
           if (icon != null) Icon(icon, size: 15, color: farbe),
-          Text(
-            text,
-            style: Theme.of(
-              context,
-            ).textTheme.bodySmall?.copyWith(color: farbe),
+          Flexible(
+            child: Text(
+              text,
+              style: Theme.of(
+                context,
+              ).textTheme.bodySmall?.copyWith(color: farbe),
+            ),
           ),
         ],
       ),

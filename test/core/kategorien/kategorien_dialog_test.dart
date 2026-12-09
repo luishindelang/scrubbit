@@ -19,7 +19,7 @@ void main() {
     WidgetTester tester,
     FakeKategorienRepository repository,
   ) async {
-    tester.view.physicalSize = const Size(800, 1600);
+    tester.view.physicalSize = const Size(1440, 1600);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
     await tester.pumpWidget(
@@ -34,7 +34,7 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
-    await tap(tester, find.byTooltip('Kategorien'));
+    await tap(tester, find.widgetWithText(ActionChip, 'Kategorien'));
   }
 
   final neuFeld = find.widgetWithText(TextField, 'Neue Kategorie …');
