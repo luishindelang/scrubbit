@@ -2,7 +2,7 @@
   "@@locale": "de",
   "appTitle": "ScrubbIt",
   "homeTitle": "Start",
-  "uebersichtTitle": "Übersicht & Punkte",
+  "uebersichtTitle": "Übersicht",
   "kalenderTitle": "Kalender",
   "gutscheineTitle": "Gutscheine",
   "nutzerTitle": "Nutzer-Einstellungen",
@@ -419,5 +419,13 @@
         "type": "String"
       }
     }
-  }
+  },
+  "uebersichtWiederkehrend": "Wiederkehrend",
+  "uebersichtVerlauf": "Verlauf",
+  "uebersichtSuche": "Aufgabe suchen …",
+  "uebersichtSucheLeeren": "Suche löschen",
+  "uebersichtOhneKategorie": "Ohne Kategorie",
+  "uebersichtLeer": "Keine wiederkehrenden Aufgaben",
+  "uebersichtNeuWiederkehrend": "Neue wiederkehrende Aufgabe",
+  "uebersichtGutscheineEinloesen": "Gutscheine einlösen"
 }

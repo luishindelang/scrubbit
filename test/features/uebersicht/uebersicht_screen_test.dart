@@ -1,72 +1,231 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:scrubbit/app/app.dart';
 import 'package:scrubbit/app/router/routes.dart';
-import 'package:scrubbit/core/household/household_repository.dart';
+import 'package:scrubbit/core/aufgaben/aufgabe.dart';
+import 'package:scrubbit/core/aufgaben/aufgaben_repository.dart';
+import 'package:scrubbit/core/household/household_providers.dart';
 import 'package:scrubbit/core/kategorien/kategorien_repository.dart';
 import 'package:scrubbit/core/modus/modus_provider.dart';
+import 'package:scrubbit/core/nutzer/members_repository.dart';
+import 'package:scrubbit/features/aufgaben/presentation/aufgabe_ansicht.dart';
 
+import '../../core/aufgaben/fake_aufgaben_repository.dart';
 import '../../core/household/fake_household_repository.dart';
 import '../../core/kategorien/fake_kategorien_repository.dart';
+import '../../core/nutzer/fake_members_repository.dart';
 import '../../test_app.dart';
 
 void main() {
-  for (final (tooltip, title) in [
-    ('Gutscheine', 'Gutscheine'),
-    ('Nutzer-Einstellungen', 'Nutzer-Einstellungen'),
-    ('Zuverlässigkeit', 'Zuverlässigkeit'),
-  ]) {
-    testWidgets('Übersicht führt zu $title', (tester) async {
-      await tester.pumpWidget(
-        await buildTestApp(initialLocation: AppRoute.uebersicht.path),
-      );
-      await tester.pumpAndSettle();
-      expect(find.widgetWithText(AppBar, 'Übersicht & Punkte'), findsOneWidget);
+  const tablet = Size(1440, 960);
+  const handy = Size(390, 844);
 
-      await tester.tap(find.byTooltip(tooltip));
-      await tester.pumpAndSettle();
-      expect(find.widgetWithText(AppBar, title), findsOneWidget);
-    });
-  }
+  Aufgabe wdh(
+    String titel, {
+    String? kategorie,
+    int anzahl = 1,
+    RhythmusEinheit einheit = RhythmusEinheit.tage,
+    List<int> wochentage = const [],
+    TimeOfDay? von,
+    bool geloescht = false,
+  }) => Aufgabe(
+    householdId: 'a',
+    emoji: '🧹',
+    titel: titel,
+    art: Art.wiederkehrend,
+    kategorieId: kategorie,
+    rhythmusAnzahl: anzahl,
+    rhythmusEinheit: einheit,
+    wochentage: wochentage,
+    uhrzeitVon: von,
+    geloescht: geloescht,
+  );
 
-  Future<void> pumpMitKategorien(WidgetTester tester) async {
+  final aufgaben = [
+    wdh(
+      'Fegen',
+      kategorie: 'k1',
+      anzahl: 2,
+      einheit: RhythmusEinheit.wochen,
+      wochentage: [1, 4],
+    ),
+    wdh('Spülen', kategorie: 'k1', von: const TimeOfDay(hour: 19, minute: 30)),
+    wdh('Wannenputz', kategorie: 'k2'),
+    wdh('Blumen'),
+    wdh('Altes', geloescht: true),
+    Aufgabe(householdId: 'a', emoji: '🛒', titel: 'Einmal', art: Art.einmalig),
+  ];
+
+  Future<void> pump(
+    WidgetTester tester, {
+    Size size = tablet,
+    List<Aufgabe>? liste,
+    bool kind = false,
+  }) async {
+    tester.view.physicalSize = size;
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
     await tester.pumpWidget(
       await buildTestApp(
         initialLocation: AppRoute.uebersicht.path,
         overrides: [
-          householdRepositoryProvider.overrideWithValue(
-            FakeHouseholdRepository([anna]),
+          currentHouseholdProvider.overrideWithValue(const AsyncData(anna)),
+          aufgabenRepositoryProvider.overrideWithValue(
+            FakeAufgabenRepository(aufgaben: liste ?? aufgaben),
           ),
           kategorienRepositoryProvider.overrideWithValue(
             FakeKategorienRepository(),
           ),
+          membersRepositoryProvider.overrideWithValue(FakeMembersRepository()),
         ],
       ),
     );
     await tester.pumpAndSettle();
+    if (kind) {
+      final container = ProviderScope.containerOf(
+        tester.element(find.byType(App)),
+      );
+      await container.read(modusProvider.notifier).sperren();
+      await tester.pumpAndSettle();
+    }
   }
 
-  testWidgets('Knopf Kategorien öffnet im Eltern-Modus den Dialog', (
-    tester,
-  ) async {
-    await pumpMitKategorien(tester);
-
-    await tester.tap(find.byTooltip('Kategorien'));
+  Future<void> tap(WidgetTester tester, Finder finder) async {
+    await tester.tap(finder);
     await tester.pumpAndSettle();
+  }
 
-    expect(find.text('Deine Kategorien'), findsOneWidget);
+  group('Kopf und Aufbau', () {
+    testWidgets('Handy: Titel „Übersicht“ voll lesbar', (tester) async {
+      await pump(tester, size: handy);
+      final titel = find.text('Übersicht');
+      expect(titel, findsOneWidget);
+      expect(tester.takeException(), isNull);
+      final render = tester.renderObject<RenderParagraph>(titel);
+      expect(render.didExceedMaxLines, isFalse);
+      // Titel liegt links von Kalender- und Nutzer-Knopf, nichts überlappt.
+      expect(
+        tester.getTopRight(titel).dx,
+        lessThanOrEqualTo(tester.getTopLeft(find.byTooltip('Kalender')).dx),
+      );
+    });
+
+    testWidgets('Tablet: beide Spalten, Plätze und Liste sichtbar', (
+      tester,
+    ) async {
+      await pump(tester);
+      expect(find.byKey(const Key('punkteGrafikPlatz')), findsOneWidget);
+      expect(find.byKey(const Key('verlaufListePlatz')), findsOneWidget);
+      expect(find.text('Fegen'), findsOneWidget);
+    });
+
+    testWidgets('Eltern sehen Nutzer-Knopf, Kinder nicht', (tester) async {
+      await pump(tester);
+      expect(find.byTooltip('Nutzer-Einstellungen'), findsOneWidget);
+      await pump(tester, kind: true);
+      expect(find.byTooltip('Nutzer-Einstellungen'), findsNothing);
+      expect(find.byTooltip('Neue wiederkehrende Aufgabe'), findsNothing);
+      expect(find.text('Kategorien'), findsNothing);
+    });
+
+    testWidgets('Kachel führt zu den Gutscheinen', (tester) async {
+      await pump(tester);
+      await tap(tester, find.text('Gutscheine einlösen'));
+      expect(find.widgetWithText(AppBar, 'Gutscheine'), findsOneWidget);
+    });
+
+    testWidgets('Home-Knopf führt zum Start', (tester) async {
+      await pump(tester);
+      await tap(tester, find.byTooltip('Start'));
+      expect(find.widgetWithText(AppBar, 'Start'), findsOneWidget);
+    });
   });
 
-  testWidgets('im Kinder-Modus fehlt der Knopf Kategorien', (tester) async {
-    await pumpMitKategorien(tester);
+  group('Wiederkehrend', () {
+    testWidgets('zeigt nur wiederkehrende, nicht gelöschte Aufgaben', (
+      tester,
+    ) async {
+      await pump(tester);
+      expect(find.text('Fegen'), findsOneWidget);
+      expect(find.text('Altes'), findsNothing);
+      expect(find.text('Einmal'), findsNothing);
+    });
 
-    final container = ProviderScope.containerOf(
-      tester.element(find.byType(App)),
-    );
-    await container.read(modusProvider.notifier).sperren();
-    await tester.pumpAndSettle();
+    testWidgets('gruppiert nach Kategorie, ohne Kategorie zuletzt', (
+      tester,
+    ) async {
+      await pump(tester);
+      expect(find.text('🍳 Küche'), findsWidgets);
+      expect(find.text('🛁 Bad'), findsWidgets);
+      expect(find.text('Ohne Kategorie'), findsOneWidget);
+      expect(
+        tester.getTopLeft(find.text('Blumen')).dy,
+        greaterThan(tester.getTopLeft(find.text('Wannenputz')).dy),
+      );
+    });
 
-    expect(find.byTooltip('Kategorien'), findsNothing);
+    testWidgets('Pillen zeigen Rhythmus, Wochentage und Uhrzeit', (
+      tester,
+    ) async {
+      await pump(tester);
+      expect(find.textContaining('alle 2 Wochen · '), findsOneWidget);
+      expect(find.text('19:30 Uhr'), findsOneWidget);
+    });
+
+    testWidgets('Suche filtert, setzt Kategorie auf Alle, x leert', (
+      tester,
+    ) async {
+      await pump(tester);
+      await tap(tester, find.widgetWithText(ChoiceChip, '🛁 Bad'));
+      expect(find.text('Fegen'), findsNothing);
+
+      await tester.enterText(find.byType(TextField), 'feg');
+      await tester.pumpAndSettle();
+      expect(find.text('Fegen'), findsOneWidget);
+      expect(find.text('Spülen'), findsNothing);
+
+      await tap(tester, find.byTooltip('Suche löschen'));
+      expect(find.text('Spülen'), findsOneWidget);
+    });
+
+    testWidgets('Kategorie-Chip filtert', (tester) async {
+      await pump(tester);
+      await tap(tester, find.widgetWithText(ChoiceChip, '🛁 Bad'));
+      expect(find.text('Wannenputz'), findsOneWidget);
+      expect(find.text('Fegen'), findsNothing);
+    });
+
+    testWidgets('Chip Kategorien öffnet den Dialog (Eltern)', (tester) async {
+      await pump(tester);
+      await tap(tester, find.widgetWithText(ActionChip, 'Kategorien'));
+      expect(find.text('Deine Kategorien'), findsOneWidget);
+    });
+
+    testWidgets('Plus öffnet das Formular mit Wiederholung', (tester) async {
+      await pump(tester);
+      await tap(tester, find.byTooltip('Neue wiederkehrende Aufgabe'));
+      await tap(tester, find.byKey(const ValueKey('pille-wiederholen')));
+      expect(
+        tester
+            .widget<ChoiceChip>(find.widgetWithText(ChoiceChip, 'Wiederholen'))
+            .selected,
+        isTrue,
+      );
+    });
+
+    testWidgets('Antippen öffnet die Aufgabe', (tester) async {
+      await pump(tester);
+      await tap(tester, find.text('Fegen'));
+      expect(find.byType(AufgabeAnsicht), findsOneWidget);
+    });
+
+    testWidgets('ohne wiederkehrende Aufgaben steht ein Hinweis da', (
+      tester,
+    ) async {
+      await pump(tester, liste: const []);
+      expect(find.text('Keine wiederkehrenden Aufgaben'), findsOneWidget);
+    });
   });
 }

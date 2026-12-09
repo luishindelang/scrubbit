@@ -2,7 +2,7 @@
   "@@locale": "en",
   "appTitle": "ScrubbIt",
   "homeTitle": "Start",
-  "uebersichtTitle": "Overview & points",
+  "uebersichtTitle": "Overview",
   "kalenderTitle": "Calendar",
   "gutscheineTitle": "Vouchers",
   "nutzerTitle": "User settings",
@@ -363,5 +363,13 @@
         "type": "String"
       }
     }
-  }
+  },
+  "uebersichtWiederkehrend": "Recurring",
+  "uebersichtVerlauf": "History",
+  "uebersichtSuche": "Search tasks …",
+  "uebersichtSucheLeeren": "Clear search",
+  "uebersichtOhneKategorie": "No category",
+  "uebersichtLeer": "No recurring tasks",
+  "uebersichtNeuWiederkehrend": "New recurring task",
+  "uebersichtGutscheineEinloesen": "Redeem vouchers"
 }
