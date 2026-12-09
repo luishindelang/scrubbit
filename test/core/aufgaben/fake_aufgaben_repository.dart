@@ -67,6 +67,7 @@ class FakeAufgabenRepository implements AufgabenRepository {
 
   @override
   Future<Aufgabe?> nachId(String id) async {
+    if (error case final e?) throw e;
     for (final a in aufgaben) {
       if (a.id == id) return a;
     }

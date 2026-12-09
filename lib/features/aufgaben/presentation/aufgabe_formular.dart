@@ -51,7 +51,14 @@ Future<void> showAufgabeZurueckholen(
 ) async {
   final container = ProviderScope.containerOf(context);
   if (container.read(modusProvider) == Modus.kind) return;
-  final a = await container.read(aufgabenRepositoryProvider).nachId(aufgabeId);
+  final messenger = ScaffoldMessenger.of(context);
+  final Aufgabe? a;
+  try {
+    a = await container.read(aufgabenRepositoryProvider).nachId(aufgabeId);
+  } on AppException catch (e) {
+    messenger.showSnackBar(SnackBar(content: Text(e.message)));
+    return;
+  }
   if (a == null || !context.mounted) return;
   await zeigeAufgabeFlaeche(context, AufgabeFormular(vorlage: a));
 }

@@ -7,6 +7,7 @@ import 'package:scrubbit/core/household/household_repository.dart';
 import 'package:scrubbit/core/kategorien/kategorien_repository.dart';
 import 'package:scrubbit/core/nutzer/members_repository.dart';
 import 'package:scrubbit/core/widgets/bild_knopf.dart';
+import 'package:scrubbit/core/network/network.dart';
 import 'package:scrubbit/features/aufgaben/presentation/aufgabe_formular.dart';
 
 import '../../../core/aufgaben/fake_aufgaben_repository.dart';
@@ -222,6 +223,23 @@ void main() {
       showAufgabeZurueckholen(context, 'nix');
       await tester.pumpAndSettle();
 
+      expect(find.byType(AufgabeFormular), findsNothing);
+    });
+
+    testWidgets('Fehler beim Laden zeigt die Meldung als SnackBar', (
+      tester,
+    ) async {
+      final context = await starte(
+        tester,
+        FakeAufgabenRepository(
+          error: const NetworkException('Keine Verbindung'),
+        ),
+      );
+
+      showAufgabeZurueckholen(context, 'alt');
+      await tester.pumpAndSettle();
+
+      expect(find.text('Keine Verbindung'), findsOneWidget);
       expect(find.byType(AufgabeFormular), findsNothing);
     });
   });
