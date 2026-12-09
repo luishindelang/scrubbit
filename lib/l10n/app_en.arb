@@ -364,6 +364,14 @@
       }
     }
   },
+  "verlaufNeueste": "Newest",
+  "verlaufAelteste": "Oldest",
+  "verlaufSuchen": "Search",
+  "verlaufLeer": "Nothing in the history yet",
+  "verlaufZurueckholen": "Restore",
+  "verlaufGeloescht": "Deleted – points stay",
+  "verlaufGeloeschteAufgabe": "Deleted task",
+  "verlaufMehrLaden": "Load more",
   "uebersichtWiederkehrend": "Recurring",
   "uebersichtVerlauf": "History",
   "uebersichtSuche": "Search tasks …",

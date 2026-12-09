@@ -420,6 +420,14 @@
       }
     }
   },
+  "verlaufNeueste": "Neueste",
+  "verlaufAelteste": "Älteste",
+  "verlaufSuchen": "Suchen",
+  "verlaufLeer": "Noch nichts im Verlauf",
+  "verlaufZurueckholen": "Zurückholen",
+  "verlaufGeloescht": "Gelöscht – Punkte bleiben",
+  "verlaufGeloeschteAufgabe": "Gelöschte Aufgabe",
+  "verlaufMehrLaden": "Mehr laden",
   "uebersichtWiederkehrend": "Wiederkehrend",
   "uebersichtVerlauf": "Verlauf",
   "uebersichtSuche": "Aufgabe suchen …",

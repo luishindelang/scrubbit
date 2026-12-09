@@ -6,14 +6,17 @@ import 'package:scrubbit/app/app.dart';
 import 'package:scrubbit/app/router/routes.dart';
 import 'package:scrubbit/core/aufgaben/aufgabe.dart';
 import 'package:scrubbit/core/aufgaben/aufgaben_repository.dart';
+import 'package:scrubbit/core/erledigungen/erledigungen_repository.dart';
 import 'package:scrubbit/core/household/household_providers.dart';
 import 'package:scrubbit/core/kategorien/kategorien_repository.dart';
 import 'package:scrubbit/core/modus/modus_provider.dart';
 import 'package:scrubbit/core/nutzer/members_repository.dart';
 import 'package:scrubbit/features/uebersicht/presentation/punkte_grafik.dart';
+import 'package:scrubbit/features/uebersicht/presentation/verlauf_liste.dart';
 import 'package:scrubbit/features/aufgaben/presentation/aufgabe_ansicht.dart';
 
 import '../../core/aufgaben/fake_aufgaben_repository.dart';
+import '../../core/erledigungen/fake_erledigungen_repository.dart';
 import '../../core/household/fake_household_repository.dart';
 import '../../core/kategorien/fake_kategorien_repository.dart';
 import '../../core/nutzer/fake_members_repository.dart';
@@ -80,6 +83,9 @@ void main() {
             FakeKategorienRepository(),
           ),
           membersRepositoryProvider.overrideWithValue(FakeMembersRepository()),
+          erledigungenRepositoryProvider.overrideWithValue(
+            FakeErledigungenRepository(),
+          ),
         ],
       ),
     );
@@ -118,7 +124,7 @@ void main() {
     ) async {
       await pump(tester);
       expect(find.byType(PunkteGrafik), findsOneWidget);
-      expect(find.byKey(const Key('verlaufListePlatz')), findsOneWidget);
+      expect(find.byType(VerlaufListe), findsOneWidget);
       expect(find.text('Fegen'), findsOneWidget);
     });
 

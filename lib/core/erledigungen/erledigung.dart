@@ -31,7 +31,7 @@ class Erledigung {
     punkte: json['punkte'] as int,
     notiz: json['notiz'] as String?,
     geplant: switch (json['geplant']) {
-      final String text => _spanne(text),
+      final String text => geplantAusText(text),
       _ => null,
     },
   );
@@ -57,7 +57,7 @@ class Erledigung {
 
 /// tstzrange-Text, z. B. `["2026-12-09 00:00:00+00","2026-12-10 00:00:00+00")`.
 /// #26 schreibt das Datum ohne Zone (= UTC-Mitternacht), also zählt der UTC-Tag.
-DateTimeRange _spanne(String text) {
+DateTimeRange geplantAusText(String text) {
   DateTime tag(String s) {
     final t = DateTime.parse(
       s.replaceAll('"', '').trim().replaceFirst(' ', 'T'),
