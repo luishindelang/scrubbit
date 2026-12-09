@@ -16,6 +16,7 @@ import 'package:scrubbit/core/network/network.dart';
 import 'package:scrubbit/core/nutzer/members_repository.dart';
 import 'package:scrubbit/core/punkte/punkte_repository.dart';
 import 'package:scrubbit/core/widgets/aufgaben_karte.dart';
+import 'package:scrubbit/core/widgets/person_avatar.dart';
 
 import '../../core/aufgaben/fake_aufgaben_repository.dart';
 import '../../core/household/fake_household_repository.dart';
@@ -170,6 +171,17 @@ void main() {
       expect(find.text('36'), findsOneWidget);
       expect(find.text('12'), findsOneWidget);
       expect(find.text('0'), findsOneWidget);
+    });
+
+    testWidgets('Punktestand-Pille: Kreis mit Zeichen und Label je Person', (
+      tester,
+    ) async {
+      await pumpTablet(tester);
+
+      expect(find.byType(PersonAvatar), findsWidgets);
+      expect(find.bySemanticsLabel('alex: 36 Punkte'), findsOneWidget);
+      expect(find.bySemanticsLabel('Bea: 12 Punkte'), findsOneWidget);
+      expect(find.bySemanticsLabel('Cem: 0 Punkte'), findsOneWidget);
     });
 
     testWidgets('Tippen auf die Punktestand-Pille öffnet die Übersicht', (

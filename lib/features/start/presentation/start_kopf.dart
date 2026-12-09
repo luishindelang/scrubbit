@@ -8,6 +8,10 @@ import '../../../core/l10n/l10n.dart';
 import '../../../core/nutzer/members_provider.dart';
 import '../../../core/punkte/punkte_provider.dart';
 import '../../../core/theme/theme.dart';
+import '../../../core/widgets/person_avatar.dart';
+
+// Maß aus V2Start: Kreis 34.
+const _kreis = 17.0;
 
 /// Wochentag, Datum, Kalender-Knopf und Punktestand.
 class StartKopf extends ConsumerWidget {
@@ -65,13 +69,18 @@ class StartKopf extends ConsumerWidget {
               spacing: AppSpacing.md,
               children: [
                 for (final m in members)
-                  Row(
-                    mainAxisSize: MainAxisSize.min,
-                    spacing: AppSpacing.xs,
-                    children: [
-                      Text(m.zeichen),
-                      Text('${stand[m.userId] ?? 0}', style: text.labelLarge),
-                    ],
+                  Semantics(
+                    label: l10n.startPunkteLabel(m.name, stand[m.userId] ?? 0),
+                    excludeSemantics: true,
+                    container: true,
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      spacing: AppSpacing.xs,
+                      children: [
+                        PersonAvatar(member: m, radius: _kreis),
+                        Text('${stand[m.userId] ?? 0}', style: text.labelLarge),
+                      ],
+                    ),
                   ),
               ],
             ),
