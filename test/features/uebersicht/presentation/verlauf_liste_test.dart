@@ -210,6 +210,23 @@ void main() {
     expect(find.text('Gelöschte Aufgabe'), findsOneWidget);
   });
 
+  testWidgets('hart gelöschter Eintrag zeigt Streifen, aber kein Zurückholen', (
+    tester,
+  ) async {
+    await zeige(tester, [
+      VerlaufEintrag(
+        art: VerlaufArt.erledigung,
+        personen: const ['u1'],
+        punkte: 3,
+        zeit: DateTime(2026, 12, 9, 8),
+        geloescht: true,
+      ),
+    ]);
+
+    expect(find.text('Gelöscht – Punkte bleiben'), findsOneWidget);
+    expect(find.text('Zurückholen'), findsNothing);
+  });
+
   testWidgets('nicht gelöschte Aufgabe hat keinen Streifen', (tester) async {
     await zeige(tester, [eintrag('Fegen')]);
 

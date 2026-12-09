@@ -66,5 +66,13 @@ class FakeAufgabenRepository implements AufgabenRepository {
   }
 
   @override
+  Future<Aufgabe?> nachId(String id) async {
+    for (final a in aufgaben) {
+      if (a.id == id) return a;
+    }
+    return null;
+  }
+
+  @override
   Future<Map<String, int>> kategorienZaehlen(String householdId) async => {};
 }
