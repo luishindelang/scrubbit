@@ -372,6 +372,45 @@
   "verlaufGeloescht": "Deleted – points stay",
   "verlaufGeloeschteAufgabe": "Deleted task",
   "verlaufMehrLaden": "Load more",
+  "verlaufErledigtAm": "Done: {tag} at {uhr}",
+  "@verlaufErledigtAm": {
+    "placeholders": {
+      "tag": { "type": "String" },
+      "uhr": { "type": "String" }
+    }
+  },
+  "verlaufGeplantTag": "Planned: {tag}",
+  "@verlaufGeplantTag": {
+    "placeholders": {
+      "tag": { "type": "String" }
+    }
+  },
+  "verlaufGeplantSpanne": "Planned: {von} – {bis}",
+  "@verlaufGeplantSpanne": {
+    "placeholders": {
+      "von": { "type": "String" },
+      "bis": { "type": "String" }
+    }
+  },
+  "verlaufSpaeter": "done {n, plural, =1{1 day} other{{n} days}} late (was missed)",
+  "@verlaufSpaeter": {
+    "placeholders": {
+      "n": { "type": "int" }
+    }
+  },
+  "verlaufPunkte": "{n, plural, =1{1 point} other{{n} points}}",
+  "@verlaufPunkte": {
+    "placeholders": {
+      "n": { "type": "int" }
+    }
+  },
+  "verlaufRegulaer": "regular: {n}",
+  "@verlaufRegulaer": {
+    "placeholders": {
+      "n": { "type": "int" }
+    }
+  },
+  "verlaufEintragLoeschen": "Delete entry",
   "uebersichtWiederkehrend": "Recurring",
   "uebersichtVerlauf": "History",
   "uebersichtSuche": "Search tasks …",

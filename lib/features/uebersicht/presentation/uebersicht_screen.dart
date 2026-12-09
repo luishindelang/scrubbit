@@ -10,6 +10,7 @@ import '../../../core/modus/modus_provider.dart';
 import '../../../core/theme/theme.dart';
 import '../../../core/widgets/segment_schalter.dart';
 import 'punkte_grafik.dart';
+import 'verlauf_eintrag.dart';
 import 'verlauf_liste.dart';
 import 'wiederkehrend_liste.dart';
 
@@ -92,7 +93,9 @@ class _UebersichtScreenState extends ConsumerState<UebersichtScreen> {
                     children: [
                       const PunkteGrafik(),
                       const _GutscheineKachel(),
-                      const VerlaufListe(),
+                      VerlaufListe(
+                        onEintrag: (e) => showVerlaufEintrag(context, e),
+                      ),
                     ],
                   ),
                 ),
@@ -114,7 +117,7 @@ class _UebersichtScreenState extends ConsumerState<UebersichtScreen> {
                 ),
               ),
               if (_liste == _Handyliste.verlauf)
-                const VerlaufListe()
+                VerlaufListe(onEintrag: (e) => showVerlaufEintrag(context, e))
               else
                 wiederkehrend,
             ],

@@ -428,6 +428,45 @@
   "verlaufGeloescht": "Gelöscht – Punkte bleiben",
   "verlaufGeloeschteAufgabe": "Gelöschte Aufgabe",
   "verlaufMehrLaden": "Mehr laden",
+  "verlaufErledigtAm": "Erledigt: {tag} um {uhr}",
+  "@verlaufErledigtAm": {
+    "placeholders": {
+      "tag": { "type": "String" },
+      "uhr": { "type": "String" }
+    }
+  },
+  "verlaufGeplantTag": "Geplant: {tag}",
+  "@verlaufGeplantTag": {
+    "placeholders": {
+      "tag": { "type": "String" }
+    }
+  },
+  "verlaufGeplantSpanne": "Geplant: {von} – {bis}",
+  "@verlaufGeplantSpanne": {
+    "placeholders": {
+      "von": { "type": "String" },
+      "bis": { "type": "String" }
+    }
+  },
+  "verlaufSpaeter": "erst {n, plural, =1{1 Tag} other{{n} Tage}} später erledigt (war verpasst)",
+  "@verlaufSpaeter": {
+    "placeholders": {
+      "n": { "type": "int" }
+    }
+  },
+  "verlaufPunkte": "{n, plural, =1{1 Punkt} other{{n} Punkte}}",
+  "@verlaufPunkte": {
+    "placeholders": {
+      "n": { "type": "int" }
+    }
+  },
+  "verlaufRegulaer": "regulär: {n}",
+  "@verlaufRegulaer": {
+    "placeholders": {
+      "n": { "type": "int" }
+    }
+  },
+  "verlaufEintragLoeschen": "Eintrag löschen",
   "uebersichtWiederkehrend": "Wiederkehrend",
   "uebersichtVerlauf": "Verlauf",
   "uebersichtSuche": "Aufgabe suchen …",

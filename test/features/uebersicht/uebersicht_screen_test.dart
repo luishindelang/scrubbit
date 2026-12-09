@@ -7,6 +7,7 @@ import 'package:scrubbit/app/router/routes.dart';
 import 'package:scrubbit/core/aufgaben/aufgabe.dart';
 import 'package:scrubbit/core/aufgaben/aufgaben_repository.dart';
 import 'package:scrubbit/core/erledigungen/erledigungen_repository.dart';
+import 'package:scrubbit/core/erledigungen/verlauf.dart';
 import 'package:scrubbit/core/household/household_providers.dart';
 import 'package:scrubbit/core/kategorien/kategorien_repository.dart';
 import 'package:scrubbit/core/modus/modus_provider.dart';
@@ -67,6 +68,7 @@ void main() {
     Size size = tablet,
     List<Aufgabe>? liste,
     bool kind = false,
+    List<VerlaufEintrag> verlauf = const [],
   }) async {
     tester.view.physicalSize = size;
     tester.view.devicePixelRatio = 1;
@@ -84,7 +86,7 @@ void main() {
           ),
           membersRepositoryProvider.overrideWithValue(FakeMembersRepository()),
           erledigungenRepositoryProvider.overrideWithValue(
-            FakeErledigungenRepository(),
+            FakeErledigungenRepository(verlaufEintraege: verlauf),
           ),
         ],
       ),
@@ -148,6 +150,34 @@ void main() {
       await tap(tester, find.byTooltip('Start'));
       expect(find.widgetWithText(AppBar, 'Start'), findsOneWidget);
     });
+  });
+
+  group('Verlauf-Eintrag', () {
+    final gegossen = [
+      VerlaufEintrag(
+        art: VerlaufArt.erledigung,
+        id: 'c1',
+        personen: const ['u1'],
+        punkte: 3,
+        zeit: DateTime(2026, 7, 20, 15, 20),
+        aufgabeId: 't9',
+        titel: 'Gießen',
+        emoji: '🌱',
+      ),
+    ];
+
+    for (final (name, size) in [('Tablet', tablet), ('Handy', handy)]) {
+      testWidgets('$name: Tipp auf einen Eintrag öffnet das Fenster', (
+        tester,
+      ) async {
+        await pump(tester, size: size, liste: const [], verlauf: gegossen);
+        expect(find.textContaining('Erledigt:'), findsNothing);
+
+        await tap(tester, find.text('Gießen'));
+
+        expect(find.text('Erledigt: Mo, 20.07. um 15:20'), findsOneWidget);
+      });
+    }
   });
 
   group('Wiederkehrend', () {
