@@ -124,7 +124,14 @@ void main() {
     expect(feld(tester, 'aufgabe-emoji'), '🧹');
     expect(feld(tester, 'aufgabe-name'), 'Putzen');
     expect(
-      tester.widget<IconButton>(find.byTooltip('Wichtig')).isSelected,
+      tester
+          .widget<IconButton>(
+            find.ancestor(
+              of: find.byTooltip('Wichtig'),
+              matching: find.byType(IconButton),
+            ),
+          )
+          .isSelected,
       isTrue,
     );
     expect(tester.widget<Text>(key('punkte-wert')).data, '3');
@@ -214,9 +221,10 @@ void main() {
     expect(a.id, 'x2');
     expect(a.art, Art.wiederkehrend);
     expect(
-      (a.rhythmusAnzahl, a.rhythmusEinheit, a.wochentage, a.verknuepfung),
-      (2, RhythmusEinheit.wochen, [1, 4], Verknuepfung.und),
+      (a.rhythmusAnzahl, a.rhythmusEinheit, a.verknuepfung),
+      (2, RhythmusEinheit.wochen, Verknuepfung.und),
     );
+    expect(a.wochentage, [1, 4]);
     expect(
       (a.beginnt, a.endet, a.endetAnzahl),
       (DateTime(2026, 12, 10), Endet.anzahl, 5),
