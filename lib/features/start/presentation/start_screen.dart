@@ -18,6 +18,10 @@ import 'nutzer_filter.dart';
 import 'start_kopf.dart';
 import 'start_spalte.dart';
 
+// Frosch am Handy unten, etwas links der Mitte (Canvas V2HandyStart).
+const _froschStelle = Alignment(-0.3, 1);
+const _froschHoehe = 64.0;
+
 /// Startseite mit den anstehenden Aufgaben: Tablet drei Spalten, Handy Umschalter.
 class StartScreen extends ConsumerStatefulWidget {
   const StartScreen({super.key, this.schloss, this.neueAufgabe});
@@ -86,7 +90,7 @@ class _StartScreenState extends ConsumerState<StartScreen> {
       floatingActionButton: widget.neueAufgabe,
       body: LayoutBuilder(
         builder: (context, box) {
-          final handy = box.maxWidth < 900;
+          final handy = box.maxWidth < AppSpacing.tabletMinWidth;
           return Column(
             children: [
               StartKopf(heute: heute),
@@ -158,10 +162,10 @@ class _StartScreenState extends ConsumerState<StartScreen> {
                   Positioned.fill(
                     child: IgnorePointer(
                       child: Align(
-                        alignment: const Alignment(-0.3, 1),
+                        alignment: _froschStelle,
                         child: Image.asset(
                           'assets/logos/frosch-kopf.png',
-                          height: 64,
+                          height: _froschHoehe,
                           excludeFromSemantics: true,
                         ),
                       ),

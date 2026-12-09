@@ -7,6 +7,11 @@ import '../../../core/theme/theme.dart';
 import '../domain/start_spalten.dart';
 import 'start_karte.dart';
 
+// Das Tag-Fähnchen der Karte ragt 13 über sie; unten bleibt Platz für den FAB.
+const _platzFuerFaehnchen = 20.0;
+const _platzFuerKnopf = 110.0;
+const _froschHoehe = 48.0;
+
 /// Eine scrollbare Liste anstehender Aufgaben; am Tablet mit Titel und Zähler.
 class StartSpalte extends StatelessWidget {
   const StartSpalte({
@@ -27,14 +32,17 @@ class StartSpalte extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final farben = Theme.of(context).colorScheme;
     final titel = switch (spalte) {
       Spalte.heute => l10n.startHeute,
       Spalte.woche => l10n.startWoche,
       Spalte.monat => l10n.startMonat,
     };
-    // Oben 20: das Tag-Fähnchen ragt 13 über die Karte. Unten 110: Platz für den FAB.
-    const rand = EdgeInsets.fromLTRB(AppSpacing.lg, 20, AppSpacing.lg, 110);
+    const rand = EdgeInsets.fromLTRB(
+      AppSpacing.lg,
+      _platzFuerFaehnchen,
+      AppSpacing.lg,
+      _platzFuerKnopf,
+    );
     const immer = AlwaysScrollableScrollPhysics();
 
     final liste = RefreshIndicator(
@@ -67,27 +75,12 @@ class StartSpalte extends StatelessWidget {
             spacing: AppSpacing.sm,
             children: [
               Text(titel, style: Theme.of(context).textTheme.headlineSmall),
-              DecoratedBox(
-                decoration: ShapeDecoration(
-                  color: farben.primaryContainer,
-                  shape: const StadiumBorder(),
-                ),
-                child: Padding(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: AppSpacing.md,
-                    vertical: AppSpacing.xs,
-                  ),
-                  child: Text(
-                    '${eintraege.length}',
-                    style: TextStyle(color: farben.onPrimaryContainer),
-                  ),
-                ),
-              ),
+              Chip(label: Text('${eintraege.length}')),
               if (spalte == Spalte.heute) ...[
                 const Spacer(),
                 Image.asset(
                   'assets/logos/frosch-kopf.png',
-                  height: 48,
+                  height: _froschHoehe,
                   excludeFromSemantics: true,
                 ),
               ],

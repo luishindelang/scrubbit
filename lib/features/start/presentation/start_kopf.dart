@@ -57,35 +57,22 @@ class StartKopf extends ConsumerWidget {
               ],
             ),
           ),
-          Tooltip(
-            message: l10n.uebersichtTitle,
-            child: Material(
-              color: farben.surfaceContainerHigh,
-              shape: const StadiumBorder(),
-              child: InkWell(
-                customBorder: const StadiumBorder(),
-                onTap: () => context.goNamed(AppRoute.uebersicht.name),
-                child: Padding(
-                  padding: const EdgeInsets.all(AppSpacing.md),
-                  child: Wrap(
-                    spacing: AppSpacing.md,
+          ActionChip(
+            tooltip: l10n.uebersichtTitle,
+            onPressed: () => context.goNamed(AppRoute.uebersicht.name),
+            label: Wrap(
+              spacing: AppSpacing.md,
+              children: [
+                for (final m in members)
+                  Row(
+                    mainAxisSize: MainAxisSize.min,
+                    spacing: AppSpacing.xs,
                     children: [
-                      for (final m in members)
-                        Row(
-                          mainAxisSize: MainAxisSize.min,
-                          spacing: AppSpacing.xs,
-                          children: [
-                            Text(m.zeichen),
-                            Text(
-                              '${stand[m.userId] ?? 0}',
-                              style: text.labelLarge,
-                            ),
-                          ],
-                        ),
+                      Text(m.zeichen),
+                      Text('${stand[m.userId] ?? 0}', style: text.labelLarge),
                     ],
                   ),
-                ),
-              ),
+              ],
             ),
           ),
         ],

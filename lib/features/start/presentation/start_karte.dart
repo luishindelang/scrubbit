@@ -57,11 +57,7 @@ class StartKarte extends StatelessWidget {
           zeit.add(
             verbinden([
               for (final t in termin.tage)
-                spanne(
-                  t,
-                  DateFormat('ccc, dd.MM.', locale),
-                  DateFormat('dd.MM.', locale),
-                ),
+                spanne(t, DateFormat.E(locale).add_Md(), DateFormat.Md(locale)),
             ]),
           );
         }

@@ -277,10 +277,10 @@ void main() {
       expect(find.text('SAMSTAG ODER SONNTAG'), findsOneWidget);
     });
 
-    testWidgets('Monat zeigt das Datum als Di, 29.07.', (tester) async {
+    testWidgets('Monat zeigt das Datum mit Wochentag', (tester) async {
       await pumpStart(tester, size: tablet, liste: [einmalig('Steuer', 29)]);
 
-      expect(find.text('Di, 29.07.'), findsOneWidget);
+      expect(find.text('Di 29.7.'), findsOneWidget);
     });
 
     testWidgets('Karte mit Nutzern zeigt deren Farbpunkte', (tester) async {

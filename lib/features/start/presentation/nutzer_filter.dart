@@ -36,33 +36,20 @@ class NutzerFilter extends ConsumerWidget {
                     ? null
                     : parseHexColor(m.farbe) ?? farben.primary;
                 final key = ValueKey('filter-${id ?? 'alle'}');
-                if (!handy) {
-                  return ChoiceChip(
-                    key: key,
-                    avatar: farbe == null
-                        ? null
-                        : CircleAvatar(backgroundColor: farbe),
-                    label: Text(name),
-                    selected: gewaehlt == id,
-                    onSelected: (_) => filter.waehlen(id),
-                  );
-                }
-                return IconButton(
+                return ChoiceChip(
                   key: key,
                   tooltip: name,
-                  onPressed: () => filter.waehlen(id),
-                  style: IconButton.styleFrom(
-                    backgroundColor: farbe ?? farben.surfaceContainerHigh,
-                    foregroundColor: onDataColor(farbe ?? farben.surface),
-                    shape: CircleBorder(
-                      side: gewaehlt == id
-                          ? BorderSide(color: farben.primary, width: 3)
-                          : BorderSide.none,
-                    ),
-                  ),
-                  icon: m == null
-                      ? const Icon(Icons.group_rounded)
-                      : Text(m.zeichen),
+                  avatar: farbe == null
+                      ? null
+                      : CircleAvatar(backgroundColor: farbe),
+                  // Am Handy nur das Zeichen, der Name steht im Tooltip.
+                  label: handy
+                      ? (m == null
+                            ? const Icon(Icons.group_rounded)
+                            : Text(m.zeichen))
+                      : Text(name),
+                  selected: gewaehlt == id,
+                  onSelected: (_) => filter.waehlen(id),
                 );
               },
             ),
