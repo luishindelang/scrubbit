@@ -419,5 +419,17 @@
         "type": "String"
       }
     }
+  },
+  "punkteGrafikTitel": "Punktestand",
+  "punkteGesamt": "Gesamt",
+  "punkteGrafikLeer": "Noch keine Personen",
+  "punkteGrafikFehler": "Punkte konnten nicht geladen werden",
+  "punkteGrafikSemantik": "Punktestand: {liste}",
+  "@punkteGrafikSemantik": {
+    "placeholders": {
+      "liste": {
+        "type": "String"
+      }
+    }
   }
 }
