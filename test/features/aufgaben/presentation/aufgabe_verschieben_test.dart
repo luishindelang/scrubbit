@@ -43,11 +43,12 @@ void main() {
     WidgetTester tester, {
     DateTime? von,
     bool kind = false,
+    double breite = 800,
     FakeVerschiebungenRepository? verschiebungen,
   }) async {
     repo = verschiebungen ?? FakeVerschiebungenRepository();
     fertig = false;
-    tester.view.physicalSize = const Size(800, 2000);
+    tester.view.physicalSize = Size(breite, 2000);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
     await tester.pumpWidget(
@@ -157,6 +158,45 @@ void main() {
       tester.widget<ScrubbitKalender>(find.byType(ScrubbitKalender)).ersterTag,
       DateTime(2026, 12, 8),
     );
+  });
+
+  testWidgets('Handy 390: Wochentag und Zahl brechen nicht um', (tester) async {
+    await oeffne(tester, breite: 390);
+
+    for (var t = 8; t <= 14; t++) {
+      expect(
+        tester.getSize(tagZahl(t)).height,
+        lessThan(30),
+        reason: 'Zahl $t',
+      );
+    }
+    final wochentag = find.descendant(of: leiste, matching: find.text('DI'));
+    expect(tester.getSize(wochentag).height, lessThan(30));
+  });
+
+  testWidgets('Kalender wählt genau einen Tag, ohne UND/ODER und Zeitspanne', (
+    tester,
+  ) async {
+    await oeffne(tester);
+    await tippe(tester, find.byTooltip('Anderes Datum wählen'));
+
+    expect(find.text('Zeitspanne'), findsNothing);
+    expect(find.text('UND'), findsNothing);
+    final kalender = find.byType(ScrubbitKalender);
+    await tippe(
+      tester,
+      find.descendant(of: kalender, matching: find.text('20')),
+    );
+    await tippe(
+      tester,
+      find.descendant(of: kalender, matching: find.text('21')),
+    );
+    await tippe(
+      tester,
+      find.byWidgetPredicate((w) => w is BildKnopf && w.label == 'Übernehmen'),
+    );
+
+    expect(repo.verschoben.single.auf, DateTime(2026, 12, 21));
   });
 
   testWidgets('gewählter Kalendertag wird gespeichert', (tester) async {

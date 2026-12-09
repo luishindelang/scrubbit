@@ -70,15 +70,12 @@ class AufgabeVerschieben extends ConsumerWidget {
   ) async {
     final auswahl = await waehleDatum(
       context,
-      // Ein Tag genügt erst mit Verknüpfung als vollständig.
-      start: const DatumsAuswahl(verknuepfung: Verknuepfung.oder),
+      einzeltag: true,
       heute: heute,
       ersterTag: ersterTag,
     );
     if (auswahl == null || !context.mounted) return;
-    final tage = [...auswahl.tage, for (final s in auswahl.spannen) s.start]
-      ..sort();
-    await _verschiebe(context, ref, tage.first);
+    await _verschiebe(context, ref, auswahl.tage.single);
   }
 
   @override
@@ -159,10 +156,19 @@ class AufgabeVerschieben extends ConsumerWidget {
       ],
     );
     final onPressed = aktiv ? () => _verschiebe(context, ref, tag) : null;
+    // Ohne Innenabstand, sonst bricht die Beschriftung am Handy (390) um.
+    final stil = FilledButton.styleFrom(
+      padding: EdgeInsets.zero,
+      minimumSize: Size.zero,
+    );
     return Expanded(
       child: erster
-          ? FilledButton(onPressed: onPressed, child: inhalt)
-          : FilledButton.tonal(onPressed: onPressed, child: inhalt),
+          ? FilledButton(style: stil, onPressed: onPressed, child: inhalt)
+          : FilledButton.tonal(
+              style: stil,
+              onPressed: onPressed,
+              child: inhalt,
+            ),
     );
   }
 }
