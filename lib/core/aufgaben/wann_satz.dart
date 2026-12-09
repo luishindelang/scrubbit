@@ -28,7 +28,7 @@ String wannSatz(
       : '${tag.format(t.start)} – ${tag.format(t.end)}';
 
   final teile = <String>[];
-  if (aufgabe.art == Art.einmalig) {
+  if (aufgabe.art == Art.einmalig || termin?.verpasst == true) {
     final verschoben =
         termin != null &&
         termin.tage.isNotEmpty &&
