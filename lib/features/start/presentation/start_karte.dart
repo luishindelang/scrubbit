@@ -1,0 +1,99 @@
+import 'package:flutter/material.dart';
+import 'package:intl/intl.dart';
+
+import '../../../core/aufgaben/termin.dart';
+import '../../../core/datum/datums_auswahl.dart';
+import '../../../core/l10n/l10n.dart';
+import '../../../core/nutzer/member.dart';
+import '../../../core/theme/theme.dart';
+import '../../../core/widgets/aufgaben_karte.dart';
+import '../domain/start_spalten.dart';
+
+/// Eine anstehende Aufgabe; Tag, Datum und Uhrzeit hängen von der Spalte ab.
+class StartKarte extends StatelessWidget {
+  const StartKarte({
+    super.key,
+    required this.eintrag,
+    required this.members,
+    required this.handy,
+  });
+
+  final StartEintrag eintrag;
+  final List<Member> members;
+  final bool handy;
+
+  @override
+  Widget build(BuildContext context) {
+    final aufgabe = eintrag.aufgabe;
+    final termin = eintrag.termin;
+    final farben = Theme.of(context).colorScheme;
+    final locale = Localizations.localeOf(context).toString();
+    final kurz = DateFormat('ccc', locale);
+
+    String spanne(DateTimeRange t, DateFormat einzeln, DateFormat bereich) =>
+        t.start == t.end
+        ? einzeln.format(t.start)
+        : '${bereich.format(t.start)} – ${bereich.format(t.end)}';
+    String verbinden(List<String> teile) =>
+        teile.join(' ${_wort(context, termin)} ');
+
+    String? tag;
+    final zeit = <String>[];
+    switch (termin.spalte) {
+      case Spalte.heute:
+        zeit.addAll([
+          for (final t in termin.tage)
+            if (t.start != t.end) spanne(t, kurz, kurz),
+        ]);
+      case Spalte.woche:
+        tag = termin.tage.isEmpty
+            ? null
+            : verbinden([
+                for (final t in termin.tage)
+                  spanne(t, DateFormat.EEEE(locale), kurz),
+              ]);
+      case Spalte.monat:
+        if (termin.tage.isNotEmpty) {
+          zeit.add(
+            verbinden([
+              for (final t in termin.tage)
+                spanne(t, DateFormat.E(locale).add_Md(), DateFormat.Md(locale)),
+            ]),
+          );
+        }
+    }
+    if (_uhrzeit(context) case final uhr?) zeit.add(uhr);
+
+    return AufgabenKarte(
+      titel: aufgabe.titel,
+      emoji: aufgabe.emoji,
+      nutzer: [
+        for (final m in members)
+          if (aufgabe.nutzer.isEmpty || aufgabe.nutzer.contains(m.userId))
+            (name: m.name, farbe: parseHexColor(m.farbe) ?? farben.primary),
+      ],
+      zeit: zeit.isEmpty ? null : zeit.join(' · '),
+      tag: tag,
+      notiz: aufgabe.notiz?.isNotEmpty ?? false,
+      wichtig: aufgabe.wichtig,
+      handy: handy,
+    );
+  }
+
+  String _wort(BuildContext context, Termin termin) =>
+      termin.verknuepfung == Verknuepfung.oder
+      ? context.l10n.startOder
+      : context.l10n.startUnd;
+
+  String? _uhrzeit(BuildContext context) {
+    final von = eintrag.aufgabe.uhrzeitVon;
+    if (von == null) return null;
+    final bis = eintrag.aufgabe.uhrzeitBis;
+    String zeit(TimeOfDay t) => MaterialLocalizations.of(
+      context,
+    ).formatTimeOfDay(t, alwaysUse24HourFormat: true);
+    return bis == null
+        ? context.l10n.startUhr(zeit(von))
+        : context.l10n.startUhrBis(zeit(von), zeit(bis));
+  }
+}

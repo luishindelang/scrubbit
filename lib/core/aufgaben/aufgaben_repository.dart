@@ -16,6 +16,19 @@ class AufgabenRepository {
     await _table.insert(aufgabe.toJson());
   });
 
+  Future<List<Aufgabe>> liste(String householdId) => guard(() async {
+    final rows = await _table
+        .select()
+        .eq('household_id', householdId)
+        .eq('geloescht', false);
+    return ausZeilen(rows);
+  });
+
+  static List<Aufgabe> ausZeilen(List<Map<String, dynamic>> rows) => [
+    for (final row in rows)
+      if (row['geloescht'] != true) Aufgabe.fromJson(row),
+  ];
+
   /// Frühere Aufgaben (auch gelöschte) deren Titel die Suche enthält, neueste zuerst.
   Future<List<Aufgabe>> vorlagen(String householdId, String suche) =>
       guard(() async {
