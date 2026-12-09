@@ -212,6 +212,11 @@
   "aufgabeAlle": "Alle",
   "aufgabeAlleMuessen": "Jede gewählte Person muss mitmachen",
   "aufgabeSpeichern": "Speichern",
+  "aufgabeWeiter": "Weiter",
+  "aufgabeZurueck": "Zurück",
+  "aufgabeOderEiner": "ODER – einer reicht",
+  "aufgabeUndAlle": "UND – alle Gewählten",
+  "wiederholungAm": "am",
   "rhythmusEinmalig": "einmalig",
   "rhythmusTage": "{n, plural, =1{jeden Tag} other{alle {n} Tage}}",
   "@rhythmusTage": {
