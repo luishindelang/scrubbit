@@ -1,8 +1,10 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 
 import '../../../core/aufgaben/aufgabe.dart';
 import '../../../core/aufgaben/termin.dart';
+import '../../../core/aufgaben/ueberfaellig.dart';
 import '../../../core/datum/datums_auswahl.dart';
 import '../../../core/l10n/l10n.dart';
 import '../../../core/nutzer/member.dart';
@@ -11,7 +13,7 @@ import '../../../core/widgets/aufgaben_karte.dart';
 import '../domain/start_spalten.dart';
 
 /// Eine anstehende Aufgabe; Tag, Datum und Uhrzeit hängen von der Spalte ab.
-class StartKarte extends StatelessWidget {
+class StartKarte extends ConsumerWidget {
   const StartKarte({
     super.key,
     required this.eintrag,
@@ -26,7 +28,7 @@ class StartKarte extends StatelessWidget {
   final Future<void> Function(BuildContext, Aufgabe, Termin)? aufgabeOeffnen;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final aufgabe = eintrag.aufgabe;
     final termin = eintrag.termin;
     final farben = Theme.of(context).colorScheme;
@@ -65,7 +67,20 @@ class StartKarte extends StatelessWidget {
           );
         }
     }
-    if (_uhrzeit(context) case final uhr?) zeit.add(uhr);
+    // Nur Karten mit Fenster hören auf den Minutentakt, die anderen brauchen keinen Timer.
+    final hatFenster =
+        termin.spalte == Spalte.heute && fensterEnde(aufgabe) != null;
+    final jetzt = hatFenster
+        ? ref.watch(jetztProvider).value ?? ref.read(uhrProvider)()
+        : null;
+    final ueberfaellig =
+        jetzt != null && istUeberfaellig(aufgabe, termin, jetzt);
+    final uhr = ueberfaellig
+        ? context.l10n.startUeberfaellig(
+            _formatiere(context, fensterEnde(aufgabe)!),
+          )
+        : _uhrzeit(context);
+    if (uhr != null) zeit.add(uhr);
 
     return AufgabenKarte(
       titel: aufgabe.titel,
@@ -79,6 +94,7 @@ class StartKarte extends StatelessWidget {
       tag: tag,
       notiz: aufgabe.notiz?.isNotEmpty ?? false,
       wichtig: aufgabe.wichtig,
+      ueberfaellig: ueberfaellig,
       handy: handy,
       onTap: aufgabeOeffnen == null
           ? null
@@ -95,11 +111,14 @@ class StartKarte extends StatelessWidget {
     final von = eintrag.aufgabe.uhrzeitVon;
     if (von == null) return null;
     final bis = eintrag.aufgabe.uhrzeitBis;
-    String zeit(TimeOfDay t) => MaterialLocalizations.of(
-      context,
-    ).formatTimeOfDay(t, alwaysUse24HourFormat: true);
+    String zeit(TimeOfDay t) => _formatiere(context, t);
     return bis == null
         ? context.l10n.startUhr(zeit(von))
         : context.l10n.startUhrBis(zeit(von), zeit(bis));
   }
+
+  String _formatiere(BuildContext context, TimeOfDay t) =>
+      MaterialLocalizations.of(
+        context,
+      ).formatTimeOfDay(t, alwaysUse24HourFormat: true);
 }

@@ -6,6 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/aufgaben/aufgabe.dart';
 import '../../../core/aufgaben/termin.dart';
+import '../../../core/aufgaben/ueberfaellig.dart';
 import '../../../core/aufgaben/wann_satz.dart';
 import '../../../core/datum/datums_auswahl.dart';
 import '../../../core/l10n/l10n.dart';
@@ -173,9 +174,9 @@ class _AufgabeAnsichtState extends ConsumerState<AufgabeAnsicht> {
         spacing: AppSpacing.lg,
         children: [
           _kopf(context),
-          Text(
+          _wann(
+            context,
             wannSatz(l10n, _aufgabe, locale, termin: widget.termin),
-            style: theme.textTheme.titleMedium,
           ),
           if (_notiz.isNotEmpty || eltern) _notizBox(context, eltern),
           _punkteZeile(context, eltern || _pinOk),
@@ -213,6 +214,33 @@ class _AufgabeAnsichtState extends ConsumerState<AufgabeAnsicht> {
             ],
           ),
         ],
+      ),
+    );
+  }
+
+  Widget _wann(BuildContext context, String satz) {
+    final theme = Theme.of(context);
+    final hatFenster =
+        widget.termin.spalte == Spalte.heute && fensterEnde(_aufgabe) != null;
+    final jetzt = hatFenster
+        ? ref.watch(jetztProvider).value ?? ref.read(uhrProvider)()
+        : null;
+    if (jetzt == null || !istUeberfaellig(_aufgabe, widget.termin, jetzt)) {
+      return Text(satz, style: theme.textTheme.titleMedium);
+    }
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        color: theme.colorScheme.errorContainer,
+        borderRadius: BorderRadius.circular(AppRadius.sm),
+      ),
+      child: Padding(
+        padding: const EdgeInsets.all(AppSpacing.md),
+        child: Text(
+          satz,
+          style: theme.textTheme.titleMedium?.copyWith(
+            color: theme.colorScheme.error,
+          ),
+        ),
       ),
     );
   }
