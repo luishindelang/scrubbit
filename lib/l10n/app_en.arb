@@ -225,6 +225,39 @@
   "aufgabeZurueck": "Back",
   "aufgabeOderEiner": "OR – one is enough",
   "aufgabeUndAlle": "AND – everyone chosen",
+  "aufgabeAbhakenWer": "Who did it?",
+  "aufgabeGeschafft": "Done!",
+  "aufgabeErledigt": "Done",
+  "aufgabeZeitJetzt": "Now",
+  "aufgabeZeitVor30": "30 min ago",
+  "aufgabeZeitVor60": "1 h ago",
+  "aufgabeZeitVor120": "2 h ago",
+  "aufgabeZeitGestern": "Yesterday",
+  "aufgabeZeitGenau": "Time …",
+  "aufgabeZeitChip": "{label} ({zeit})",
+  "@aufgabeZeitChip": {
+    "placeholders": {
+      "label": { "type": "String" },
+      "zeit": { "type": "String" }
+    }
+  },
+  "aufgabeNotizNurDiesesMal": "Applies only this time",
+  "aufgabeNotizGeaendert": "Changed for this time only",
+  "aufgabeNotizAendern": "Edit note",
+  "aufgabePunkteNurDiesesMal": "this time only · otherwise {n}",
+  "@aufgabePunkteNurDiesesMal": {
+    "placeholders": {
+      "n": { "type": "int" }
+    }
+  },
+  "aufgabePunktWort": "{n, plural, =1{point} other{points}}",
+  "@aufgabePunktWort": {
+    "placeholders": {
+      "n": { "type": "int" }
+    }
+  },
+  "aufgabePunkteSchloss": "Change points – parent PIN required",
+  "aufgabeBearbeiten": "Edit",
   "wiederholungAm": "on",
   "rhythmusEinmalig": "once",
   "rhythmusTage": "{n, plural, =1{every day} other{every {n} days}}",

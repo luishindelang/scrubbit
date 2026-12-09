@@ -5,6 +5,10 @@ import 'package:scrubbit/app/router/routes.dart';
 import 'package:scrubbit/core/aufgaben/aufgabe.dart';
 import 'package:scrubbit/core/aufgaben/aufgaben_provider.dart';
 import 'package:scrubbit/core/aufgaben/aufgaben_repository.dart';
+import 'package:scrubbit/core/aufgaben/termin.dart';
+import 'package:scrubbit/core/l10n/l10n.dart';
+import 'package:scrubbit/core/storage/preferences_provider.dart';
+import 'package:scrubbit/features/start/presentation/start_screen.dart';
 import 'package:scrubbit/core/datum/datums_auswahl.dart';
 import 'package:scrubbit/core/household/household_providers.dart';
 import 'package:scrubbit/core/modus/modus_provider.dart';
@@ -521,6 +525,48 @@ void main() {
       await tap(tester, find.text('Neu laden'));
 
       expect(aufgabenRepo.listed, hasLength(2));
+    });
+  });
+
+  group('Aufgabe öffnen', () {
+    testWidgets('Tipp auf Karte ruft aufgabeOeffnen mit Aufgabe und Termin', (
+      tester,
+    ) async {
+      tester.view.physicalSize = const Size(1440, 960);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      final geoeffnet = <(Aufgabe, Termin)>[];
+      await tester.pumpWidget(
+        ProviderScope(
+          overrides: [
+            preferencesProvider.overrideWithValue(await buildTestPrefs()),
+            currentHouseholdProvider.overrideWithValue(const AsyncData(anna)),
+            aufgabenRepositoryProvider.overrideWithValue(
+              FakeAufgabenRepository(aufgaben: [aufgaben[1]]),
+            ),
+            membersRepositoryProvider.overrideWithValue(
+              FakeMembersRepository(),
+            ),
+            punkteRepositoryProvider.overrideWithValue(FakePunkteRepository()),
+            uhrProvider.overrideWithValue(() => DateTime(2025, 7, 23, 10)),
+          ],
+          child: MaterialApp(
+            localizationsDelegates: AppLocalizations.localizationsDelegates,
+            supportedLocales: AppLocalizations.supportedLocales,
+            locale: const Locale('de'),
+            home: StartScreen(
+              aufgabeOeffnen: (_, a, t) async => geoeffnet.add((a, t)),
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      await tap(tester, find.byType(AufgabenKarte));
+
+      expect(geoeffnet, hasLength(1));
+      expect(geoeffnet.single.$1.titel, 'Kochen');
+      expect(geoeffnet.single.$2.spalte, Spalte.heute);
     });
   });
 }
