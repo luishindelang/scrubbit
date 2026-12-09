@@ -109,9 +109,11 @@ class StartKarte extends ConsumerWidget {
 
   String? _uhrzeit(BuildContext context) {
     final von = eintrag.aufgabe.uhrzeitVon;
-    if (von == null) return null;
     final bis = eintrag.aufgabe.uhrzeitBis;
     String zeit(TimeOfDay t) => _formatiere(context, t);
+    if (von == null) {
+      return bis == null ? null : context.l10n.startBisUhr(zeit(bis));
+    }
     return bis == null
         ? context.l10n.startUhr(zeit(von))
         : context.l10n.startUhrBis(zeit(von), zeit(bis));

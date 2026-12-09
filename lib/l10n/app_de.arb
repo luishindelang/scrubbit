@@ -395,6 +395,14 @@
       }
     }
   },
+  "startBisUhr": "bis {zeit} Uhr",
+  "@startBisUhr": {
+    "placeholders": {
+      "zeit": {
+        "type": "String"
+      }
+    }
+  },
   "startUhrBis": "{von} – {bis} Uhr",
   "@startUhrBis": {
     "placeholders": {
