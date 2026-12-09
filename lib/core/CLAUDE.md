@@ -5,7 +5,7 @@ Alles, was mehr als ein Feature braucht. Kein Feature-Wissen hier drin. Wenn etw
 - `aufgaben/` – Modell, Repository und `aufgabenProvider` für `scrubbit.tasks`, `tageFuer`, `terminFuer` (Spalte Heute/Woche/Monat, `vorkommen`, mit `Verschiebung`en aus `scrubbit.postponements` und `Erledigung`en, die Erledigtes ausblenden; `Termin.von` = Ursprungstag), `verpasstFuer` (Vergangenes, nicht Erledigtes, wiederkehrend max. 7 Tage; einmalig ODER mit mehreren Tagen = ein Eintrag nach dem letzten); hier, weil Start und Kalender sie brauchen.
 - `erledigungen/` – `Erledigung` und Repository für `scrubbit.completions` (abhaken, liste = nur letzte 90 Tage); hier, weil Start und später Verlauf sie brauchen.
 - `einstellungen/` – Haushalts-Schalter aus `scrubbit.settings` (`einstellungenProvider`); hier, weil Start und der Nutzer-Screen sie brauchen.
-- `punkte/` – `punktestandProvider` (View `punktestand`), hier, weil Start und Übersicht ihn zeigen; `halbe_punkte.dart` ist rein, damit Ansicht und Einstellungen (#33) dieselbe Regel nutzen.
+- `punkte/` – `punktestandProvider` (View `punktestand`) und `buchungenProvider` (Zeitreihe für die Grafik, Client rechnet; Falle: lädt alle Buchungen ohne Limit), hier, weil Start und Übersicht sie zeigen; `halbe_punkte.dart` ist rein, damit Ansicht und Einstellungen (#33) dieselbe Regel nutzen.
 - `auth/current_user_provider.dart` – Login-Status (`currentUserProvider`); Anmelden/Abmelden bleibt in `features/auth`.
 - `household/` – Board = Haushalt: alle Features lesen `currentHouseholdProvider`.
 - `kategorien/` – Aufgaben-Kategorien samt Dialog (`showKategorien`), hier, weil mehrere Seiten sie brauchen.

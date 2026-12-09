@@ -363,5 +363,17 @@
         "type": "String"
       }
     }
+  },
+  "punkteGrafikTitel": "Score",
+  "punkteGesamt": "All time",
+  "punkteGrafikLeer": "No people yet",
+  "punkteGrafikFehler": "Points could not be loaded",
+  "punkteGrafikSemantik": "Score: {liste}",
+  "@punkteGrafikSemantik": {
+    "placeholders": {
+      "liste": {
+        "type": "String"
+      }
+    }
   }
 }
