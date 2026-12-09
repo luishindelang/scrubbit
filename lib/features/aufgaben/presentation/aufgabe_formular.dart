@@ -20,6 +20,7 @@ import '../../../core/widgets/app_sheet.dart';
 import '../../../core/widgets/bild_knopf.dart';
 import '../../../core/widgets/scrubbit_kalender.dart';
 import '../../../core/widgets/segment_schalter.dart';
+import '../../../core/widgets/person_avatar.dart';
 import '../../../core/widgets/wichtig_zeichen.dart';
 import '../application/aufgabe_speichern_controller.dart';
 import '../application/kategorien_sortierung.dart';
@@ -759,20 +760,6 @@ class _AufgabeFormularState extends ConsumerState<AufgabeFormular> {
     ],
   );
 
-  Widget _avatar(Member m) {
-    final farbe =
-        parseHexColor(m.farbe) ?? Theme.of(context).colorScheme.primary;
-    return CircleAvatar(
-      backgroundColor: farbe,
-      foregroundColor: onDataColor(farbe),
-      // Der Chip gibt weniger Platz als der Kreis will, darum mitskalieren.
-      child: Padding(
-        padding: const EdgeInsets.all(AppSpacing.xs),
-        child: FittedBox(child: Text(m.zeichen)),
-      ),
-    );
-  }
-
   List<Widget> _wer(AppLocalizations l10n) {
     final members = ref.watch(membersProvider);
     return [
@@ -787,7 +774,7 @@ class _AufgabeFormularState extends ConsumerState<AufgabeFormular> {
           ),
           for (final m in members.value ?? const <Member>[])
             FilterChip(
-              avatar: _avatar(m),
+              avatar: PersonAvatar(member: m),
               showCheckmark: false,
               label: Text(m.name),
               selected: _nutzer.contains(m.userId),

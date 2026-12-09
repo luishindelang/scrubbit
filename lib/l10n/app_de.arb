@@ -322,6 +322,10 @@
   "startWocheKurz": "Woche",
   "startMonatKurz": "Monat",
   "startFilterAlle": "Alle",
+  "startPunkteLabel": "{name}: {n, plural, =1{1 Punkt} other{{n} Punkte}}",
+  "@startPunkteLabel": {
+    "placeholders": {"name": {"type": "String"}, "n": {"type": "int"}}
+  },
   "startLeer": "Nichts zu tun",
   "startNeuLaden": "Neu laden",
   "startOder": "oder",
