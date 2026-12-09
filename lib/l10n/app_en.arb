@@ -370,5 +370,17 @@
   "verlaufLeer": "Nothing in the history yet",
   "verlaufZurueckholen": "Restore",
   "verlaufGeloescht": "Deleted – points stay",
-  "verlaufMehrLaden": "Load more"
+  "verlaufMehrLaden": "Load more",
+  "punkteGrafikTitel": "Score",
+  "punkteGesamt": "All time",
+  "punkteGrafikLeer": "No people yet",
+  "punkteGrafikFehler": "Points could not be loaded",
+  "punkteGrafikSemantik": "Score: {liste}",
+  "@punkteGrafikSemantik": {
+    "placeholders": {
+      "liste": {
+        "type": "String"
+      }
+    }
+  }
 }

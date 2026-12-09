@@ -426,5 +426,17 @@
   "verlaufLeer": "Noch nichts im Verlauf",
   "verlaufZurueckholen": "Zurückholen",
   "verlaufGeloescht": "Gelöscht – Punkte bleiben",
-  "verlaufMehrLaden": "Mehr laden"
+  "verlaufMehrLaden": "Mehr laden",
+  "punkteGrafikTitel": "Punktestand",
+  "punkteGesamt": "Gesamt",
+  "punkteGrafikLeer": "Noch keine Personen",
+  "punkteGrafikFehler": "Punkte konnten nicht geladen werden",
+  "punkteGrafikSemantik": "Punktestand: {liste}",
+  "@punkteGrafikSemantik": {
+    "placeholders": {
+      "liste": {
+        "type": "String"
+      }
+    }
+  }
 }

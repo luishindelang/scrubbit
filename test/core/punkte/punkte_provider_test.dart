@@ -4,6 +4,7 @@ import 'package:scrubbit/core/household/household_providers.dart';
 import 'package:scrubbit/core/network/network.dart';
 import 'package:scrubbit/core/punkte/punkte_provider.dart';
 import 'package:scrubbit/core/punkte/punkte_repository.dart';
+import 'package:scrubbit/core/punkte/punkte_verlauf.dart';
 
 import '../household/fake_household_repository.dart';
 import 'fake_punkte_repository.dart';
@@ -61,5 +62,27 @@ void main() {
       throwsA(isA<NetworkException>()),
     );
     expect(c.read(punktestandProvider).error, fehler);
+  });
+
+  test(
+    'buchungenProvider lädt die Buchungen des aktuellen Haushalts',
+    () async {
+      final b = Buchung('u1', DateTime.utc(2026, 7, 1), 3);
+      final repository = FakePunkteRepository(verlauf: [b]);
+      final c = build(repository);
+      c.listen(buchungenProvider, (_, _) {});
+
+      expect(await c.read(buchungenProvider.future), [b]);
+      expect(repository.abgefragt, contains('a'));
+    },
+  );
+
+  test('buchungenProvider ohne Haushalt ist leer ohne Aufruf', () async {
+    final repository = FakePunkteRepository();
+    final c = build(repository, haushalt: false);
+    c.listen(buchungenProvider, (_, _) {});
+
+    expect(await c.read(buchungenProvider.future), isEmpty);
+    expect(repository.abgefragt, isEmpty);
   });
 }
