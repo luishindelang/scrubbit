@@ -11,6 +11,7 @@ import '../../../core/household/household_providers.dart';
 import '../../../core/kategorien/kategorien_dialog.dart';
 import '../../../core/kategorien/kategorien_provider.dart';
 import '../../../core/l10n/l10n.dart';
+import '../../../core/modus/modus_provider.dart';
 import '../../../core/network/network.dart';
 import '../../../core/nutzer/member.dart';
 import '../../../core/nutzer/members_provider.dart';
@@ -23,20 +24,33 @@ import '../../../core/widgets/wichtig_zeichen.dart';
 import '../application/aufgabe_speichern_controller.dart';
 import '../application/kategorien_sortierung.dart';
 import '../domain/wiederholung.dart';
+import 'aufgabe_zusammenfassung.dart';
+import 'vorlagen_liste.dart';
 import 'wiederholung_editor.dart';
 
 /// Am Handy als Sheet, sonst als Leiste rechts.
-Future<void> showAufgabeFormular(BuildContext context) {
+Future<void> showAufgabeFormular(BuildContext context) =>
+    _zeige(context, const AufgabeFormular());
+
+/// Wie [showAufgabeFormular], vorbelegt; im Kinder-Modus öffnet sich nichts.
+Future<void> showAufgabeBearbeiten(BuildContext context, Aufgabe aufgabe) {
+  if (ProviderScope.containerOf(context).read(modusProvider) == Modus.kind) {
+    return Future.value();
+  }
+  return _zeige(context, AufgabeFormular(aufgabe: aufgabe));
+}
+
+Future<void> _zeige(BuildContext context, AufgabeFormular formular) {
   if (MediaQuery.sizeOf(context).width < AppSpacing.contentMaxWidth) {
-    return showAppSheet(context, builder: (_) => const AufgabeFormular());
+    return showAppSheet(context, builder: (_) => formular);
   }
   return showDialog(
     context: context,
-    builder: (_) => const Dialog(
+    builder: (_) => Dialog(
       alignment: Alignment.centerRight,
       child: SizedBox(
         width: 520,
-        child: SingleChildScrollView(child: AufgabeFormular()),
+        child: SingleChildScrollView(child: formular),
       ),
     ),
   );
@@ -44,9 +58,12 @@ Future<void> showAufgabeFormular(BuildContext context) {
 
 enum _Editor { wann, uhrzeit, wiederholen, kategorie, notiz }
 
-/// Formular für eine neue Aufgabe, einmalig oder wiederkehrend.
+/// Formular für eine neue Aufgabe, einmalig oder wiederkehrend; mit
+/// [aufgabe] zum Bearbeiten und Löschen.
 class AufgabeFormular extends ConsumerStatefulWidget {
-  const AufgabeFormular({super.key});
+  const AufgabeFormular({super.key, this.aufgabe});
+
+  final Aufgabe? aufgabe;
 
   @override
   ConsumerState<AufgabeFormular> createState() => _AufgabeFormularState();
@@ -57,6 +74,7 @@ class _AufgabeFormularState extends ConsumerState<AufgabeFormular> {
   final _name = TextEditingController();
   final _notiz = TextEditingController();
   _Editor? _offen;
+  bool _vorschau = false;
   bool _wichtig = false;
   Wann? _wann;
   bool _wiederholt = false;
@@ -71,6 +89,55 @@ class _AufgabeFormularState extends ConsumerState<AufgabeFormular> {
   int _punkte = 1;
   final _nutzer = <String>{};
   bool _alleMuessen = false;
+  bool _vorlageGewaehlt = false;
+
+  // Solange das Wann unberührt ist, bleibt es wie gespeichert; neu berechnet
+  // würde „Heute“ einer gestern angelegten Aufgabe auf heute rutschen.
+  bool _wannGeaendert = false;
+
+  @override
+  void initState() {
+    super.initState();
+    final a = widget.aufgabe;
+    if (a == null) return;
+    _emoji.text = a.emoji;
+    _name.text = a.titel;
+    _notiz.text = a.notiz ?? '';
+    _wichtig = a.wichtig;
+    _kategorieId = a.kategorieId;
+    _punkte = a.punkte;
+    _nutzer.addAll(a.nutzer);
+    _alleMuessen = a.werModus == WerModus.alle;
+    _von = a.uhrzeitVon;
+    _bis = a.uhrzeitBis;
+    if (a.art == Art.wiederkehrend) {
+      _wiederholt = true;
+      _wiederholung = Wiederholung.vonAufgabe(a);
+      return;
+    }
+    _wann = a.wann;
+    final auswahl = DatumsAuswahl(
+      tage: {
+        for (final t in a.tage)
+          if (t.start == t.end) t.start,
+      },
+      spannen: [
+        for (final t in a.tage)
+          if (t.start != t.end) t,
+      ],
+      verknuepfung: a.verknuepfung,
+    );
+    switch (a.wann) {
+      case Wann.woche:
+        _wochentage.addAll([for (final t in a.tage) t.start.weekday]);
+        _wochenVerknuepfung = a.verknuepfung;
+      case Wann.monat:
+        _monat = auswahl;
+      case Wann.datum:
+        _datum = auswahl;
+      case _:
+    }
+  }
 
   @override
   void dispose() {
@@ -109,9 +176,33 @@ class _AufgabeFormularState extends ConsumerState<AufgabeFormular> {
 
   bool get _mehrerePersonen => _nutzer.isEmpty || _nutzer.length >= 2;
 
-  Future<void> _speichern(String householdId, String? kategorieId) async {
+  /// Wann, Uhrzeit und Wiederholen bleiben, wie sie sind.
+  void _uebernehmen(Aufgabe v) {
+    final kategorien = ref.read(kategorienProvider).value ?? const [];
+    final personen = ref.read(membersProvider).value ?? const <Member>[];
+    setState(() {
+      _emoji.text = v.emoji;
+      _name.text = v.titel;
+      _wichtig = v.wichtig;
+      _punkte = v.punkte;
+      _notiz.text = v.notiz ?? '';
+      _alleMuessen = v.werModus == WerModus.alle;
+      _kategorieId = kategorien.any((k) => k.id == v.kategorieId)
+          ? v.kategorieId
+          : null;
+      _nutzer
+        ..clear()
+        ..addAll(v.nutzer.where((u) => personen.any((m) => m.userId == u)));
+      _vorlageGewaehlt = true;
+    });
+  }
+
+  Aufgabe _aufgabe(String householdId, String? kategorieId) {
     final notiz = _notiz.text.trim();
+    final alt = widget.aufgabe;
+    final wannUnberuehrt = alt != null && !_wannGeaendert;
     final basis = Aufgabe(
+      id: alt?.id,
       householdId: householdId,
       emoji: _emoji.text.trim(),
       titel: _name.text.trim(),
@@ -127,28 +218,111 @@ class _AufgabeFormularState extends ConsumerState<AufgabeFormular> {
       wann: _wiederholt ? null : _wann,
       tage: _wiederholt
           ? const []
+          : wannUnberuehrt
+          ? alt.tage
           : tageFuer(
               _wann!,
               heute: ref.read(uhrProvider)(),
               wochentage: _wochentage,
               auswahl: _auswahl,
             ),
-      verknuepfung: _wiederholt ? null : _verknuepfung,
+      verknuepfung: _wiederholt
+          ? null
+          : wannUnberuehrt
+          ? alt.verknuepfung
+          : _verknuepfung,
       uhrzeitVon: _von,
       uhrzeitBis: _bis,
     );
+    return _wiederholt ? _wiederholung.wendeAn(basis) : basis;
+  }
+
+  Future<void> _speichern(Aufgabe aufgabe) async {
     final ok = await ref
         .read(aufgabeSpeichernProvider.notifier)
-        .speichern(_wiederholt ? _wiederholung.wendeAn(basis) : basis);
+        .speichern(aufgabe);
     // isCurrent: Wurde inzwischen geschlossen, träfe pop die Seite darunter.
     if (ok && mounted && ModalRoute.of(context)!.isCurrent) {
       Navigator.pop(context);
     }
   }
 
+  Future<void> _loeschen(String id, String titel) async {
+    final l10n = context.l10n;
+    final fehler = Theme.of(context).colorScheme.error;
+    final bestaetigt = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: Text(l10n.aufgabeLoeschenTitel(titel)),
+        content: Text(l10n.aufgabeLoeschenText),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context, false),
+            child: Text(l10n.commonCancel),
+          ),
+          FilledButton(
+            style: FilledButton.styleFrom(backgroundColor: fehler),
+            onPressed: () => Navigator.pop(context, true),
+            child: Text(l10n.aufgabeLoeschen),
+          ),
+        ],
+      ),
+    );
+    if (bestaetigt != true || !mounted) return;
+    final ok = await ref.read(aufgabeSpeichernProvider.notifier).loeschen(id);
+    if (ok && mounted && ModalRoute.of(context)!.isCurrent) {
+      Navigator.pop(context);
+    }
+  }
+
+  Widget _bearbeitenFuss(
+    AppLocalizations l10n,
+    Aufgabe alt,
+    AsyncValue<void> speichern,
+    VoidCallback? onSpeichern,
+  ) {
+    final theme = Theme.of(context);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      spacing: AppSpacing.md,
+      children: [
+        if (speichern.error case AppException(:final message))
+          Text(
+            message,
+            style: theme.textTheme.bodyMedium?.copyWith(
+              color: theme.colorScheme.error,
+            ),
+          ),
+        Row(
+          children: [
+            TextButton.icon(
+              style: TextButton.styleFrom(
+                foregroundColor: theme.colorScheme.error,
+              ),
+              icon: const Icon(Icons.delete_outline_rounded),
+              label: Text(l10n.aufgabeLoeschen),
+              onPressed: speichern.isLoading
+                  ? null
+                  : () => _loeschen(alt.id!, alt.titel),
+            ),
+            const Spacer(),
+            BildKnopf(
+              bild: 'assets/knoepfe/done-haken.png',
+              bildAus: 'assets/knoepfe/done-haken-inaktiv.png',
+              label: l10n.aufgabeSpeichern,
+              groesse: 56,
+              onTap: onSpeichern,
+            ),
+          ],
+        ),
+      ],
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
+    final alt = widget.aufgabe;
     final speichern = ref.watch(aufgabeSpeichernProvider);
     final householdId = ref.watch(currentHouseholdProvider).value?.id;
     // Eine im Dialog gelöschte Kategorie darf nicht mitgespeichert werden.
@@ -164,6 +338,23 @@ class _AufgabeFormularState extends ConsumerState<AufgabeFormular> {
         (_wiederholt ? _wiederholung.vollstaendig : _wannVollstaendig) &&
         _zeitGueltig;
 
+    if (alt == null && _vorschau && householdId != null) {
+      final aufgabe = _aufgabe(householdId, kategorie?.id);
+      return AufgabeZusammenfassung(
+        aufgabe: aufgabe,
+        kategorie: kategorie,
+        mitglieder: [
+          for (final m in ref.watch(membersProvider).value ?? const <Member>[])
+            if (_nutzer.contains(m.userId)) m,
+        ],
+        fehler: speichern.error is AppException
+            ? (speichern.error! as AppException).message
+            : null,
+        onZurueck: () => setState(() => _vorschau = false),
+        onSpeichern: speichern.isLoading ? null : () => _speichern(aufgabe),
+      );
+    }
+
     return Padding(
       padding: const EdgeInsets.all(AppSpacing.lg),
       child: Column(
@@ -172,6 +363,8 @@ class _AufgabeFormularState extends ConsumerState<AufgabeFormular> {
         spacing: AppSpacing.md,
         children: [
           _kopf(l10n),
+          if (!_vorlageGewaehlt)
+            VorlagenListe(suche: _name.text, onWaehle: _uebernehmen),
           Wrap(
             spacing: AppSpacing.sm,
             children: [
@@ -207,23 +400,22 @@ class _AufgabeFormularState extends ConsumerState<AufgabeFormular> {
           },
           _punkteZeile(l10n),
           ..._wer(l10n),
-          if (speichern.error case final AppException e)
-            Text(
-              e.message,
-              style: TextStyle(color: Theme.of(context).colorScheme.error),
-            ),
-          Align(
-            alignment: Alignment.centerRight,
-            child: BildKnopf(
-              bild: 'assets/knoepfe/done-haken.png',
-              bildAus: 'assets/knoepfe/done-haken-inaktiv.png',
-              label: l10n.aufgabeSpeichern,
-              groesse: 56,
-              onTap: vollstaendig && householdId != null
-                  ? () => _speichern(householdId, kategorie?.id)
+          if (alt != null)
+            _bearbeitenFuss(
+              l10n,
+              alt,
+              speichern,
+              vollstaendig && householdId != null
+                  ? () => _speichern(_aufgabe(householdId, kategorie?.id))
                   : null,
+            )
+          else
+            FilledButton(
+              onPressed: vollstaendig && householdId != null
+                  ? () => setState(() => _vorschau = true)
+                  : null,
+              child: Text(l10n.aufgabeWeiter),
             ),
-          ),
         ],
       ),
     );
@@ -268,7 +460,7 @@ class _AufgabeFormularState extends ConsumerState<AufgabeFormular> {
             labelText: l10n.aufgabeName,
             counterText: '',
           ),
-          onChanged: (_) => setState(() {}),
+          onChanged: (_) => setState(() => _vorlageGewaehlt = false),
         ),
       ),
       IconButton(
@@ -383,7 +575,10 @@ class _AufgabeFormularState extends ConsumerState<AufgabeFormular> {
   }
 
   Future<void> _waehleWann(Wann wann) async {
-    setState(() => _wann = wann);
+    setState(() {
+      _wann = wann;
+      _wannGeaendert = true;
+    });
     if (wann != Wann.datum) return;
     final neu = await waehleDatum(
       context,
@@ -391,7 +586,12 @@ class _AufgabeFormularState extends ConsumerState<AufgabeFormular> {
       heute: ref.read(uhrProvider)(),
       ersterTag: ref.read(uhrProvider)(),
     );
-    if (neu != null && mounted) setState(() => _datum = neu);
+    if (neu != null && mounted) {
+      setState(() {
+        _datum = neu;
+        _wannGeaendert = true;
+      });
+    }
   }
 
   Widget _wannEditor(AppLocalizations l10n) {
@@ -427,11 +627,10 @@ class _AufgabeFormularState extends ConsumerState<AufgabeFormular> {
                   selected: _wochentage.contains(tag),
                   onSelected: tag < heute.weekday
                       ? null
-                      : (an) => setState(
-                          () => an
-                              ? _wochentage.add(tag)
-                              : _wochentage.remove(tag),
-                        ),
+                      : (an) => setState(() {
+                          _wannGeaendert = true;
+                          an ? _wochentage.add(tag) : _wochentage.remove(tag);
+                        }),
                 ),
             ],
           ),
@@ -442,7 +641,10 @@ class _AufgabeFormularState extends ConsumerState<AufgabeFormular> {
                 Verknuepfung.oder: l10n.kalenderOder,
               },
               gewaehlt: _wochenVerknuepfung,
-              onGewaehlt: (v) => setState(() => _wochenVerknuepfung = v),
+              onGewaehlt: (v) => setState(() {
+                _wannGeaendert = true;
+                _wochenVerknuepfung = v;
+              }),
             ),
         ],
         if (_wann == Wann.monat)
@@ -451,7 +653,10 @@ class _AufgabeFormularState extends ConsumerState<AufgabeFormular> {
             ersterTag: heute,
             blaettern: false,
             auswahl: _monat,
-            onGeaendert: (neu) => setState(() => _monat = neu),
+            onGeaendert: (neu) => setState(() {
+              _wannGeaendert = true;
+              _monat = neu;
+            }),
           ),
       ],
     );

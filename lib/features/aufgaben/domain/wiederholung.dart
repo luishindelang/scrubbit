@@ -17,6 +17,32 @@ class Wiederholung {
     this.endetAm,
   });
 
+  /// Die Umkehrung von [wendeAn] für eine gespeicherte wiederkehrende Aufgabe.
+  factory Wiederholung.vonAufgabe(Aufgabe a) {
+    final einheit = a.rhythmusEinheit ?? RhythmusEinheit.tage;
+    final kalender =
+        einheit == RhythmusEinheit.monate || einheit == RhythmusEinheit.jahre;
+    return Wiederholung(
+      anzahl: a.rhythmusAnzahl ?? 1,
+      einheit: einheit,
+      anWochentagen:
+          einheit == RhythmusEinheit.wochen && a.wochentage.isNotEmpty,
+      wochentage: a.wochentage.toSet(),
+      wochenVerknuepfung: einheit == RhythmusEinheit.wochen
+          ? a.verknuepfung
+          : null,
+      kalender: DatumsAuswahl(
+        tage: a.kalendertage.toSet(),
+        verknuepfung: kalender ? a.verknuepfung : null,
+      ),
+      abAbhaken: a.abAbhaken,
+      beginnt: a.beginnt,
+      endet: a.endet,
+      endetAnzahl: a.endetAnzahl ?? 10,
+      endetAm: a.endetAm,
+    );
+  }
+
   final int anzahl;
   final RhythmusEinheit einheit;
   final bool anWochentagen;
@@ -96,6 +122,7 @@ class Wiederholung {
       !endeVorBeginn;
 
   Aufgabe wendeAn(Aufgabe basis) => Aufgabe(
+    id: basis.id,
     householdId: basis.householdId,
     emoji: basis.emoji,
     titel: basis.titel,

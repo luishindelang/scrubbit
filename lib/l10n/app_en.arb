@@ -211,7 +211,21 @@
   "aufgabeWer": "Who",
   "aufgabeAlle": "Everyone",
   "aufgabeAlleMuessen": "Every selected person has to take part",
+  "aufgabeVorlagenTitel": "Created before",
   "aufgabeSpeichern": "Save",
+  "aufgabeWeiter": "Next",
+  "aufgabeLoeschen": "Delete",
+  "aufgabeLoeschenTitel": "Delete “{titel}”?",
+  "@aufgabeLoeschenTitel": {
+    "placeholders": {
+      "titel": { "type": "String" }
+    }
+  },
+  "aufgabeLoeschenText": "The task disappears for everyone. Collected points and the history stay.",
+  "aufgabeZurueck": "Back",
+  "aufgabeOderEiner": "OR – one is enough",
+  "aufgabeUndAlle": "AND – everyone chosen",
+  "wiederholungAm": "on",
   "rhythmusEinmalig": "once",
   "rhythmusTage": "{n, plural, =1{every day} other{every {n} days}}",
   "rhythmusWochen": "{n, plural, =1{every week} other{every {n} weeks}}",

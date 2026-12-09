@@ -5,12 +5,16 @@ import 'package:scrubbit/core/network/network.dart';
 class FakeAufgabenRepository implements AufgabenRepository {
   FakeAufgabenRepository({
     this.error,
+    this.vorlagenListe = const [],
     this.aufgaben = const [],
     this.listError,
   });
 
-  /// Wird beim Anlegen geworfen.
+  /// Wird beim Anlegen, Ändern und Löschen geworfen.
   final AppException? error;
+
+  /// Antwort von [vorlagen], egal welche Suche.
+  final List<Aufgabe> vorlagenListe;
 
   /// Alle Aufgaben aller Haushalte; `liste` filtert nach Haushalt.
   final List<Aufgabe> aufgaben;
@@ -19,6 +23,16 @@ class FakeAufgabenRepository implements AufgabenRepository {
   final AppException? listError;
 
   final angelegt = <Aufgabe>[];
+  final vorlagenAufrufe = <(String, String)>[];
+
+  @override
+  Future<List<Aufgabe>> vorlagen(String householdId, String suche) async {
+    vorlagenAufrufe.add((householdId, suche));
+    return vorlagenListe;
+  }
+
+  final geaendert = <Aufgabe>[];
+  final geloescht = <String>[];
 
   /// Haushalts-ids der `liste`-Aufrufe.
   final listed = <String>[];
@@ -37,6 +51,18 @@ class FakeAufgabenRepository implements AufgabenRepository {
       for (final a in aufgaben)
         if (a.householdId == householdId && !a.geloescht) a,
     ];
+  }
+
+  @override
+  Future<void> aendern(Aufgabe aufgabe) async {
+    if (error case final e?) throw e;
+    geaendert.add(aufgabe);
+  }
+
+  @override
+  Future<void> loeschen(String id) async {
+    if (error case final e?) throw e;
+    geloescht.add(id);
   }
 
   @override

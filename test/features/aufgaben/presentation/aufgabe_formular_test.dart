@@ -21,6 +21,7 @@ void main() {
     WidgetTester tester,
     FakeAufgabenRepository repository, {
     DateTime? heute,
+    FakeKategorienRepository? kategorien,
   }) async {
     tester.view.physicalSize = const Size(800, 2000);
     tester.view.devicePixelRatio = 1;
@@ -34,7 +35,7 @@ void main() {
           ),
           membersRepositoryProvider.overrideWithValue(FakeMembersRepository()),
           kategorienRepositoryProvider.overrideWithValue(
-            FakeKategorienRepository(),
+            kategorien ?? FakeKategorienRepository(),
           ),
           aufgabenRepositoryProvider.overrideWithValue(repository),
         ],
@@ -61,11 +62,12 @@ void main() {
   Finder wahl(String label) => find.widgetWithText(ChoiceChip, label);
   Finder filter(String label) => find.widgetWithText(FilterChip, label);
 
+  final weiter = find.widgetWithText(FilledButton, 'Weiter');
   final speichern = find.byWidgetPredicate(
     (w) => w is BildKnopf && w.label == 'Speichern',
   );
   bool aktiv(WidgetTester tester) =>
-      tester.widget<BildKnopf>(speichern).onTap != null;
+      tester.widget<FilledButton>(weiter).onPressed != null;
 
   Future<void> kopf(WidgetTester tester) async {
     await schreibe(tester, 'aufgabe-emoji', '🧹');
@@ -118,6 +120,7 @@ void main() {
     expect(aktiv(tester), isFalse);
 
     await tippe(tester, find.text('ODER'));
+    await tippe(tester, weiter);
     await tippe(tester, speichern);
 
     final a = repository.angelegt.single;
@@ -194,6 +197,7 @@ void main() {
     await oeffne(tester, repository);
     await heuteAusfuellen(tester);
 
+    await tippe(tester, weiter);
     await tippe(tester, speichern);
 
     final a = repository.angelegt.single;
@@ -226,6 +230,7 @@ void main() {
     await tippe(tester, find.byKey(ValueKey(tag)));
     await tippe(tester, find.text('ODER'));
     await tippe(tester, find.byTooltip('Übernehmen'));
+    await tippe(tester, weiter);
     await tippe(tester, speichern);
 
     final a = repository.angelegt.single;
@@ -255,6 +260,7 @@ void main() {
     await heuteAusfuellen(tester);
 
     await tippe(tester, find.text('Jede gewählte Person muss mitmachen'));
+    await tippe(tester, weiter);
     await tippe(tester, speichern);
 
     expect(repository.angelegt.single.werModus, WerModus.alle);
@@ -270,6 +276,7 @@ void main() {
 
     await tippe(tester, filter('Bea'));
     expect(find.byType(SwitchListTile), findsNothing);
+    await tippe(tester, weiter);
     await tippe(tester, speichern);
 
     final a = repository.angelegt.single;
@@ -294,6 +301,7 @@ void main() {
     await tippe(tester, find.text('OK'));
     await tippe(tester, key('pille-notiz'));
     await schreibe(tester, 'aufgabe-notiz', 'unter dem Tisch');
+    await tippe(tester, weiter);
     await tippe(tester, speichern);
 
     final a = repository.angelegt.single;
@@ -314,10 +322,207 @@ void main() {
     );
     await heuteAusfuellen(tester);
 
+    await tippe(tester, weiter);
     await tippe(tester, speichern);
 
     expect(find.text('Kaputt'), findsOneWidget);
     expect(find.byType(AufgabeFormular), findsOneWidget);
+
+    await tippe(tester, find.widgetWithText(TextButton, 'Zurück'));
     expect(find.widgetWithText(TextField, 'Fegen'), findsOneWidget);
+  });
+
+  group('Vorlagen', () {
+    // Alles gesetzt, auch Termin und Wiederholen, das nicht mitkommen darf.
+    final vorlage = Aufgabe(
+      id: 'v1',
+      householdId: 'a',
+      emoji: '🍳',
+      titel: 'Küche wischen',
+      art: Art.wiederkehrend,
+      wichtig: true,
+      kategorieId: 'k1',
+      punkte: 3,
+      nutzer: const ['u2', 'u3'],
+      werModus: WerModus.alle,
+      notiz: 'unter dem Tisch',
+      wann: Wann.morgen,
+      uhrzeitVon: const TimeOfDay(hour: 17, minute: 0),
+      uhrzeitBis: const TimeOfDay(hour: 18, minute: 0),
+      rhythmusAnzahl: 1,
+      rhythmusEinheit: RhythmusEinheit.wochen,
+    );
+    final zeile = key('vorlage-Küche wischen');
+
+    String text(WidgetTester tester, String name) =>
+        tester.widget<TextField>(key(name)).controller!.text;
+
+    Future<void> uebernehme(WidgetTester tester) async {
+      await schreibe(tester, 'aufgabe-name', 'Kü');
+      await tippe(tester, zeile);
+    }
+
+    testWidgets('ein Zeichen im Namen zeigt keine Liste', (tester) async {
+      await oeffne(tester, FakeAufgabenRepository(vorlagenListe: [vorlage]));
+
+      await schreibe(tester, 'aufgabe-name', 'K');
+
+      expect(key('vorlagen-liste'), findsNothing);
+    });
+
+    testWidgets('zwei Zeichen im Namen zeigen die Liste', (tester) async {
+      await oeffne(tester, FakeAufgabenRepository(vorlagenListe: [vorlage]));
+
+      await schreibe(tester, 'aufgabe-name', 'Kü');
+
+      expect(key('vorlagen-liste'), findsOneWidget);
+      expect(zeile, findsOneWidget);
+    });
+
+    testWidgets('Antippen übernimmt Name, Emoji, wichtig und Punkte', (
+      tester,
+    ) async {
+      await oeffne(tester, FakeAufgabenRepository(vorlagenListe: [vorlage]));
+
+      await uebernehme(tester);
+
+      expect(text(tester, 'aufgabe-name'), 'Küche wischen');
+      expect(text(tester, 'aufgabe-emoji'), '🍳');
+      expect(tester.widget<Text>(key('punkte-wert')).data, '3');
+      expect(
+        tester
+            .widget<IconButton>(
+              find.ancestor(
+                of: find.byTooltip('Wichtig'),
+                matching: find.byType(IconButton),
+              ),
+            )
+            .isSelected,
+        isTrue,
+      );
+    });
+
+    testWidgets('Antippen übernimmt Kategorie, Wer, Modus und Notiz', (
+      tester,
+    ) async {
+      await oeffne(tester, FakeAufgabenRepository(vorlagenListe: [vorlage]));
+
+      await uebernehme(tester);
+
+      expect(find.widgetWithText(ActionChip, '🍳 Küche'), findsOneWidget);
+      expect(tester.widget<FilterChip>(filter('Bea')).selected, isTrue);
+      expect(tester.widget<FilterChip>(filter('Cem')).selected, isTrue);
+      expect(tester.widget<FilterChip>(filter('alex')).selected, isFalse);
+      expect(
+        tester.widget<SwitchListTile>(find.byType(SwitchListTile)).value,
+        isTrue,
+      );
+      await tippe(tester, key('pille-notiz'));
+      expect(text(tester, 'aufgabe-notiz'), 'unter dem Tisch');
+    });
+
+    testWidgets('Wann, Uhrzeit und Wiederholen bleiben leer, Haken gesperrt', (
+      tester,
+    ) async {
+      await oeffne(tester, FakeAufgabenRepository(vorlagenListe: [vorlage]));
+
+      await uebernehme(tester);
+
+      expect(find.widgetWithText(ActionChip, 'Wann'), findsOneWidget);
+      expect(find.widgetWithText(ActionChip, 'Uhrzeit'), findsOneWidget);
+      expect(find.widgetWithText(ActionChip, 'einmalig'), findsOneWidget);
+      expect(aktiv(tester), isFalse);
+    });
+
+    testWidgets('nach der Übernahme ist die Liste zu', (tester) async {
+      await oeffne(tester, FakeAufgabenRepository(vorlagenListe: [vorlage]));
+
+      await uebernehme(tester);
+
+      expect(key('vorlagen-liste'), findsNothing);
+    });
+
+    testWidgets('erneutes Tippen im Namen öffnet die Liste wieder', (
+      tester,
+    ) async {
+      await oeffne(tester, FakeAufgabenRepository(vorlagenListe: [vorlage]));
+      await uebernehme(tester);
+
+      await schreibe(tester, 'aufgabe-name', 'Kü');
+
+      expect(key('vorlagen-liste'), findsOneWidget);
+    });
+
+    testWidgets('Speichern nach Vorlage legt eine neue Aufgabe an', (
+      tester,
+    ) async {
+      final repository = FakeAufgabenRepository(vorlagenListe: [vorlage]);
+      await oeffne(tester, repository);
+      await uebernehme(tester);
+      await tippe(tester, key('pille-wann'));
+      await tippe(tester, wahl('Heute'));
+
+      await tippe(tester, weiter);
+      await tippe(tester, speichern);
+
+      final a = repository.angelegt.single;
+      expect(a.id, isNull);
+      expect(
+        (a.titel, a.emoji, a.wichtig, a.punkte),
+        ('Küche wischen', '🍳', true, 3),
+      );
+      expect(
+        (a.kategorieId, a.notiz, a.werModus),
+        ('k1', 'unter dem Tisch', WerModus.alle),
+      );
+      expect(a.nutzer.toSet(), {'u2', 'u3'});
+      expect((a.art, a.wann), (Art.einmalig, Wann.heute));
+      expect([
+        a.uhrzeitVon,
+        a.uhrzeitBis,
+        a.rhythmusAnzahl,
+      ], everyElement(isNull));
+    });
+
+    testWidgets('gelöschte Kategorie der Vorlage wird nicht übernommen', (
+      tester,
+    ) async {
+      final repository = FakeAufgabenRepository(vorlagenListe: [vorlage]);
+      await oeffne(
+        tester,
+        repository,
+        kategorien: FakeKategorienRepository(kategorien: [bad]),
+      );
+      await uebernehme(tester);
+      await tippe(tester, key('pille-wann'));
+      await tippe(tester, wahl('Heute'));
+
+      await tippe(tester, weiter);
+      await tippe(tester, speichern);
+
+      expect(repository.angelegt.single.kategorieId, isNull);
+    });
+
+    testWidgets('ausgetretene Personen werden beim Übernehmen weggelassen', (
+      tester,
+    ) async {
+      final mitGast = Aufgabe(
+        householdId: 'a',
+        emoji: '🍳',
+        titel: 'Küche wischen',
+        art: Art.einmalig,
+        nutzer: const ['u2', 'u9'],
+      );
+      final repository = FakeAufgabenRepository(vorlagenListe: [mitGast]);
+      await oeffne(tester, repository);
+      await uebernehme(tester);
+      await tippe(tester, key('pille-wann'));
+      await tippe(tester, wahl('Heute'));
+
+      await tippe(tester, weiter);
+      await tippe(tester, speichern);
+
+      expect(repository.angelegt.single.nutzer, ['u2']);
+    });
   });
 }
