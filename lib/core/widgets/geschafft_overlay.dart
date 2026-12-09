@@ -21,6 +21,10 @@ class GeschafftPerson {
 }
 
 const _dauer = Duration(milliseconds: 2500);
+// Maße aus dem Canvas (Avatar 58, Stern 34, Pillen-Höhe samt Rand), keine Tokens dafür.
+const _avatarRadius = 29.0;
+const _sternGroesse = 32.0;
+const _pillenPlatz = 160.0;
 
 /// Zeigt die Feier über dem aktuellen Screen; schließt per Tipp oder nach 2,5 s.
 Future<void> zeigeGeschafft(
@@ -101,7 +105,7 @@ class _GeschafftState extends State<_Geschafft>
           children: [
             if (widget.animiert)
               Positioned.fill(
-                bottom: 160,
+                bottom: _pillenPlatz,
                 child: Padding(
                   key: const Key('geschafft-animation'),
                   padding: const EdgeInsets.all(AppSpacing.lg),
@@ -117,7 +121,7 @@ class _GeschafftState extends State<_Geschafft>
                     final pillen = [
                       for (final p in widget.personen) _Pille(person: p),
                     ];
-                    return c.maxWidth >= 600
+                    return c.maxWidth >= AppSpacing.contentMaxWidth
                         ? Wrap(
                             alignment: WrapAlignment.center,
                             spacing: AppSpacing.lg,
@@ -154,7 +158,9 @@ class _Pille extends StatelessWidget {
       child: Material(
         color: theme.colorScheme.surface,
         elevation: 6,
-        shape: const StadiumBorder(),
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(AppRadius.full),
+        ),
         child: Padding(
           padding: const EdgeInsets.fromLTRB(
             AppSpacing.sm,
@@ -167,7 +173,7 @@ class _Pille extends StatelessWidget {
             spacing: AppSpacing.md,
             children: [
               CircleAvatar(
-                radius: 26,
+                radius: _avatarRadius,
                 backgroundColor: person.farbe,
                 child: Text(
                   person.icon ?? person.name.characters.first.toUpperCase(),
@@ -185,7 +191,7 @@ class _Pille extends StatelessWidget {
               ),
               Icon(
                 Icons.stars_rounded,
-                size: 32,
+                size: _sternGroesse,
                 color: context.extraColors[ExtraName.star],
               ),
               Text('+${person.punkte}', style: theme.textTheme.headlineMedium),
