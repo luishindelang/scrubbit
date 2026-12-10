@@ -1,0 +1,131 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import '../../../core/aufgaben/aufgaben_provider.dart';
+import '../../../core/aufgaben/kalender_tage.dart';
+import '../../../core/aufgaben/verschiebungen_provider.dart';
+import '../../../core/datum/datums_auswahl.dart';
+import '../../../core/erledigungen/erledigungen_provider.dart';
+
+enum KalenderAnsicht { monat, jahr }
+
+class KalenderZustand {
+  const KalenderZustand({
+    required this.ansicht,
+    required this.monat,
+    required this.tag,
+    this.nutzerId,
+    this.taeglich = true,
+  });
+
+  final KalenderAnsicht ansicht;
+
+  /// Erster Tag des gezeigten Monats.
+  final DateTime monat;
+  final DateTime tag;
+
+  /// Null = Alle.
+  final String? nutzerId;
+  final bool taeglich;
+
+  KalenderZustand kopie({
+    KalenderAnsicht? ansicht,
+    DateTime? monat,
+    DateTime? tag,
+    bool? taeglich,
+  }) => KalenderZustand(
+    ansicht: ansicht ?? this.ansicht,
+    monat: monat ?? this.monat,
+    tag: tag ?? this.tag,
+    nutzerId: nutzerId,
+    taeglich: taeglich ?? this.taeglich,
+  );
+}
+
+/// Ansicht, Monat, gewählter Tag und Filter des Kalenders; wird nicht gespeichert.
+final kalenderProvider =
+    NotifierProvider.autoDispose<KalenderNotifier, KalenderZustand>(
+      KalenderNotifier.new,
+    );
+
+class KalenderNotifier extends Notifier<KalenderZustand> {
+  DateTime get _heute => DateUtils.dateOnly(ref.read(uhrProvider)());
+
+  @override
+  KalenderZustand build() {
+    final heute = _heute;
+    return KalenderZustand(
+      ansicht: KalenderAnsicht.monat,
+      monat: DateTime(heute.year, heute.month),
+      tag: heute,
+    );
+  }
+
+  void blaettern(int schritte) {
+    final m = state.monat;
+    state = state.kopie(
+      monat: state.ansicht == KalenderAnsicht.jahr
+          ? DateTime(m.year + schritte, m.month)
+          : DateTime(m.year, m.month + schritte),
+    );
+  }
+
+  void ansichtWaehlen(KalenderAnsicht ansicht) =>
+      state = state.kopie(ansicht: ansicht);
+
+  void tagWaehlen(DateTime tag) => state = state.kopie(tag: tag);
+
+  void heute() {
+    final heute = _heute;
+    state = state.kopie(monat: DateTime(heute.year, heute.month), tag: heute);
+  }
+
+  void monatOeffnen(DateTime monat) {
+    final erster = DateTime(monat.year, monat.month);
+    state = state.kopie(
+      ansicht: KalenderAnsicht.monat,
+      monat: erster,
+      tag: erster,
+    );
+  }
+
+  // Von Hand statt kopie(): kopie() kann nutzerId nicht auf null (= Alle) setzen.
+  void nutzerWaehlen(String? nutzerId) => state = KalenderZustand(
+    ansicht: state.ansicht,
+    monat: state.monat,
+    tag: state.tag,
+    nutzerId: nutzerId,
+    taeglich: state.taeglich,
+  );
+
+  void taeglichUmschalten() => state = state.kopie(taeglich: !state.taeglich);
+}
+
+/// Aufgaben je Tag des Monatsrasters (Montag bis Sonntag), gefiltert.
+final kalenderTageProvider =
+    Provider.autoDispose<Map<DateTime, List<TagesEintrag>>>((ref) {
+      final z = ref.watch(kalenderProvider);
+      final heute = ref.watch(uhrProvider)();
+      final aufgaben = ref.watch(aufgabenProvider).value ?? const [];
+      final verschiebungen =
+          ref.watch(verschiebungenProvider).value ?? const [];
+      final erledigungen = ref.watch(erledigungenProvider).value ?? const [];
+      final ersterTag = DateTime(z.monat.year, z.monat.month);
+      final letzterTag = DateTime(z.monat.year, z.monat.month + 1, 0);
+      final nutzerId = z.nutzerId;
+      return vorkommenProTag(
+        [
+          for (final a in aufgaben)
+            if ((nutzerId == null ||
+                    a.nutzer.isEmpty ||
+                    a.nutzer.contains(nutzerId)) &&
+                (z.taeglich || !istTaeglich(a)))
+              a,
+        ],
+        von: DateUtils.addDaysToDate(ersterTag, 1 - ersterTag.weekday),
+        bis: DateUtils.addDaysToDate(letzterTag, 7 - letzterTag.weekday),
+        heute: heute,
+        verschiebungen: verschiebungen,
+        erledigungen: erledigungen,
+      );
+    });

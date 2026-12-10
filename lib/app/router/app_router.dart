@@ -112,8 +112,14 @@ final routerProvider = Provider<GoRouter>((ref) {
           GoRoute(
             path: AppRoute.kalender.segment,
             name: AppRoute.kalender.name,
-            builder: (context, state) =>
-                const HouseholdGate(child: KalenderScreen()),
+            builder: (context, state) => HouseholdGate(
+              child: KalenderScreen(
+                aufgabeOeffnen: (c, a, t) =>
+                    showAufgabe(c, a, t, pinAbfrage: elternPinAbfragen),
+                neueAufgabeAmTag: (c, tag) =>
+                    showAufgabeFormular(c, datum: tag),
+              ),
+            ),
           ),
           // Unterroute: erscheint als '/settings', hat Zurück-Pfeil zu Home.
           GoRoute(

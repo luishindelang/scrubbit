@@ -4,6 +4,20 @@
   "homeTitle": "Start",
   "uebersichtTitle": "Übersicht",
   "kalenderTitle": "Kalender",
+  "kalenderHeute": "Heute",
+  "kalenderTaegliche": "Tägliche",
+  "kalenderMonat": "Monat",
+  "kalenderJahr": "Jahr",
+  "kalenderWeitere": "+{n} weitere",
+  "@kalenderWeitere": {
+    "placeholders": {"n": {"type": "int"}}
+  },
+  "kalenderAufgabeAnTag": "Aufgabe an diesem Tag",
+  "kalenderNichts": "Nichts geplant 🎉",
+  "kalenderAnzahl": "{n, plural, =1{1 Aufgabe} other{{n} Aufgaben}}",
+  "@kalenderAnzahl": {
+    "placeholders": {"n": {"type": "int"}}
+  },
   "gutscheineTitle": "Gutscheine",
   "nutzerTitle": "Nutzer-Einstellungen",
   "nutzerAdd": "Nutzer hinzufügen",

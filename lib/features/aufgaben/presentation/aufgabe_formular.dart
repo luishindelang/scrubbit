@@ -34,7 +34,11 @@ import 'wiederholung_editor.dart';
 Future<void> showAufgabeFormular(
   BuildContext context, {
   bool wiederholt = false,
-}) => zeigeAufgabeFlaeche(context, AufgabeFormular(wiederholt: wiederholt));
+  DateTime? datum,
+}) => zeigeAufgabeFlaeche(
+  context,
+  AufgabeFormular(wiederholt: wiederholt, datum: datum),
+);
 
 /// Wie [showAufgabeFormular], vorbelegt; im Kinder-Modus öffnet sich nichts.
 Future<void> showAufgabeBearbeiten(BuildContext context, Aufgabe aufgabe) {
@@ -90,9 +94,13 @@ class AufgabeFormular extends ConsumerStatefulWidget {
     this.aufgabe,
     this.vorlage,
     this.wiederholt = false,
+    this.datum,
   });
 
   final Aufgabe? aufgabe;
+
+  /// Neue Aufgabe startet mit Wann = Datum an diesem Tag (Kalender).
+  final DateTime? datum;
 
   /// Zurückholen: Felder vorbelegt, aber eine neue Aufgabe (ohne Wann).
   final Aufgabe? vorlage;
@@ -135,7 +143,17 @@ class _AufgabeFormularState extends ConsumerState<AufgabeFormular> {
     super.initState();
     _wiederholt = widget.wiederholt;
     final a = widget.aufgabe ?? widget.vorlage;
-    if (a == null) return;
+    if (a == null) {
+      if (widget.datum case final datum? when !_wiederholt) {
+        _wann = Wann.datum;
+        _datum = DatumsAuswahl(
+          tage: {DateUtils.dateOnly(datum)},
+          verknuepfung: Verknuepfung.oder,
+        );
+        _wannGeaendert = true;
+      }
+      return;
+    }
     // Eine Vorlage übernimmt direkt: Kategorien und Personen sind hier noch
     // nicht geladen, build() ignoriert Unbekanntes.
     final bearbeiten = widget.aufgabe != null;
