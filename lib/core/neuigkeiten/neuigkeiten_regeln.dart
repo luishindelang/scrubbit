@@ -1,7 +1,9 @@
 import 'dart:convert';
 
 import '../aufgaben/aufgabe.dart';
+import '../erledigungen/nicht_mitgemacht.dart';
 import '../l10n/l10n.dart';
+import '../nutzer/member.dart';
 import 'neuigkeit.dart';
 
 // shortcut: „anstehend“ und „heute“ werden nicht geprüft, jede Änderung einer
@@ -47,3 +49,23 @@ String _inhalt(Aufgabe a) => jsonEncode(
 
 String _mitVon(AppLocalizations l10n, String text, String? von) =>
     von == null ? text : l10n.neuigkeitMitVon(text, von);
+
+/// Je Nicht-Mitmacher einer UND-Aufgabe eine Zeile: „Victor hat nicht mitgemacht · Maria +2 Punkte“.
+List<NeuigkeitEntwurf> neuigkeitenNichtMitgemacht({
+  required Aufgabe aufgabe,
+  required List<Member> wer,
+  required List<Member> members,
+  required int punkte,
+  required AppLocalizations l10n,
+}) {
+  final erledigt = wer.map((m) => m.name).join(', ');
+  return [
+    for (final id in nichtMitgemacht(aufgabe, [for (final m in wer) m.userId]))
+      for (final m in members)
+        if (m.userId == id)
+          (
+            art: NeuigkeitArt.nichtMitgemacht,
+            text: l10n.neuigkeitTextNichtMitgemacht(m.name, erledigt, punkte),
+          ),
+  ];
+}

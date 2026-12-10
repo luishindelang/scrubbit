@@ -21,6 +21,7 @@ import '../../../core/punkte/halbe_punkte.dart';
 import '../../../core/theme/theme.dart';
 import '../../../core/widgets/bild_knopf.dart';
 import '../../../core/widgets/wichtig_zeichen.dart';
+import '../../../core/neuigkeiten/neuigkeiten_regeln.dart';
 import '../application/aufgabe_abhaken_controller.dart';
 import '../domain/erledigt_zeit.dart';
 import '../../../core/widgets/geschafft_overlay.dart';
@@ -160,6 +161,13 @@ class _AufgabeAnsichtState extends ConsumerState<AufgabeAnsicht> {
           erledigtAm: _zeit,
           notiz: _notiz.isEmpty ? null : _notiz,
           geplant: _geplant,
+          neuigkeiten: neuigkeitenNichtMitgemacht(
+            aufgabe: _aufgabe,
+            wer: wer,
+            members: members,
+            punkte: _punkte,
+            l10n: context.l10n,
+          ),
         );
     if (!mounted) return;
     if (ok) {

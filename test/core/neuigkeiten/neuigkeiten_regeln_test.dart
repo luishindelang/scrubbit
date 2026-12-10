@@ -4,6 +4,7 @@ import 'package:scrubbit/core/aufgaben/aufgabe.dart';
 import 'package:scrubbit/core/l10n/l10n.dart';
 import 'package:scrubbit/core/neuigkeiten/neuigkeit.dart';
 import 'package:scrubbit/core/neuigkeiten/neuigkeiten_regeln.dart';
+import 'package:scrubbit/core/nutzer/member.dart';
 
 void main() {
   final l10n = lookupAppLocalizations(const Locale('de'));
@@ -19,6 +20,44 @@ void main() {
     for (final e in neuigkeitenFuerAenderung(alt: von, neu: neu, l10n: l10n))
       e.art,
   ];
+
+  group('nichtMitgemacht', () {
+    const maria = Member(userId: 'a', name: 'Maria', farbe: '#ff0000');
+    const victor = Member(userId: 'b', name: 'Victor', farbe: '#00ff00');
+    Aufgabe aufgabe(WerModus modus) => Aufgabe(
+      id: 't1',
+      householdId: 'a',
+      emoji: '🧹',
+      titel: 'Fegen',
+      art: Art.einmalig,
+      nutzer: const ['a', 'b'],
+      werModus: modus,
+    );
+    final und = aufgabe(WerModus.alle);
+
+    List<NeuigkeitEntwurf> e(Aufgabe a, int punkte) =>
+        neuigkeitenNichtMitgemacht(
+          aufgabe: a,
+          wer: const [maria],
+          members: const [maria, victor],
+          punkte: punkte,
+          l10n: l10n,
+        );
+
+    test('eine Zeile je Nicht-Mitmacher, mit Erledigenden und Punkten', () {
+      final r = e(und, 2);
+      expect(r.single.art, NeuigkeitArt.nichtMitgemacht);
+      expect(r.single.text, 'Victor hat nicht mitgemacht · Maria +2 Punkte');
+    });
+
+    test('ein Punkt im Singular', () {
+      expect(e(und, 1).single.text, endsWith('+1 Punkt'));
+    });
+
+    test('ohne UND keine Neuigkeit', () {
+      expect(e(aufgabe(WerModus.einer), 2), isEmpty);
+    });
+  });
 
   test('normal → wichtig = jetzt wichtig', () {
     expect(arten(alt.copyWith(wichtig: true)), [NeuigkeitArt.jetztWichtig]);
