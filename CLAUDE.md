@@ -94,8 +94,9 @@ Feature-first. `lib/features/<name>/{presentation,application,data,domain}/`, nu
 - `lib/features/nutzer/` – Nutzer-Seite; Mitglieder-Daten in `lib/core/nutzer/` (Darstellung in `scrubbit.members`); Einladen/Entfernen nur im Portal.
 - `lib/features/aufgaben/` – Aufgabe anlegen (`showAufgabeFormular`, `wiederholt: true` startet mit Wiederholen) und bearbeiten/löschen (`showAufgabeBearbeiten`, weich über `geloescht`), zurückholen als neue Aufgabe (`showAufgabeZurueckholen`) und abhaken (`showAufgabe`, schreibt `completions`); der Start-Knopf wird im Router in den `StartScreen` gereicht.
 - `lib/features/start/` – Start: Spalten Heute/Woche/Monat (`startSpalten`), Nutzer-Filter, Wischen = neu laden, Tipp auf Karte öffnet `aufgabeOeffnen` (vom Router hereingereicht).
-- `lib/features/uebersicht/` – Wiederkehrend-Liste (Suche, Kategorie-Filter); `PunkteGrafik`, `VerlaufListe` (Eltern holen Gelöschtes zurück); Eltern-Statistik `StatistikScreen` (rechnet `statistikBerechnen` aus Rohdaten, lädt alles ohne Limit); `aufgabeOeffnen`, `neueWiederkehrend`, `zurueckholen` kommen vom Router. `gutscheine` noch leer (Grundgerüst).
+- `lib/features/uebersicht/` – Wiederkehrend-Liste (Suche, Kategorie-Filter); `PunkteGrafik`, `VerlaufListe` (Eltern holen Gelöschtes zurück); Eltern-Statistik `StatistikScreen` (rechnet `statistikBerechnen` aus Rohdaten, lädt alles ohne Limit); `aufgabeOeffnen`, `neueWiederkehrend`, `zurueckholen` kommen vom Router.
 - `lib/features/kalender/` – Kalender: Monatsraster mit Pillen (Handy: Farbpunkte) und Tagesliste, Filter Person/Tägliche; `?aufgabe=<id>` zeigt nur diese Aufgabe (Erledigtes markiert, Chip hebt auf); Jahresansicht mit Monatskacheln und Punkten. `aufgabeOeffnen`, `neueAufgabeAmTag` kommen vom Router.
+- `lib/features/gutscheine/` – Gutscheine: Personenwahl, Tickets (`GutscheinTicket`), Verlauf je Person; `showGutscheinFormular` und `showGutscheinEinloesen` öffnen die Fenster, Daten in `lib/core/gutscheine/`.
 - `test/` – spiegelt `lib/`. Einstieg `buildTestApp()` aus `test/test_app.dart`.
 
 ## Regeln
