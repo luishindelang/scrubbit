@@ -7,6 +7,7 @@ import 'package:scrubbit/core/aufgaben/aufgaben_repository.dart';
 import 'package:scrubbit/core/aufgaben/verschiebungen_provider.dart';
 import 'package:scrubbit/core/aufgaben/verschiebungen_repository.dart';
 import 'package:scrubbit/core/datum/datums_auswahl.dart';
+import 'package:scrubbit/core/erledigungen/erledigung.dart';
 import 'package:scrubbit/core/erledigungen/erledigungen_provider.dart';
 import 'package:scrubbit/core/erledigungen/erledigungen_repository.dart';
 import 'package:scrubbit/core/household/household_providers.dart';
@@ -166,5 +167,133 @@ void main() {
     expect(c.read(kalenderProvider).taeglich, isFalse);
     expect(tage[juli(24)], isNull);
     expect([for (final e in tage[juli(23)]!) e.aufgabe.id], ['e']);
+  });
+
+  group('Aufgabenfilter', () {
+    ProviderContainer baueMit(
+      List<Aufgabe> aufgaben, {
+      List<Erledigung> erledigt = const [],
+    }) {
+      final c = ProviderContainer(
+        overrides: [
+          currentHouseholdProvider.overrideWithValue(const AsyncData(anna)),
+          aufgabenRepositoryProvider.overrideWithValue(
+            FakeAufgabenRepository(aufgaben: aufgaben),
+          ),
+          verschiebungenRepositoryProvider.overrideWithValue(
+            FakeVerschiebungenRepository(),
+          ),
+          erledigungenRepositoryProvider.overrideWithValue(
+            FakeErledigungenRepository(vorhanden: erledigt),
+          ),
+          uhrProvider.overrideWithValue(() => DateTime(2025, 7, 23, 10)),
+        ],
+      );
+      addTearDown(c.dispose);
+      c.listen(kalenderProvider, (_, _) {});
+      c.listen(kalenderTageProvider, (_, _) {});
+      return c;
+    }
+
+    Erledigung fertig(String id, int tag) => Erledigung(
+      householdId: 'a',
+      aufgabeId: id,
+      wer: const ['u1'],
+      erledigtAm: DateTime.utc(2025, 7, 23, 8),
+      punkte: 1,
+      geplant: DateTimeRange(start: juli(tag), end: juli(tag)),
+    );
+
+    Set<String?> ids(ProviderContainer c) => {
+      for (final l in c.read(kalenderTageProvider).values)
+        for (final e in l) e.aufgabe.id,
+    };
+
+    test('aufgabeWaehlen setzt und löscht, Monat, Tag und Person bleiben', () {
+      final c = baue();
+      notifier(c).blaettern(1);
+      notifier(c).nutzerWaehlen('u1');
+      notifier(c).taeglichUmschalten();
+      final vorher = c.read(kalenderProvider);
+
+      notifier(c).aufgabeWaehlen('x');
+      var z = c.read(kalenderProvider);
+      expect(z.aufgabeId, 'x');
+      expect(z.monat, vorher.monat);
+      expect(z.tag, vorher.tag);
+      expect(z.nutzerId, 'u1');
+      expect(z.taeglich, isFalse);
+
+      notifier(c).aufgabeWaehlen(null);
+      z = c.read(kalenderProvider);
+      expect(z.aufgabeId, isNull);
+      expect(z.monat, vorher.monat);
+      expect(z.nutzerId, 'u1');
+    });
+
+    test('blättern behält aufgabeId', () {
+      final c = baue();
+      notifier(c).aufgabeWaehlen('x');
+
+      notifier(c).blaettern(1);
+
+      expect(c.read(kalenderProvider).aufgabeId, 'x');
+    });
+
+    test(
+      'mit aufgabeId zeigt kalenderTageProvider nur diese Aufgabe',
+      () async {
+        final c = baueMit([einmalig('a', 24), einmalig('b', 24), taeglich]);
+        await laden(c);
+
+        notifier(c).aufgabeWaehlen('d');
+
+        final tage = c.read(kalenderTageProvider);
+        expect(ids(c), {'d'});
+        // Alle Vorkommen im Raster: 01.07. (Beginn) bis 03.08.
+        expect(tage.length, 34);
+      },
+    );
+
+    test('Aufgabenfilter ignoriert Personenfilter und Täglich aus', () async {
+      final c = baueMit([
+        einmalig('a', 24, nutzer: ['u2']),
+        taeglich,
+      ]);
+      await laden(c);
+      notifier(c).nutzerWaehlen('u1');
+      notifier(c).taeglichUmschalten();
+
+      notifier(c).aufgabeWaehlen('d');
+      expect(ids(c), {'d'});
+
+      notifier(c).aufgabeWaehlen('a');
+      expect(ids(c), {'a'});
+    });
+
+    test('mit aufgabeId sind Erledigte da mit erledigt = true', () async {
+      final c = baueMit([einmalig('e', 23)], erledigt: [fertig('e', 23)]);
+      await laden(c);
+
+      notifier(c).aufgabeWaehlen('e');
+
+      expect(c.read(kalenderTageProvider)[juli(23)]!.single.erledigt, isTrue);
+    });
+
+    test('ohne aufgabeId bleiben Erledigte weg', () async {
+      final c = baueMit([einmalig('e', 23)], erledigt: [fertig('e', 23)]);
+      await laden(c);
+
+      expect(c.read(kalenderTageProvider)[juli(23)], isNull);
+    });
+
+    test('unbekannte aufgabeId zeigt ungefiltert', () async {
+      final c = baueMit([einmalig('a', 24), einmalig('b', 25)]);
+      await laden(c);
+
+      notifier(c).aufgabeWaehlen('gibt-es-nicht');
+
+      expect(ids(c), {'a', 'b'});
+    });
   });
 }

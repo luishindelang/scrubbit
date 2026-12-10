@@ -8,6 +8,7 @@ import '../../../core/l10n/l10n.dart';
 import '../../../core/theme/theme.dart';
 import '../../../core/widgets/segment_schalter.dart';
 import '../application/kalender_provider.dart';
+import 'kalender_aufgabe_chip.dart';
 import 'kalender_filter.dart';
 import 'kalender_jahr.dart';
 import 'kalender_monat.dart';
@@ -17,15 +18,49 @@ import 'kalender_tagesliste.dart';
 const _listenBreite = 340.0;
 
 /// Kalender: Monatsansicht; die Jahresansicht (#42) steckt in [KalenderJahr].
-class KalenderScreen extends ConsumerWidget {
-  const KalenderScreen({super.key, this.aufgabeOeffnen, this.neueAufgabeAmTag});
+class KalenderScreen extends ConsumerStatefulWidget {
+  const KalenderScreen({
+    super.key,
+    this.aufgabeId,
+    this.aufgabeOeffnen,
+    this.neueAufgabeAmTag,
+  });
+
+  /// Aus `?aufgabe=`: zeigt nur diese Aufgabe.
+  final String? aufgabeId;
 
   /// Vom Router hereingereicht, weil Features sich nicht importieren.
   final Future<void> Function(BuildContext, Aufgabe, Termin)? aufgabeOeffnen;
   final Future<void> Function(BuildContext, DateTime)? neueAufgabeAmTag;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<KalenderScreen> createState() => _KalenderScreenState();
+}
+
+class _KalenderScreenState extends ConsumerState<KalenderScreen> {
+  @override
+  void initState() {
+    super.initState();
+    if (widget.aufgabeId != null) _filterSetzen();
+  }
+
+  @override
+  void didUpdateWidget(KalenderScreen alt) {
+    super.didUpdateWidget(alt);
+    if (alt.aufgabeId != widget.aufgabeId) _filterSetzen();
+  }
+
+  // Riverpod verbietet Änderungen während des Builds.
+  void _filterSetzen() => Future.microtask(() {
+    if (mounted) {
+      ref.read(kalenderProvider.notifier).aufgabeWaehlen(widget.aufgabeId);
+    }
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final aufgabeOeffnen = widget.aufgabeOeffnen;
+    final neueAufgabeAmTag = widget.neueAufgabeAmTag;
     final ansicht = ref.watch(kalenderProvider.select((z) => z.ansicht));
     final notifier = ref.read(kalenderProvider.notifier);
     final jahr = KalenderJahr(onMonat: notifier.monatOeffnen);
@@ -111,6 +146,7 @@ class _Kopf extends ConsumerWidget {
     final locale = Localizations.localeOf(context).toString();
     final jahr = z.ansicht == KalenderAnsicht.jahr;
     final theme = Theme.of(context);
+    final gefiltert = ref.watch(kalenderAufgabeProvider) != null;
 
     return Wrap(
       spacing: AppSpacing.md,
@@ -150,12 +186,16 @@ class _Kopf extends ConsumerWidget {
             ),
           ],
         ),
-        KalenderFilter(handy: handy),
-        FilterChip(
-          label: Text(l10n.kalenderTaegliche),
-          selected: z.taeglich,
-          onSelected: (_) => notifier.taeglichUmschalten(),
-        ),
+        if (gefiltert)
+          const KalenderAufgabeChip()
+        else ...[
+          KalenderFilter(handy: handy),
+          FilterChip(
+            label: Text(l10n.kalenderTaegliche),
+            selected: z.taeglich,
+            onSelected: (_) => notifier.taeglichUmschalten(),
+          ),
+        ],
         SegmentSchalter<KalenderAnsicht>(
           optionen: {
             KalenderAnsicht.monat: l10n.kalenderMonat,

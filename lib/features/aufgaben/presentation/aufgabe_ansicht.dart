@@ -3,7 +3,9 @@ import 'dart:math';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 
+import '../../../app/router/routes.dart';
 import '../../../core/aufgaben/aufgabe.dart';
 import '../../../core/aufgaben/termin.dart';
 import '../../../core/aufgaben/ueberfaellig.dart';
@@ -299,6 +301,18 @@ class _AufgabeAnsichtState extends ConsumerState<AufgabeAnsicht> {
             child: Text(_aufgabe.titel, style: theme.textTheme.headlineSmall),
           ),
           if (_aufgabe.wichtig) const WichtigZeichen(),
+          IconButton(
+            tooltip: context.l10n.aufgabeImKalender,
+            icon: const Icon(Icons.calendar_month_rounded),
+            onPressed: () {
+              final router = GoRouter.of(context);
+              Navigator.pop(context);
+              router.goNamed(
+                AppRoute.kalender.name,
+                queryParameters: {'aufgabe': _aufgabe.id!},
+              );
+            },
+          ),
           IconButton(
             tooltip: context.l10n.commonClose,
             icon: const Icon(Icons.close_rounded),

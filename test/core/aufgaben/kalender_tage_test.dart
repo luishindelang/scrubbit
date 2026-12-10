@@ -197,4 +197,83 @@ void main() {
     expect(m[juli(25)]!.single.termin.spalte, Spalte.woche);
     expect(m[juli(30)]!.single.termin.spalte, Spalte.monat);
   });
+
+  group('mitErledigten', () {
+    Map<DateTime, List<TagesEintrag>> mit(
+      List<Aufgabe> aufgaben, {
+      int von = 1,
+      int bis = 31,
+      List<Verschiebung> verschiebungen = const [],
+      List<Erledigung> erledigungen = const [],
+      bool mitErledigten = true,
+    }) => vorkommenProTag(
+      aufgaben,
+      von: juli(von),
+      bis: juli(bis),
+      heute: heute,
+      verschiebungen: verschiebungen,
+      erledigungen: erledigungen,
+      mitErledigten: mitErledigten,
+    );
+
+    test('mitErledigten false lässt Erledigte weg', () {
+      final m = mit(
+        [wiederkehrend('w'), einmalig('e', 23)],
+        von: 22,
+        bis: 24,
+        erledigungen: [erledigt('w', juli(23)), erledigt('e', juli(23))],
+        mitErledigten: false,
+      );
+
+      expect(m.containsKey(juli(23)), isFalse);
+      expect(
+        m.values.expand((l) => l).every((e) => e.erledigt == false),
+        isTrue,
+      );
+    });
+
+    test('wiederkehrend: Erledigter Tag bleibt mit erledigt, andere nicht', () {
+      final m = mit(
+        [wiederkehrend('w')],
+        von: 22,
+        bis: 24,
+        erledigungen: [erledigt('w', juli(23))],
+      );
+
+      expect(m.keys.toList()..sort(), [juli(22), juli(23), juli(24)]);
+      expect(m[juli(23)]!.single.erledigt, isTrue);
+      expect(m[juli(22)]!.single.erledigt, isFalse);
+      expect(m[juli(24)]!.single.erledigt, isFalse);
+    });
+
+    test('einmalig mit Erledigung hat erledigt = true', () {
+      final m = mit(
+        [einmalig('e', 23)],
+        erledigungen: [erledigt('e', juli(23))],
+      );
+
+      expect(m[juli(23)]!.single.erledigt, isTrue);
+    });
+
+    test('verschobenes Vorkommen steht am neuen Tag', () {
+      final m = mit(
+        [wiederkehrend('w', anzahl: 2)],
+        von: 23,
+        bis: 28,
+        verschiebungen: [
+          Verschiebung(
+            householdId: 'a',
+            aufgabeId: 'w',
+            von: juli(25),
+            auf: juli(26),
+          ),
+        ],
+        erledigungen: [erledigt('w', juli(26))],
+      );
+
+      expect(m.containsKey(juli(25)), isFalse);
+      expect(m[juli(26)]!.single.erledigt, isTrue);
+      expect(m[juli(26)]!.single.termin.von, juli(25));
+    });
+  });
 }

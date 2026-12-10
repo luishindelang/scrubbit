@@ -114,6 +114,7 @@ final routerProvider = Provider<GoRouter>((ref) {
             name: AppRoute.kalender.name,
             builder: (context, state) => HouseholdGate(
               child: KalenderScreen(
+                aufgabeId: state.uri.queryParameters['aufgabe'],
                 aufgabeOeffnen: (c, a, t) =>
                     showAufgabe(c, a, t, pinAbfrage: elternPinAbfragen),
                 neueAufgabeAmTag: (c, tag) =>

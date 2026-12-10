@@ -100,7 +100,7 @@ class _Eintrag extends ConsumerWidget {
         ? l10n.startUhr(zeit(von))
         : l10n.startUhrBis(zeit(von), zeit(bis));
 
-    return AufgabenKarte(
+    final karte = AufgabenKarte(
       titel: a.titel,
       emoji: a.emoji,
       nutzer: [
@@ -113,9 +113,10 @@ class _Eintrag extends ConsumerWidget {
       wichtig: a.wichtig,
       ueberfaellig: ueberfaellig,
       handy: handy,
-      onTap: aufgabeOeffnen == null
+      onTap: aufgabeOeffnen == null || eintrag.erledigt
           ? null
           : () => aufgabeOeffnen!(context, a, termin),
     );
+    return eintrag.erledigt ? Opacity(opacity: 0.5, child: karte) : karte;
   }
 }
