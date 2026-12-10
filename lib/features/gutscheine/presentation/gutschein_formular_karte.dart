@@ -1,24 +1,25 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
+import '../../../core/gutscheine/gutschein.dart';
 import '../../../core/l10n/l10n.dart';
 import '../../../core/theme/theme.dart';
 import '../../../core/widgets/bild_knopf.dart';
 import '../domain/gutschein_farben.dart';
-import '../domain/gutschein_werte.dart';
 
 /// Die Gutschein-Karte ist das Formular: Emoji, Name und Preis direkt darin,
 /// darunter Kacheln für Preis und Farbe. Ohne [onLoeschen] (neu) kein Löschen.
 class GutscheinFormularKarte extends StatefulWidget {
   const GutscheinFormularKarte({
     super.key,
-    this.anfang,
+    this.gutschein,
     required this.onSpeichern,
     this.onLoeschen,
   });
 
-  final GutscheinWerte? anfang;
-  final ValueChanged<GutscheinWerte> onSpeichern;
+  final Gutschein? gutschein;
+  final void Function(String emoji, String titel, int kosten, String farbe)
+  onSpeichern;
   final VoidCallback? onLoeschen;
 
   @override
@@ -26,12 +27,12 @@ class GutscheinFormularKarte extends StatefulWidget {
 }
 
 class _GutscheinFormularKarteState extends State<GutscheinFormularKarte> {
-  late final _emoji = TextEditingController(text: widget.anfang?.emoji);
-  late final _name = TextEditingController(text: widget.anfang?.name);
+  late final _emoji = TextEditingController(text: widget.gutschein?.emoji);
+  late final _name = TextEditingController(text: widget.gutschein?.titel);
   late final _preis = TextEditingController(
-    text: '${widget.anfang?.preis ?? 1}',
+    text: '${widget.gutschein?.kosten ?? 1}',
   );
-  late String _farbe = widget.anfang?.farbe ?? gutscheinFarben.first;
+  late String _farbe = widget.gutschein?.farbe ?? gutscheinFarben.first;
 
   @override
   void dispose() {
@@ -47,14 +48,8 @@ class _GutscheinFormularKarteState extends State<GutscheinFormularKarte> {
   void _aendere(int delta) =>
       setState(() => _preis.text = '${(_wert + delta).clamp(1, 1 << 30)}');
 
-  void _speichern() => widget.onSpeichern(
-    GutscheinWerte(
-      emoji: _emoji.text.trim(),
-      name: _name.text.trim(),
-      preis: _wert,
-      farbe: _farbe,
-    ),
-  );
+  void _speichern() =>
+      widget.onSpeichern(_emoji.text.trim(), _name.text.trim(), _wert, _farbe);
 
   Future<void> _loeschen() async {
     final l10n = context.l10n;

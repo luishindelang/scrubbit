@@ -1,18 +1,18 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:scrubbit/core/gutscheine/gutschein.dart';
 import 'package:scrubbit/core/theme/theme.dart';
 import 'package:scrubbit/features/gutscheine/domain/gutschein_farben.dart';
-import 'package:scrubbit/features/gutscheine/domain/gutschein_werte.dart';
 import 'package:scrubbit/features/gutscheine/presentation/gutschein_formular_karte.dart';
 import 'package:scrubbit/l10n/generated/app_localizations.dart';
 
 void main() {
-  GutscheinWerte? gespeichert;
+  ({String emoji, String titel, int kosten, String farbe})? gespeichert;
   var geloescht = 0;
 
   Future<void> zeige(
     WidgetTester tester, {
-    GutscheinWerte? anfang,
+    Gutschein? gutschein,
     bool loeschbar = false,
     double breite = 520,
   }) async {
@@ -30,8 +30,13 @@ void main() {
         home: Scaffold(
           body: SingleChildScrollView(
             child: GutscheinFormularKarte(
-              anfang: anfang,
-              onSpeichern: (w) => gespeichert = w,
+              gutschein: gutschein,
+              onSpeichern: (emoji, titel, kosten, farbe) => gespeichert = (
+                emoji: emoji,
+                titel: titel,
+                kosten: kosten,
+                farbe: farbe,
+              ),
               onLoeschen: loeschbar ? () => geloescht++ : null,
             ),
           ),
@@ -63,8 +68,8 @@ void main() {
     await zeige(tester);
     await tippeName(tester, 'Zocken');
     await haken(tester);
-    expect(gespeichert?.name, 'Zocken');
-    expect(gespeichert?.preis, 1);
+    expect(gespeichert?.titel, 'Zocken');
+    expect(gespeichert?.kosten, 1);
     expect(gespeichert?.farbe, gutscheinFarben.first);
   });
 
@@ -92,15 +97,15 @@ void main() {
     await tippeName(tester, 'A');
     await tester.enterText(preis(), '12');
     await haken(tester);
-    expect(gespeichert?.preis, 12);
+    expect(gespeichert?.kosten, 12);
 
     await tester.enterText(preis(), '0');
     await haken(tester);
-    expect(gespeichert?.preis, 1);
+    expect(gespeichert?.kosten, 1);
 
     await tester.enterText(preis(), '');
     await haken(tester);
-    expect(gespeichert?.preis, 1);
+    expect(gespeichert?.kosten, 1);
   });
 
   testWidgets('Preis-Pille in der Karte zeigt den Live-Wert', (tester) async {
@@ -131,10 +136,11 @@ void main() {
   testWidgets('Bearbeiten füllt vor und zeigt Löschen', (tester) async {
     await zeige(
       tester,
-      anfang: GutscheinWerte(
+      gutschein: Gutschein(
+        id: 'g',
         emoji: '🎮',
-        name: 'Zocken',
-        preis: 5,
+        titel: 'Zocken',
+        kosten: 5,
         farbe: gutscheinFarben[2],
       ),
       loeschbar: true,
@@ -157,10 +163,11 @@ void main() {
   ) async {
     await zeige(
       tester,
-      anfang: GutscheinWerte(
+      gutschein: Gutschein(
+        id: 'g',
         emoji: '🎮',
-        name: 'Zocken',
-        preis: 5,
+        titel: 'Zocken',
+        kosten: 5,
         farbe: gutscheinFarben.first,
       ),
       loeschbar: true,
