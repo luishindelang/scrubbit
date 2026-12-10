@@ -256,6 +256,14 @@
   "aufgabeBis": "To",
   "aufgabeKeineUhrzeit": "None",
   "aufgabeUhrzeitFehler": "“To” must be after “From”.",
+  "aufgabeFehltHinweis": "Missing: {felder}",
+  "@aufgabeFehltHinweis": {
+    "placeholders": {
+      "felder": {
+        "type": "String"
+      }
+    }
+  },
   "aufgabePunkteFeld": "Points",
   "aufgabeWenigerPunkte": "fewer points",
   "aufgabeMehrPunkte": "more points",
