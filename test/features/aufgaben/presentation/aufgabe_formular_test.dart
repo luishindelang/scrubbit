@@ -6,6 +6,7 @@ import 'package:scrubbit/core/datum/datums_auswahl.dart';
 import 'package:scrubbit/core/household/household_repository.dart';
 import 'package:scrubbit/core/kategorien/kategorien_repository.dart';
 import 'package:scrubbit/core/network/network.dart';
+import 'package:scrubbit/core/neuigkeiten/neuigkeiten_repository.dart';
 import 'package:scrubbit/core/nutzer/members_repository.dart';
 import 'package:scrubbit/core/widgets/bild_knopf.dart';
 import 'package:scrubbit/features/aufgaben/presentation/aufgabe_formular.dart';
@@ -13,6 +14,7 @@ import 'package:scrubbit/features/aufgaben/presentation/aufgabe_formular.dart';
 import '../../../core/aufgaben/fake_aufgaben_repository.dart';
 import '../../../core/household/fake_household_repository.dart';
 import '../../../core/kategorien/fake_kategorien_repository.dart';
+import '../../../core/neuigkeiten/fake_neuigkeiten_repository.dart';
 import '../../../core/nutzer/fake_members_repository.dart';
 import '../../../test_app.dart';
 
@@ -22,6 +24,7 @@ void main() {
     FakeAufgabenRepository repository, {
     DateTime? heute,
     FakeKategorienRepository? kategorien,
+    FakeNeuigkeitenRepository? neuigkeiten,
   }) async {
     tester.view.physicalSize = const Size(800, 2000);
     tester.view.devicePixelRatio = 1;
@@ -38,6 +41,9 @@ void main() {
             kategorien ?? FakeKategorienRepository(),
           ),
           aufgabenRepositoryProvider.overrideWithValue(repository),
+          neuigkeitenRepositoryProvider.overrideWithValue(
+            neuigkeiten ?? FakeNeuigkeitenRepository(),
+          ),
         ],
       ),
     );
@@ -312,6 +318,24 @@ void main() {
     expect(a.uhrzeitVon, const TimeOfDay(hour: 17, minute: 0));
     expect(a.uhrzeitBis, const TimeOfDay(hour: 18, minute: 0));
   });
+
+  testWidgets(
+    'Neu anlegen legt keine Neuigkeit an, auch mit Wichtig und Notiz',
+    (tester) async {
+      final news = FakeNeuigkeitenRepository();
+      await oeffne(tester, FakeAufgabenRepository(), neuigkeiten: news);
+      await heuteAusfuellen(tester);
+
+      await tippe(tester, find.byTooltip('Wichtig'));
+      await tippe(tester, key('pille-notiz'));
+      await schreibe(tester, 'aufgabe-notiz', 'unter dem Tisch');
+      await tippe(tester, weiter);
+      await tippe(tester, speichern);
+
+      expect(find.byType(AufgabeFormular), findsNothing);
+      expect(news.angelegt, isEmpty);
+    },
+  );
 
   testWidgets('Fehler beim Speichern erscheint, Eingaben bleiben', (
     tester,

@@ -136,7 +136,8 @@ class _Eintrag extends StatelessWidget {
       NeuigkeitArt.jetztWichtig => (
         l10n.neuigkeitArtWichtig,
         Icons.priority_high_rounded,
-        farben.tertiary,
+        // Gelb auf der gelben Karte war im hellen Modus nicht lesbar.
+        farben.onTertiaryContainer,
       ),
       NeuigkeitArt.geaendert => (
         l10n.neuigkeitArtGeaendert,
