@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:scrubbit/app/router/routes.dart';
@@ -266,6 +267,32 @@ void main() {
 
     expect(find.byType(KalenderJahr), findsOneWidget);
   });
+
+  testWidgets(
+    'Jahr läuft bei keiner Fenstergröße über, Monatsnamen stehen ganz',
+    (tester) async {
+      for (final size in const [
+        Size(390, 800),
+        Size(700, 900),
+        Size(800, 1000),
+        Size(1024, 700),
+        Size(1611, 700),
+        Size(1440, 900),
+      ]) {
+        await pumpKalender(tester, [], size: size);
+        await tap(tester, find.text('Jahr'));
+        expect(tester.takeException(), isNull, reason: '$size');
+        for (final name in ['September', 'November', 'Dezember']) {
+          final absatz = tester.renderObject<RenderParagraph>(find.text(name));
+          expect(
+            absatz.getMaxIntrinsicWidth(double.infinity),
+            lessThanOrEqualTo(absatz.size.width + 0.5),
+            reason: '$name bei $size',
+          );
+        }
+      }
+    },
+  );
 
   testWidgets('onMonat wechselt aus dem Jahr in den Monat', (tester) async {
     await pumpKalender(tester, []);

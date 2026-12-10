@@ -106,7 +106,7 @@ class _KalenderScreenState extends ConsumerState<KalenderScreen> {
                 kopf,
                 Expanded(
                   child: ansicht == KalenderAnsicht.jahr
-                      ? jahr
+                      ? SingleChildScrollView(child: jahr)
                       : Row(
                           spacing: AppSpacing.lg,
                           children: [
