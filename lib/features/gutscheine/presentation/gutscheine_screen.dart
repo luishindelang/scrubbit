@@ -107,7 +107,14 @@ class _GutscheineScreenState extends ConsumerState<GutscheineScreen> {
     final beliebt = beliebteste(einloesungen);
     return LayoutBuilder(
       builder: (context, box) {
-        final tablet = box.maxWidth >= AppSpacing.tabletMinWidth;
+        // Spalten nach Breite wie im Jahreskalender; ab 2 gilt das Tablet-Layout.
+        final spalten = switch (box.maxWidth) {
+          >= 1200 => 4,
+          >= 950 => 3,
+          >= 650 => 2,
+          _ => 1,
+        };
+        final tablet = spalten > 1;
         return ListView(
           padding: const EdgeInsets.all(AppSpacing.lg),
           children: [
@@ -143,7 +150,7 @@ class _GutscheineScreenState extends ConsumerState<GutscheineScreen> {
               shrinkWrap: true,
               physics: const NeverScrollableScrollPhysics(),
               gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-                crossAxisCount: tablet ? 4 : 1,
+                crossAxisCount: spalten,
                 mainAxisExtent: 150,
                 crossAxisSpacing: AppSpacing.lg,
                 mainAxisSpacing: AppSpacing.lg,
@@ -259,7 +266,7 @@ class _Spalte extends StatelessWidget {
                     size: 15,
                     color: context.extraColors[ExtraName.star],
                   ),
-                  Text('−$summe', style: text.labelMedium),
+                  Text(summe == 0 ? '0' : '−$summe', style: text.labelMedium),
                 ],
               ),
               if (liste.isEmpty)
