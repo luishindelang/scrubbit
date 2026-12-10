@@ -217,7 +217,12 @@ void main() {
       repo: FakeStatistikRepository(error: const NetworkException('Kaputt')),
     );
 
-    expect(find.text('Kaputt'), findsOneWidget);
+    expect(
+      find.text(
+        'Keine Verbindung zum Server. Bitte Internet prüfen und erneut versuchen.',
+      ),
+      findsOneWidget,
+    );
     expect(find.text('Neu laden'), findsOneWidget);
   });
 }

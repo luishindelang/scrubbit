@@ -175,9 +175,9 @@ class _AufgabeAnsichtState extends ConsumerState<AufgabeAnsicht> {
       return;
     }
     final fehler = ref.read(aufgabeAbhakenControllerProvider).error ?? '';
-    ScaffoldMessenger.of(
-      context,
-    ).showSnackBar(SnackBar(content: Text(mapException(fehler).message)));
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(content: Text(mapException(fehler).text(context.l10n))),
+    );
   }
 
   // Bei UND zählt nur der angezeigte Tag: der erste offene, mindestens heute (verpasst: sein Tag).

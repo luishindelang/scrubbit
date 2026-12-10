@@ -240,7 +240,12 @@ void main() {
       showAufgabeZurueckholen(context, 'alt');
       await tester.pumpAndSettle();
 
-      expect(find.text('Keine Verbindung'), findsOneWidget);
+      expect(
+        find.text(
+          'Keine Verbindung zum Server. Bitte Internet prüfen und erneut versuchen.',
+        ),
+        findsOneWidget,
+      );
       expect(find.byType(AufgabeFormular), findsNothing);
     });
   });

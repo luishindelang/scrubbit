@@ -435,7 +435,13 @@ void main() {
 
       await tippe(tester, geschafft);
 
-      expect(find.widgetWithText(SnackBar, 'Kaputt'), findsOneWidget);
+      expect(
+        find.widgetWithText(
+          SnackBar,
+          'Keine Verbindung zum Server. Bitte Internet prüfen und erneut versuchen.',
+        ),
+        findsOneWidget,
+      );
       expect(ansicht, findsOneWidget);
       expect(ergebnisFertig, isFalse);
     });

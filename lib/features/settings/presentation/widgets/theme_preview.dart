@@ -64,10 +64,14 @@ class ThemePreview extends StatelessWidget {
                   // Ohne eigenen heroTag fliegt der Vorschau-FAB beim
                   // Seitenwechsel per Hero-Animation zum FAB der Zielseite.
                   Expanded(
-                    child: FloatingActionButton.extended(
-                      onPressed: () {},
-                      heroTag: null,
-                      label: Text(l10n.themePreviewTertiary),
+                    // Runder FAB: Der lange Text passte nicht hinein (#57).
+                    child: Align(
+                      child: FloatingActionButton(
+                        onPressed: () {},
+                        heroTag: null,
+                        tooltip: l10n.themePreviewTertiary,
+                        child: const Icon(Icons.add),
+                      ),
                     ),
                   ),
                 ],

@@ -80,6 +80,35 @@ void main() {
     expect(container.read(currentHouseholdProvider).value, isNull);
     expect(container.read(householdsProvider).fresh, isNull);
   });
+
+  test('Nutzerwechsel zeigt keinen alten Haushaltsnamen', () async {
+    final userId = NotifierProvider<_UserId, String>(_UserId.new);
+    final container = ProviderContainer.test(
+      overrides: [
+        preferencesProvider.overrideWithValue(prefs),
+        hasSupabaseProvider.overrideWithValue(true),
+        currentUserProvider.overrideWith((ref) => _user(ref.watch(userId))),
+        householdRepositoryProvider.overrideWithValue(
+          FakeHouseholdRepository([anna]),
+        ),
+      ],
+    );
+    container.listen(currentHouseholdProvider, (_, _) {});
+    container.listen(householdsProvider, (_, _) {});
+    await container.read(householdsProvider.future);
+    expect(
+      container.read(currentHouseholdProvider).value?.name,
+      'Familie Anna',
+    );
+
+    container.read(userId.notifier).state = 'zweiter';
+
+    expect(container.read(currentHouseholdProvider).value?.name, isNull);
+    final names = (container.read(householdsProvider).fresh ?? []).map(
+      (h) => h.name,
+    );
+    expect(names, isNot(contains('Familie Anna')));
+  });
 }
 
 class _UserId extends Notifier<String> {

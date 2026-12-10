@@ -153,7 +153,7 @@ class _StartScreenState extends ConsumerState<StartScreen> {
           mainAxisSize: MainAxisSize.min,
           spacing: AppSpacing.md,
           children: [
-            Text(mapException(fehler).message),
+            Text(mapException(fehler).text(context.l10n)),
             FilledButton(
               onPressed: () => ref.invalidate(aufgabenProvider),
               child: Text(context.l10n.startNeuLaden),

@@ -573,7 +573,12 @@ void main() {
         listError: const NetworkException('Kaputt'),
       );
 
-      expect(find.text('Kaputt'), findsOneWidget);
+      expect(
+        find.text(
+          'Keine Verbindung zum Server. Bitte Internet prüfen und erneut versuchen.',
+        ),
+        findsOneWidget,
+      );
       expect(aufgabenRepo.listed, hasLength(1));
 
       await tap(tester, find.text('Neu laden'));

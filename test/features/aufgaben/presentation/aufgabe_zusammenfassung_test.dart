@@ -180,6 +180,11 @@ void main() {
     await tippe(tester, speichern);
 
     expect(vorschau, findsOneWidget);
-    expect(find.text('Kaputt'), findsOneWidget);
+    expect(
+      find.text(
+        'Keine Verbindung zum Server. Bitte Internet prüfen und erneut versuchen.',
+      ),
+      findsOneWidget,
+    );
   });
 }

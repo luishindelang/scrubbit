@@ -188,4 +188,24 @@ void main() {
 
     expect(find.byType(ThemePreview).hitTestable(), findsOneWidget);
   });
+
+  testWidgets('Vorschau-FAB ist rund mit Icon, der Text läuft nicht heraus', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(360, 800);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(
+      await buildTestApp(initialLocation: AppRoute.themeEdit.path),
+    );
+    await tester.pumpAndSettle();
+
+    final fab = find.descendant(
+      of: find.byType(ThemePreview),
+      matching: find.byType(FloatingActionButton),
+    );
+    expect(tester.widget<FloatingActionButton>(fab).isExtended, isFalse);
+    expect(find.text('Tertiärer Knopf'), findsNothing);
+    expect(tester.takeException(), isNull);
+  });
 }

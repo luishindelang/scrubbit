@@ -47,7 +47,7 @@ class _EinloesenState extends ConsumerState<_Einloesen> {
       // Sonst zeigte der Dialog den technischen Schlüssel.
       final text = e.message == 'zu_wenig_punkte'
           ? l10n.gutscheinZuWenig
-          : e.message;
+          : e.text(l10n);
       messenger.showSnackBar(SnackBar(content: Text(text)));
       if (mounted) setState(() => _laeuft = false);
     }

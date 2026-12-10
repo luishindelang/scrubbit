@@ -304,7 +304,12 @@ void main() {
     await tippe(tester, dialogLoeschen);
 
     expect(find.byType(AufgabeFormular), findsOneWidget);
-    expect(find.text('Kaputt'), findsOneWidget);
+    expect(
+      find.text(
+        'Keine Verbindung zum Server. Bitte Internet prüfen und erneut versuchen.',
+      ),
+      findsOneWidget,
+    );
   });
 
   testWidgets('Fehler beim Ändern zeigt den Text, Formular bleibt offen', (
@@ -321,7 +326,12 @@ void main() {
     await tippe(tester, speichern);
 
     expect(find.byType(AufgabeFormular), findsOneWidget);
-    expect(find.text('Kaputt'), findsOneWidget);
+    expect(
+      find.text(
+        'Keine Verbindung zum Server. Bitte Internet prüfen und erneut versuchen.',
+      ),
+      findsOneWidget,
+    );
     expect(feld(tester, 'aufgabe-name'), 'Putzen');
   });
 
