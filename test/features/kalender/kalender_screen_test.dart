@@ -486,6 +486,19 @@ void main() {
       expect(chip, findsOneWidget);
     });
 
+    testWidgets('Jahresansicht zeigt den Chip nicht, Monat wieder', (
+      tester,
+    ) async {
+      await pumpGefiltert(tester, [einmalig('a', 24)], aufgabeId: 'a');
+
+      await tap(tester, find.text('Jahr'));
+      expect(chip, findsNothing);
+      expect(find.text('Tägliche'), findsOneWidget);
+
+      await tap(tester, find.text('Monat'));
+      expect(chip, findsOneWidget);
+    });
+
     testWidgets('Personenfilter und Täglich-Chip sind im Filterzustand weg', (
       tester,
     ) async {

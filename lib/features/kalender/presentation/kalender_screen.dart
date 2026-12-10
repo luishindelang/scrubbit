@@ -146,7 +146,8 @@ class _Kopf extends ConsumerWidget {
     final locale = Localizations.localeOf(context).toString();
     final jahr = z.ansicht == KalenderAnsicht.jahr;
     final theme = Theme.of(context);
-    final gefiltert = ref.watch(kalenderAufgabeProvider) != null;
+    // Die Jahreszahlen zählen alle Aufgaben, der Filter gilt nur im Monat.
+    final gefiltert = !jahr && ref.watch(kalenderAufgabeProvider) != null;
 
     return Wrap(
       spacing: AppSpacing.md,
