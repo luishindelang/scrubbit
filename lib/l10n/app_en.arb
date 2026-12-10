@@ -21,6 +21,9 @@
     "placeholders": {"n": {"type": "int"}}
   },
   "gutscheineTitle": "Vouchers",
+  "gutscheinEinloesenTitel": "Redeem voucher?",
+  "gutscheinEinloesenAbbrechen": "Cancel",
+  "gutscheinEinloesenKnopf": "Redeem",
   "nutzerTitle": "User settings",
   "nutzerAdd": "Add user",
   "nutzerRemove": "Remove user",

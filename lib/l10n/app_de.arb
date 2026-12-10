@@ -21,6 +21,9 @@
     "placeholders": {"n": {"type": "int"}}
   },
   "gutscheineTitle": "Gutscheine",
+  "gutscheinEinloesenTitel": "Gutschein einlösen?",
+  "gutscheinEinloesenAbbrechen": "Abbrechen",
+  "gutscheinEinloesenKnopf": "Einlösen",
   "nutzerTitle": "Nutzer-Einstellungen",
   "nutzerAdd": "Nutzer hinzufügen",
   "nutzerRemove": "Nutzer entfernen",
