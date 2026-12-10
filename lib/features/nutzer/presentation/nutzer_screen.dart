@@ -1,6 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import 'package:go_router/go_router.dart';
+
+import '../../../app/router/routes.dart';
 import '../../../core/einstellungen/einstellungen_provider.dart';
 import '../../../core/l10n/l10n.dart';
 import '../../../core/modus/modus_provider.dart';
@@ -21,6 +24,12 @@ class NutzerScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = context.l10n;
+    if (ref.watch(modusProvider) != Modus.eltern) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (context.mounted) context.goNamed(AppRoute.uebersicht.name);
+      });
+      return const Scaffold();
+    }
     return Scaffold(
       appBar: AppBar(
         title: Text(l10n.nutzerTitle),
@@ -79,8 +88,7 @@ class NutzerScreen extends ConsumerWidget {
             child: Text(l10n.nutzerAdd),
           ),
           ?pinAendern,
-          if (ref.watch(modusProvider) == Modus.eltern &&
-              einstellungen != null) ...[
+          if (einstellungen != null) ...[
             const SizedBox(height: AppSpacing.lg),
             Text(
               l10n.nutzerVerpasstTitel,

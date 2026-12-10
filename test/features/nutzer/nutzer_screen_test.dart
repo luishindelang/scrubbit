@@ -288,13 +288,29 @@ void main() {
     );
   });
 
-  testWidgets('Kinder-Modus zeigt den Abschnitt Verpasste Aufgaben nicht', (
+  testWidgets('Kinder-Modus leitet die Nutzer-Seite auf die Übersicht um', (
     tester,
   ) async {
     await pumpScreen(tester, FakeMembersRepository(), kind: true);
 
-    expect(find.text('Verpasste Aufgaben'), findsNothing);
+    expect(find.text('Übersicht'), findsWidgets);
+    expect(find.byTooltip('Farbe 4'), findsNothing);
     expect(find.byType(SwitchListTile), findsNothing);
+  });
+
+  testWidgets('Sperren auf der Nutzer-Seite leitet auf die Übersicht um', (
+    tester,
+  ) async {
+    await pumpScreen(tester, FakeMembersRepository());
+    expect(find.byTooltip('Farbe 4'), findsWidgets);
+
+    await ProviderScope.containerOf(
+      tester.element(find.byType(Scaffold).first),
+    ).read(modusProvider.notifier).sperren();
+    await tester.pumpAndSettle();
+
+    expect(find.byTooltip('Farbe 4'), findsNothing);
+    expect(find.text('Übersicht'), findsWidgets);
   });
 
   testWidgets('Speicherfehler zeigt eine SnackBar mit der Meldung', (
