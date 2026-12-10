@@ -63,10 +63,14 @@ class KalenderNotifier extends Notifier<KalenderZustand> {
 
   void blaettern(int schritte) {
     final m = state.monat;
+    final neu = state.ansicht == KalenderAnsicht.jahr
+        ? DateTime(m.year + schritte, m.month)
+        : DateTime(m.year, m.month + schritte);
+    final heute = _heute;
+    // Der gewählte Tag muss im gezeigten Monat liegen, sonst findet die Liste ihn nicht.
     state = state.kopie(
-      monat: state.ansicht == KalenderAnsicht.jahr
-          ? DateTime(m.year + schritte, m.month)
-          : DateTime(m.year, m.month + schritte),
+      monat: neu,
+      tag: heute.year == neu.year && heute.month == neu.month ? heute : neu,
     );
   }
 

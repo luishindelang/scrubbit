@@ -96,6 +96,15 @@ void main() {
     expect(c.read(kalenderProvider).monat, DateTime(2025, 1));
   });
 
+  test('blättern wählt den 1. des neuen Monats, im Heute-Monat heute', () {
+    final c = baue();
+
+    notifier(c).blaettern(1);
+    expect(c.read(kalenderProvider).tag, DateTime(2025, 8));
+    notifier(c).blaettern(-1);
+    expect(c.read(kalenderProvider).tag, juli(23));
+  });
+
   test('blättern im Jahr geht um ein Jahr', () {
     final c = baue();
     notifier(c).ansichtWaehlen(KalenderAnsicht.jahr);

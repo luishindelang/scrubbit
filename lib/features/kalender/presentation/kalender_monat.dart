@@ -15,6 +15,8 @@ import 'kalender_pille.dart';
 const _maxPillen = 3;
 const _maxPunkte = 4;
 const _auswahlRand = 2.5;
+// 4 Punkte à 6 mit Lücke 2 (V2HandyKalender) passen in eine Handy-Zelle in eine Reihe.
+const _punkt = 6.0;
 
 String _schluessel(DateTime tag) => DateFormat('yyyy-MM-dd').format(tag);
 
@@ -187,8 +189,8 @@ class _Tag extends StatelessWidget {
                 if (handy)
                   Wrap(
                     alignment: WrapAlignment.center,
-                    spacing: AppSpacing.xs,
-                    runSpacing: AppSpacing.xs,
+                    spacing: AppSpacing.xs / 2,
+                    runSpacing: AppSpacing.xs / 2,
                     children: [
                       for (final (i, e) in eintraege.take(_maxPunkte).indexed)
                         DecoratedBox(
@@ -207,9 +209,7 @@ class _Tag extends StatelessWidget {
                                       ) ??
                                       scheme.outlineVariant,
                           ),
-                          child: const SizedBox.square(
-                            dimension: AppSpacing.sm,
-                          ),
+                          child: const SizedBox.square(dimension: _punkt),
                         ),
                     ],
                   )

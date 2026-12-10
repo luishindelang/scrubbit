@@ -325,6 +325,12 @@ void main() {
             k.value.endsWith('-2025-07-24');
       });
       expect(punkte, findsNWidgets(4));
+      // Eine Reihe: ein Umbruch würde den vierten Punkt abschneiden.
+      final oben = {
+        for (final e in punkte.evaluate())
+          tester.getTopLeft(find.byElementPredicate((x) => x == e)).dy,
+      };
+      expect(oben, hasLength(1));
       expect(pille('a', 24), findsNothing);
       expect(punkt('a', 24), findsOneWidget);
 
