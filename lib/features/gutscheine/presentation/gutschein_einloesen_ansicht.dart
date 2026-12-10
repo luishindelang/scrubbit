@@ -5,7 +5,7 @@ import '../../../core/nutzer/member.dart';
 import '../../../core/theme/theme.dart';
 import '../../../core/widgets/person_avatar.dart';
 
-/// Inhalt des Einlöse-Dialogs: Gutschein-Karte, Guthaben vorher → nachher, Knöpfe.
+/// Inhalt des Einlöse-Dialogs, ohne Provider.
 class GutscheinEinloesenAnsicht extends StatelessWidget {
   const GutscheinEinloesenAnsicht({
     super.key,
@@ -121,7 +121,7 @@ class GutscheinEinloesenAnsicht extends StatelessWidget {
                 child: FilledButton.tonalIcon(
                   onPressed: reicht && !laeuft ? onEinloesen : null,
                   icon: const Icon(Icons.confirmation_number_rounded),
-                  label: Text(context.l10n.gutscheinEinloesenKnopf),
+                  label: Text(context.l10n.gutscheinEinloesen),
                 ),
               ),
             ],
