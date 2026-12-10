@@ -264,6 +264,14 @@
   "aufgabeBis": "Bis",
   "aufgabeKeineUhrzeit": "Keine",
   "aufgabeUhrzeitFehler": "„Bis“ muss nach „Von“ liegen.",
+  "aufgabeFehltHinweis": "Es fehlt: {felder}",
+  "@aufgabeFehltHinweis": {
+    "placeholders": {
+      "felder": {
+        "type": "String"
+      }
+    }
+  },
   "aufgabePunkteFeld": "Punkte",
   "aufgabeWenigerPunkte": "weniger Punkte",
   "aufgabeMehrPunkte": "mehr Punkte",

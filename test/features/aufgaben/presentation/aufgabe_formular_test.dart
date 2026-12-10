@@ -10,6 +10,7 @@ import 'package:scrubbit/core/neuigkeiten/neuigkeiten_repository.dart';
 import 'package:scrubbit/core/nutzer/members_repository.dart';
 import 'package:scrubbit/core/widgets/bild_knopf.dart';
 import 'package:scrubbit/features/aufgaben/presentation/aufgabe_formular.dart';
+import 'package:scrubbit/features/aufgaben/presentation/aufgabe_zusammenfassung.dart';
 
 import '../../../core/aufgaben/fake_aufgaben_repository.dart';
 import '../../../core/household/fake_household_repository.dart';
@@ -552,6 +553,75 @@ void main() {
       await tippe(tester, speichern);
 
       expect(repository.angelegt.single.nutzer, ['u2']);
+    });
+  });
+
+  group('Pflichtfeld-Hinweis', () {
+    final fehlt = find.byKey(const ValueKey('aufgabe-fehlt'));
+    Future<void> tippeWeiter(WidgetTester tester) async {
+      await tester.ensureVisible(weiter);
+      await tester.pumpAndSettle();
+      await tester.tap(weiter, warnIfMissed: false);
+      await tester.pumpAndSettle();
+    }
+
+    bool hatFehler(WidgetTester tester, String k) =>
+        tester.widget<TextField>(key(k)).decoration!.errorText != null;
+
+    testWidgets('leerer Tipp auf Weiter nennt Emoji, Name und Wann', (
+      tester,
+    ) async {
+      await oeffne(tester, FakeAufgabenRepository());
+      await tippeWeiter(tester);
+
+      expect(find.text('Es fehlt: Emoji, Name, Wann'), findsOneWidget);
+      expect(find.byType(AufgabeZusammenfassung), findsNothing);
+    });
+
+    testWidgets('fehlt nur das Emoji, wird nur es genannt und umrahmt', (
+      tester,
+    ) async {
+      await oeffne(tester, FakeAufgabenRepository());
+      await schreibe(tester, 'aufgabe-name', 'Fegen');
+      await tippe(tester, key('pille-wann'));
+      await tippe(tester, wahl('Heute'));
+      await tippeWeiter(tester);
+
+      expect(find.text('Es fehlt: Emoji'), findsOneWidget);
+      expect(hatFehler(tester, 'aufgabe-emoji'), isTrue);
+      expect(hatFehler(tester, 'aufgabe-name'), isFalse);
+    });
+
+    testWidgets('fehlt nur Wann, wird nur Wann genannt', (tester) async {
+      await oeffne(tester, FakeAufgabenRepository());
+      await kopf(tester);
+      await tippeWeiter(tester);
+
+      expect(find.text('Es fehlt: Wann'), findsOneWidget);
+    });
+
+    testWidgets('vor dem ersten Tipp ist kein Hinweis sichtbar', (
+      tester,
+    ) async {
+      await oeffne(tester, FakeAufgabenRepository());
+
+      expect(fehlt, findsNothing);
+    });
+
+    testWidgets('Hinweis wird beim Ausfüllen kürzer', (tester) async {
+      await oeffne(tester, FakeAufgabenRepository());
+      await tippeWeiter(tester);
+      await schreibe(tester, 'aufgabe-emoji', '🧹');
+
+      expect(find.text('Es fehlt: Name, Wann'), findsOneWidget);
+    });
+
+    testWidgets('vollständig: Weiter aktiv und kein Hinweis', (tester) async {
+      await oeffne(tester, FakeAufgabenRepository());
+      await heuteAusfuellen(tester);
+
+      expect(aktiv(tester), isTrue);
+      expect(fehlt, findsNothing);
     });
   });
 }
