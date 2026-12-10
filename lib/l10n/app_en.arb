@@ -21,6 +21,8 @@
     "placeholders": {"n": {"type": "int"}}
   },
   "gutscheineTitle": "Vouchers",
+  "gutscheinEinloesenTitel": "Redeem voucher?",
+  "gutscheinEinloesenAbbrechen": "Cancel",
   "gutscheineWerLoestEin": "Who redeems?",
   "gutscheineVerlauf": "History",
   "gutscheineNochNichts": "Nothing redeemed yet",
@@ -31,6 +33,7 @@
   "gutscheinGeloescht": "Deleted voucher",
   "gutscheinFehlen": "{n} short",
   "@gutscheinFehlen": { "placeholders": { "n": { "type": "int" } } },
+  "gutscheinZuWenig": "Not enough points",
   "nutzerTitle": "User settings",
   "nutzerAdd": "Add user",
   "nutzerRemove": "Remove user",
