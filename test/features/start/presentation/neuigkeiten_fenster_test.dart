@@ -108,4 +108,14 @@ void main() {
 
     expect(find.text('Noch keine Neuigkeiten'), findsOneWidget);
   });
+
+  testWidgets('Jetzt wichtig steht in der Schrift der gelben Karte', (
+    tester,
+  ) async {
+    await oeffne(tester, liste);
+
+    final farben = Theme.of(tester.element(find.text('Tanken'))).colorScheme;
+    final art = tester.widget<Text>(find.text('Jetzt wichtig'));
+    expect(art.style?.color, farben.onTertiaryContainer);
+  });
 }
