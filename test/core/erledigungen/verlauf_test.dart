@@ -153,6 +153,37 @@ void main() {
       expect(e.zeit.isAtSameMomentAs(DateTime.utc(2025, 7, 23, 8, 30)), isTrue);
     });
 
+    test('vonErledigung liest id und regulaer aus tasks.punkte', () {
+      final e = VerlaufEintrag.vonErledigung(
+        zeile(aufgabe: {...tasks(), 'punkte': 5})..['id'] = 'c1',
+      );
+      expect(e.id, 'c1');
+      expect(e.regulaer, 5);
+    });
+
+    test('vonErledigung ohne tasks: regulaer ist null', () {
+      final e = VerlaufEintrag.vonErledigung(
+        zeile(aufgabe: null)
+          ..['aufgabe_id'] = null
+          ..['id'] = 'c1',
+      );
+      expect(e.id, 'c1');
+      expect(e.regulaer, isNull);
+    });
+
+    test('vonAbzug liest id und regulaer', () {
+      final e = VerlaufEintrag.vonAbzug({
+        'id': 'p1',
+        'aufgabe_id': 't1',
+        'user_id': 'u2',
+        'punkte': 3,
+        'am': '2025-07-24T10:00:00+00:00',
+        'tasks': {...tasks(), 'punkte': 4},
+      });
+      expect(e.id, 'p1');
+      expect(e.regulaer, 4);
+    });
+
     test('vonErledigung ohne tasks: Aufgabe gilt als gelöscht', () {
       final e = VerlaufEintrag.vonErledigung(
         zeile(aufgabe: null)..['aufgabe_id'] = null,

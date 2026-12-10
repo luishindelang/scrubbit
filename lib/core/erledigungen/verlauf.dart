@@ -11,6 +11,8 @@ class VerlaufEintrag {
     required this.personen,
     required this.punkte,
     required this.zeit,
+    this.id,
+    this.regulaer,
     this.aufgabeId,
     this.titel,
     this.emoji,
@@ -50,6 +52,8 @@ class VerlaufEintrag {
       personen: personen,
       punkte: json['punkte'] as int,
       zeit: DateTime.parse(zeit),
+      id: json['id'] as String?,
+      regulaer: tasks?['punkte'] as int?,
       aufgabeId: json['aufgabe_id'] as String?,
       titel: tasks?['titel'] as String?,
       emoji: tasks?['emoji'] as String?,
@@ -68,6 +72,10 @@ class VerlaufEintrag {
   final List<String> personen;
   final int punkte;
   final DateTime zeit;
+  final String? id;
+
+  /// Punkte der Aufgabe ohne Abzug oder Änderung.
+  final int? regulaer;
   final String? aufgabeId;
   final String? titel;
   final String? emoji;

@@ -34,6 +34,45 @@ class FakeErledigungenRepository implements ErledigungenRepository {
   /// Haushalts-ids der `liste`-Aufrufe.
   final listed = <String>[];
 
+  /// Aufrufe von `verlaufAendern`.
+  final geaendert =
+      <
+        ({
+          String id,
+          List<String> wer,
+          DateTime erledigtAm,
+          int punkte,
+          String? notiz,
+        })
+      >[];
+
+  /// ids der `verlaufLoeschen`-Aufrufe.
+  final geloescht = <String>[];
+
+  @override
+  Future<void> verlaufAendern(
+    String id, {
+    required List<String> wer,
+    required DateTime erledigtAm,
+    required int punkte,
+    String? notiz,
+  }) async {
+    if (error case final e?) throw e;
+    geaendert.add((
+      id: id,
+      wer: wer,
+      erledigtAm: erledigtAm,
+      punkte: punkte,
+      notiz: notiz,
+    ));
+  }
+
+  @override
+  Future<void> verlaufLoeschen(String id) async {
+    if (error case final e?) throw e;
+    geloescht.add(id);
+  }
+
   @override
   Future<void> abhaken(Erledigung erledigung) async {
     if (error case final e?) throw e;

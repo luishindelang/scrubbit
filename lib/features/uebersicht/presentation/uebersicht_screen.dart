@@ -11,6 +11,7 @@ import '../../../core/modus/modus_provider.dart';
 import '../../../core/theme/theme.dart';
 import '../../../core/widgets/segment_schalter.dart';
 import 'punkte_grafik.dart';
+import 'verlauf_eintrag.dart';
 import 'verlauf_liste.dart';
 import 'wiederkehrend_liste.dart';
 
@@ -39,6 +40,7 @@ class _UebersichtScreenState extends ConsumerState<UebersichtScreen> {
   var _liste = _Handyliste.verlauf;
 
   Widget _verlauf(BuildContext context) => VerlaufListe(
+    onEintrag: (e) => showVerlaufEintrag(context, e),
     onZurueckholen: (e) => widget.zurueckholen?.call(context, e),
   );
 

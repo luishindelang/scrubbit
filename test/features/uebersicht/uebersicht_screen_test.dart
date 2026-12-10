@@ -153,6 +153,34 @@ void main() {
     });
   });
 
+  group('Verlauf-Eintrag', () {
+    final gegossen = [
+      VerlaufEintrag(
+        art: VerlaufArt.erledigung,
+        id: 'c1',
+        personen: const ['u1'],
+        punkte: 3,
+        zeit: DateTime(2026, 7, 20, 15, 20),
+        aufgabeId: 't9',
+        titel: 'Gießen',
+        emoji: '🌱',
+      ),
+    ];
+
+    for (final (name, size) in [('Tablet', tablet), ('Handy', handy)]) {
+      testWidgets('$name: Tipp auf einen Eintrag öffnet das Fenster', (
+        tester,
+      ) async {
+        await pump(tester, size: size, liste: const [], verlauf: gegossen);
+        expect(find.textContaining('Erledigt:'), findsNothing);
+
+        await tap(tester, find.text('Gießen'));
+
+        expect(find.text('Erledigt: Mo, 20.07. um 15:20'), findsOneWidget);
+      });
+    }
+  });
+
   group('Wiederkehrend', () {
     testWidgets('zeigt nur wiederkehrende, nicht gelöschte Aufgaben', (
       tester,
