@@ -2,6 +2,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:scrubbit/core/aufgaben/aufgabe.dart';
 import 'package:scrubbit/core/aufgaben/aufgaben_repository.dart';
 
+import 'fake_aufgaben_repository.dart';
+
 void main() {
   Aufgabe a(String id, String titel) => Aufgabe(
     id: id,
@@ -96,5 +98,27 @@ void main() {
 
   test('ausZeilen ohne Zeilen gibt eine leere Liste', () {
     expect(AufgabenRepository.ausZeilen(const []), isEmpty);
+  });
+
+  // Supabase ist in Tests tabu; geprüft wird der Vertrag am Fake, den die
+  // Features nutzen (select eq id, maybeSingle, auch gelöschte).
+  test('nachId liefert auch gelöschte Aufgaben', () async {
+    final weg = Aufgabe(
+      id: 't2',
+      householdId: 'a',
+      emoji: '🧹',
+      titel: 'Weg',
+      art: Art.einmalig,
+      geloescht: true,
+    );
+    final repo = FakeAufgabenRepository(aufgaben: [a('t1', 'Fegen'), weg]);
+
+    expect((await repo.nachId('t2'))?.titel, 'Weg');
+  });
+
+  test('nachId mit unbekannter id liefert null', () async {
+    final repo = FakeAufgabenRepository(aufgaben: [a('t1', 'Fegen')]);
+
+    expect(await repo.nachId('nix'), isNull);
   });
 }
