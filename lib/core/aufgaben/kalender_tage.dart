@@ -6,14 +6,14 @@ import 'aufgabe.dart';
 import 'termin.dart';
 import 'verschiebung.dart';
 
-typedef TagesEintrag = ({Aufgabe aufgabe, Termin termin});
+typedef TagesEintrag = ({Aufgabe aufgabe, Termin termin, bool erledigt});
 
 bool istTaeglich(Aufgabe a) =>
     a.art == Art.wiederkehrend &&
     a.rhythmusAnzahl == 1 &&
     a.rhythmusEinheit == RhythmusEinheit.tage;
 
-/// Aufgaben je Tag in [von, bis] samt Vergangenheit; Erledigtes fehlt, Verschobenes steht am Zieltag.
+/// Aufgaben je Tag in [von, bis] samt Vergangenheit; Erledigtes fehlt (mit [mitErledigten]: markiert), Verschobenes steht am Zieltag.
 Map<DateTime, List<TagesEintrag>> vorkommenProTag(
   List<Aufgabe> aufgaben, {
   required DateTime von,
@@ -21,6 +21,7 @@ Map<DateTime, List<TagesEintrag>> vorkommenProTag(
   required DateTime heute,
   List<Verschiebung> verschiebungen = const [],
   List<Erledigung> erledigungen = const [],
+  bool mitErledigten = false,
 }) {
   final erster = DateUtils.dateOnly(von);
   final letzter = DateUtils.dateOnly(bis);
@@ -52,7 +53,7 @@ Map<DateTime, List<TagesEintrag>> vorkommenProTag(
         .firstOrNull
         ?.auf;
 
-    void eintragen(DateTime tag, DateTime ursprung) {
+    void eintragen(DateTime tag, DateTime ursprung, {bool erledigt = false}) {
       final t = DateUtils.dateOnly(tag);
       if (t.isBefore(erster) || t.isAfter(letzter)) return;
       ergebnis.putIfAbsent(t, () => []).add((
@@ -63,6 +64,7 @@ Map<DateTime, List<TagesEintrag>> vorkommenProTag(
           von: DateUtils.dateOnly(ursprung),
           verknuepfung: aufgabe.verknuepfung,
         ),
+        erledigt: erledigt,
       ));
     }
 
@@ -79,30 +81,31 @@ Map<DateTime, List<TagesEintrag>> vorkommenProTag(
               x.geplant != null &&
               DateUtils.dateOnly(x.geplant!.start) == e.tag,
         );
-        if (!erledigtTag) eintragen(e.tag, e.von);
+        if (!erledigtTag || mitErledigten) {
+          eintragen(e.tag, e.von, erledigt: erledigtTag);
+        }
       }
       continue;
     }
 
-    final eintraege =
-        [
-              for (final t in aufgabe.tage)
-                (
-                  range: switch (ziel(t.start)) {
-                    final auf? => DateTimeRange(start: auf, end: auf),
-                    null => t,
-                  },
-                  von: t.start,
-                ),
-            ]
-            .where(
-              (e) => !erledigt(
-                e.range,
-                eigeneErledigungen,
-                aufgabe.verknuepfung == Verknuepfung.und,
-              ),
-            )
-            .toList();
+    final alle = [
+      for (final t in aufgabe.tage)
+        (
+          range: switch (ziel(t.start)) {
+            final auf? => DateTimeRange(start: auf, end: auf),
+            null => t,
+          },
+          von: t.start,
+        ),
+    ];
+    bool istErledigt(DateTimeRange r) => erledigt(
+      r,
+      eigeneErledigungen,
+      aufgabe.verknuepfung == Verknuepfung.und,
+    );
+    final eintraege = mitErledigten
+        ? alle
+        : alle.where((e) => !istErledigt(e.range)).toList();
 
     final ganz = switch ((aufgabe.wann, eintraege)) {
       (Wann.woche, [final e]) => ganzeWoche(e.range),
@@ -111,7 +114,7 @@ Map<DateTime, List<TagesEintrag>> vorkommenProTag(
     };
     for (final e in eintraege) {
       if (ganz) {
-        eintragen(e.range.end, e.von);
+        eintragen(e.range.end, e.von, erledigt: istErledigt(e.range));
         continue;
       }
       final ende = DateUtils.dateOnly(e.range.end);
@@ -120,7 +123,7 @@ Map<DateTime, List<TagesEintrag>> vorkommenProTag(
         !tag.isAfter(ende) && !tag.isAfter(letzter);
         tag = DateUtils.addDaysToDate(tag, 1)
       ) {
-        eintragen(tag, e.von);
+        eintragen(tag, e.von, erledigt: istErledigt(e.range));
       }
     }
   }

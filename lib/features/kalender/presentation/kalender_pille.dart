@@ -1,8 +1,12 @@
 import 'package:flutter/material.dart';
 
 import '../../../core/aufgaben/kalender_tage.dart';
+import '../../../core/l10n/l10n.dart';
 import '../../../core/theme/theme.dart';
 import '../../../core/widgets/wichtig_zeichen.dart';
+
+/// Deckkraft für Erledigtes und Tage ohne Treffer im Aufgabenfilter.
+const kalenderGedimmt = 0.5;
 
 /// Eine Aufgabe als Pille im Tag; [farbe] ist die Nutzerfarbe bei genau einer Person.
 class KalenderPille extends StatelessWidget {
@@ -25,7 +29,17 @@ class KalenderPille extends StatelessWidget {
         ? onDataColor(farbe!)
         : scheme.onSurface;
 
-    return SizedBox(
+    final text = Text(
+      '${a.emoji} ${a.titel}',
+      maxLines: 1,
+      overflow: TextOverflow.ellipsis,
+      style: theme.textTheme.labelSmall?.copyWith(
+        color: schrift,
+        decoration: eintrag.erledigt ? TextDecoration.lineThrough : null,
+      ),
+    );
+
+    final pille = SizedBox(
       height: 22,
       child: Stack(
         clipBehavior: Clip.none,
@@ -43,12 +57,19 @@ class KalenderPille extends StatelessWidget {
               ),
               child: Align(
                 alignment: Alignment.centerLeft,
-                child: Text(
-                  '${a.emoji} ${a.titel}',
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: theme.textTheme.labelSmall?.copyWith(color: schrift),
-                ),
+                child: eintrag.erledigt
+                    ? Row(
+                        spacing: AppSpacing.xs,
+                        children: [
+                          Icon(
+                            Icons.check_rounded,
+                            size: AppSpacing.md,
+                            color: schrift,
+                          ),
+                          Flexible(child: text),
+                        ],
+                      )
+                    : text,
               ),
             ),
           ),
@@ -67,6 +88,15 @@ class KalenderPille extends StatelessWidget {
         ],
       ),
     );
+    return eintrag.erledigt
+        ? Opacity(
+            opacity: kalenderGedimmt,
+            child: Semantics(
+              label: context.l10n.kalenderErledigt,
+              child: pille,
+            ),
+          )
+        : pille;
   }
 }
 

@@ -7,6 +7,8 @@ import 'package:scrubbit/core/aufgaben/aufgaben_repository.dart';
 import 'package:scrubbit/core/aufgaben/termin.dart';
 import 'package:scrubbit/core/aufgaben/verschiebungen_repository.dart';
 import 'package:scrubbit/core/datum/datums_auswahl.dart';
+import 'package:go_router/go_router.dart';
+import 'package:scrubbit/core/erledigungen/erledigung.dart';
 import 'package:scrubbit/core/erledigungen/erledigungen_repository.dart';
 import 'package:scrubbit/core/household/household_providers.dart';
 import 'package:scrubbit/core/l10n/l10n.dart';
@@ -17,6 +19,8 @@ import 'package:scrubbit/core/widgets/aufgaben_karte.dart';
 import 'package:scrubbit/core/widgets/segment_schalter.dart';
 import 'package:scrubbit/core/widgets/wichtig_zeichen.dart';
 import 'package:scrubbit/features/kalender/application/kalender_provider.dart';
+import 'package:scrubbit/features/kalender/presentation/kalender_aufgabe_chip.dart';
+import 'package:scrubbit/features/kalender/presentation/kalender_filter.dart';
 import 'package:scrubbit/features/kalender/presentation/kalender_jahr.dart';
 import 'package:scrubbit/features/kalender/presentation/kalender_screen.dart';
 
@@ -339,4 +343,206 @@ void main() {
       expect(karte, greaterThanOrEqualTo(tester.getBottomLeft(tagKey(31)).dy));
     },
   );
+
+  group('Aufgabenfilter', () {
+    Finder grau(int tag) =>
+        find.byKey(ValueKey('tag-grau-2025-07-${'$tag'.padLeft(2, '0')}'));
+    final chip = find.byType(KalenderAufgabeChip);
+
+    // Echter GoRouter wie in der App: Kalender liest ?aufgabe= aus der Route.
+    Future<GoRouter> pumpGefiltert(
+      WidgetTester tester,
+      List<Aufgabe> aufgaben, {
+      String? aufgabeId,
+      List<Erledigung> erledigt = const [],
+      Future<void> Function(BuildContext, Aufgabe, Termin)? oeffnen,
+    }) async {
+      tester.view.physicalSize = tablet;
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      final router = GoRouter(
+        initialLocation: aufgabeId == null
+            ? AppRoute.kalender.path
+            : '${AppRoute.kalender.path}?aufgabe=$aufgabeId',
+        routes: [
+          GoRoute(
+            path: AppRoute.kalender.path,
+            name: AppRoute.kalender.name,
+            builder: (context, state) => KalenderScreen(
+              aufgabeId: state.uri.queryParameters['aufgabe'],
+              aufgabeOeffnen: oeffnen,
+            ),
+          ),
+        ],
+      );
+      addTearDown(router.dispose);
+      await tester.pumpWidget(
+        ProviderScope(
+          overrides: [
+            preferencesProvider.overrideWithValue(await buildTestPrefs()),
+            currentHouseholdProvider.overrideWithValue(const AsyncData(anna)),
+            aufgabenRepositoryProvider.overrideWithValue(
+              FakeAufgabenRepository(aufgaben: aufgaben),
+            ),
+            verschiebungenRepositoryProvider.overrideWithValue(
+              FakeVerschiebungenRepository(),
+            ),
+            erledigungenRepositoryProvider.overrideWithValue(
+              FakeErledigungenRepository(vorhanden: erledigt),
+            ),
+            membersRepositoryProvider.overrideWithValue(
+              FakeMembersRepository(),
+            ),
+            uhrProvider.overrideWithValue(() => DateTime(2025, 7, 23, 10)),
+          ],
+          child: MaterialApp.router(
+            routerConfig: router,
+            localizationsDelegates: AppLocalizations.localizationsDelegates,
+            supportedLocales: AppLocalizations.supportedLocales,
+            locale: const Locale('de'),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      return router;
+    }
+
+    Future<void> loeschen(WidgetTester tester) => tap(
+      tester,
+      find.descendant(of: chip, matching: find.byIcon(Icons.clear)),
+    );
+
+    testWidgets('Screen mit aufgabeId zeigt Chip mit Titel', (tester) async {
+      await pumpGefiltert(tester, [
+        einmalig('a', 24),
+        einmalig('b', 25),
+      ], aufgabeId: 'a');
+
+      expect(chip, findsOneWidget);
+      expect(
+        find.descendant(of: chip, matching: find.textContaining('Titel a')),
+        findsOneWidget,
+      );
+    });
+
+    testWidgets(
+      'Tag ohne Vorkommen hat tag-grau-Key, Tag mit Vorkommen nicht',
+      (tester) async {
+        await pumpGefiltert(tester, [
+          einmalig('a', 24),
+          einmalig('b', 25),
+        ], aufgabeId: 'a');
+
+        expect(grau(25), findsOneWidget);
+        expect(grau(24), findsNothing);
+        expect(tagKey(24), findsOneWidget);
+        expect(tagKey(25), findsOneWidget);
+      },
+    );
+
+    testWidgets('Chip-Kreuz entfernt den Chip, alle Aufgaben sind wieder da', (
+      tester,
+    ) async {
+      await pumpGefiltert(tester, [
+        einmalig('a', 24),
+        einmalig('b', 25),
+      ], aufgabeId: 'a');
+      expect(pille('b', 25), findsNothing);
+
+      await loeschen(tester);
+
+      expect(chip, findsNothing);
+      expect(pille('a', 24), findsOneWidget);
+      expect(pille('b', 25), findsOneWidget);
+      expect(grau(25), findsNothing);
+    });
+
+    testWidgets('nach dem Kreuz und Rebuild bleibt der Filter aus', (
+      tester,
+    ) async {
+      final router = await pumpGefiltert(tester, [
+        einmalig('a', 24),
+        einmalig('b', 25),
+      ], aufgabeId: 'a');
+
+      await loeschen(tester);
+      expect(router.routeInformationProvider.value.uri.query, isEmpty);
+      // Router steht ohne ?aufgabe; der neu gebaute Screen darf nichts setzen.
+      router.refresh();
+      await tester.pumpAndSettle();
+
+      expect(chip, findsNothing);
+      expect(pille('b', 25), findsOneWidget);
+    });
+
+    testWidgets('Blättern zum nächsten Monat lässt den Chip stehen', (
+      tester,
+    ) async {
+      await pumpGefiltert(tester, [einmalig('a', 24)], aufgabeId: 'a');
+
+      await tap(tester, find.byTooltip('Nächster Monat'));
+
+      expect(find.text('August 2025'), findsOneWidget);
+      expect(chip, findsOneWidget);
+    });
+
+    testWidgets('Jahresansicht zeigt den Chip nicht, Monat wieder', (
+      tester,
+    ) async {
+      await pumpGefiltert(tester, [einmalig('a', 24)], aufgabeId: 'a');
+
+      await tap(tester, find.text('Jahr'));
+      expect(chip, findsNothing);
+      expect(find.text('Tägliche'), findsOneWidget);
+
+      await tap(tester, find.text('Monat'));
+      expect(chip, findsOneWidget);
+    });
+
+    testWidgets('Personenfilter und Täglich-Chip sind im Filterzustand weg', (
+      tester,
+    ) async {
+      await pumpGefiltert(tester, [einmalig('a', 24)], aufgabeId: 'a');
+
+      expect(find.byType(KalenderFilter), findsNothing);
+      expect(find.text('Tägliche'), findsNothing);
+    });
+
+    testWidgets('ohne Filter sind Personenfilter und Täglich-Chip da', (
+      tester,
+    ) async {
+      await pumpGefiltert(tester, [einmalig('a', 24)]);
+
+      expect(find.byType(KalenderFilter), findsOneWidget);
+      expect(find.text('Tägliche'), findsOneWidget);
+    });
+
+    testWidgets('erledigter Eintrag in der Tagesliste ist nicht antippbar', (
+      tester,
+    ) async {
+      final geoeffnet = <Aufgabe>[];
+      await pumpGefiltert(
+        tester,
+        [einmalig('a', 24)],
+        aufgabeId: 'a',
+        erledigt: [
+          Erledigung(
+            householdId: 'a',
+            aufgabeId: 'a',
+            wer: const ['u1'],
+            erledigtAm: DateTime.utc(2025, 7, 23, 8),
+            punkte: 1,
+            geplant: DateTimeRange(start: juli(24), end: juli(24)),
+          ),
+        ],
+        oeffnen: (_, a, _) async => geoeffnet.add(a),
+      );
+
+      await tap(tester, tagKey(24));
+      expect(find.byType(AufgabenKarte), findsOneWidget);
+      await tap(tester, find.byType(AufgabenKarte));
+
+      expect(geoeffnet, isEmpty);
+    });
+  });
 }

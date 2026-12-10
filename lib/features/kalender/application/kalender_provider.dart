@@ -17,6 +17,7 @@ class KalenderZustand {
     required this.tag,
     this.nutzerId,
     this.taeglich = true,
+    this.aufgabeId,
   });
 
   final KalenderAnsicht ansicht;
@@ -29,6 +30,9 @@ class KalenderZustand {
   final String? nutzerId;
   final bool taeglich;
 
+  /// Gesetzt = Kalender zeigt nur diese Aufgabe.
+  final String? aufgabeId;
+
   KalenderZustand kopie({
     KalenderAnsicht? ansicht,
     DateTime? monat,
@@ -40,6 +44,7 @@ class KalenderZustand {
     tag: tag ?? this.tag,
     nutzerId: nutzerId,
     taeglich: taeglich ?? this.taeglich,
+    aufgabeId: aufgabeId,
   );
 }
 
@@ -101,10 +106,28 @@ class KalenderNotifier extends Notifier<KalenderZustand> {
     tag: state.tag,
     nutzerId: nutzerId,
     taeglich: state.taeglich,
+    aufgabeId: state.aufgabeId,
+  );
+
+  // Von Hand statt kopie(): null muss setzbar sein.
+  void aufgabeWaehlen(String? aufgabeId) => state = KalenderZustand(
+    ansicht: state.ansicht,
+    monat: state.monat,
+    tag: state.tag,
+    nutzerId: state.nutzerId,
+    taeglich: state.taeglich,
+    aufgabeId: aufgabeId,
   );
 
   void taeglichUmschalten() => state = state.kopie(taeglich: !state.taeglich);
 }
+
+/// Die Aufgabe des Filters; null ohne Filter oder wenn es sie nicht (mehr) gibt.
+final kalenderAufgabeProvider = Provider.autoDispose<Aufgabe?>((ref) {
+  final id = ref.watch(kalenderProvider.select((z) => z.aufgabeId));
+  final aufgaben = ref.watch(aufgabenProvider).value ?? const [];
+  return aufgaben.where((a) => a.id == id).firstOrNull;
+});
 
 /// Aufgaben, die der Nutzer-Filter und „Tägliche“ stehen lassen; ohne Nutzer bleiben sichtbar.
 List<Aufgabe> kalenderAufgaben(KalenderZustand z, List<Aufgabe> aufgaben) => [
@@ -127,12 +150,14 @@ final kalenderTageProvider =
       final erledigungen = ref.watch(erledigungenProvider).value ?? const [];
       final ersterTag = DateTime(z.monat.year, z.monat.month);
       final letzterTag = DateTime(z.monat.year, z.monat.month + 1, 0);
+      final eine = ref.watch(kalenderAufgabeProvider);
       return vorkommenProTag(
-        kalenderAufgaben(z, aufgaben),
+        eine != null ? [eine] : kalenderAufgaben(z, aufgaben),
         von: DateUtils.addDaysToDate(ersterTag, 1 - ersterTag.weekday),
         bis: DateUtils.addDaysToDate(letzterTag, 7 - letzterTag.weekday),
         heute: heute,
         verschiebungen: verschiebungen,
         erledigungen: erledigungen,
+        mitErledigten: eine != null,
       );
     });

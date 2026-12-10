@@ -3,6 +3,8 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:scrubbit/app/router/app_router.dart';
+import 'package:scrubbit/app/router/routes.dart';
 import 'package:scrubbit/core/aufgaben/aufgabe.dart';
 import 'package:scrubbit/core/aufgaben/aufgaben_repository.dart';
 import 'package:scrubbit/core/aufgaben/termin.dart';
@@ -471,6 +473,39 @@ void main() {
 
       expect(find.text('Bearbeiten'), findsNothing);
       expect(find.text('Verschieben'), findsNothing);
+    });
+  });
+
+  group('Im Kalender zeigen', () {
+    final knopf = find.byTooltip('Im Kalender zeigen');
+
+    testWidgets('Eltern: Knopf Im Kalender zeigen ist da', (tester) async {
+      await oeffne(tester);
+
+      expect(im(knopf), findsOneWidget);
+      expect(im(find.byIcon(Icons.calendar_month_rounded)), findsOneWidget);
+    });
+
+    testWidgets('Kind: Knopf Im Kalender zeigen ist da', (tester) async {
+      await oeffne(tester, kind: true);
+
+      expect(im(knopf), findsOneWidget);
+    });
+
+    testWidgets('Knopf schließt die Ansicht und öffnet Kalender mit ?aufgabe', (
+      tester,
+    ) async {
+      await oeffne(tester);
+
+      await tippe(tester, im(knopf));
+
+      expect(ansicht, findsNothing);
+      final router = ProviderScope.containerOf(
+        tester.element(find.byType(Scaffold).first),
+      ).read(routerProvider);
+      final uri = router.routeInformationProvider.value.uri;
+      expect(uri.path, AppRoute.kalender.path);
+      expect(uri.queryParameters['aufgabe'], 't1');
     });
   });
 }

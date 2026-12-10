@@ -15,6 +15,7 @@ import 'kalender_pille.dart';
 const _maxPillen = 3;
 const _maxPunkte = 4;
 const _auswahlRand = 2.5;
+const _treffer = 1.0;
 // 4 Punkte à 6 mit Lücke 2 (V2HandyKalender) passen in eine Handy-Zelle in eine Reihe.
 const _punkt = 6.0;
 
@@ -41,9 +42,11 @@ class KalenderMonat extends ConsumerWidget {
             6) ~/
         7;
 
+    final gefiltert = ref.watch(kalenderAufgabeProvider) != null;
+
     Widget zelle(DateTime tag) {
       final eintraege = tage[tag] ?? const <TagesEintrag>[];
-      return _Tag(
+      final zelle = _Tag(
         key: ValueKey('tag-${_schluessel(tag)}'),
         tag: tag,
         imMonat: tag.month == z.monat.month,
@@ -53,8 +56,16 @@ class KalenderMonat extends ConsumerWidget {
         handy: handy,
         eintraege: eintraege,
         members: members,
+        treffer: gefiltert && eintraege.isNotEmpty,
         onTap: () => ref.read(kalenderProvider.notifier).tagWaehlen(tag),
       );
+      return gefiltert && eintraege.isEmpty
+          ? Opacity(
+              key: ValueKey('tag-grau-${_schluessel(tag)}'),
+              opacity: kalenderGedimmt,
+              child: zelle,
+            )
+          : zelle;
     }
 
     Widget woche(int w) => Row(
@@ -111,6 +122,7 @@ class _Tag extends StatelessWidget {
     required this.handy,
     required this.eintraege,
     required this.members,
+    required this.treffer,
     required this.onTap,
   });
 
@@ -122,6 +134,9 @@ class _Tag extends StatelessWidget {
   final bool handy;
   final List<TagesEintrag> eintraege;
   final List<Member> members;
+
+  /// Bei Aufgabenfilter: der Tag hat ein Vorkommen.
+  final bool treffer;
   final VoidCallback onTap;
 
   Color? _nutzerFarbe(Aufgabe a, Color Function(Member) farbe) {
@@ -134,6 +149,13 @@ class _Tag extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
+    Color punktFarbe(TagesEintrag e) => e.aufgabe.wichtig
+        ? scheme.tertiaryContainer
+        : _nutzerFarbe(
+                e.aufgabe,
+                (m) => parseHexColor(m.farbe) ?? scheme.primary,
+              ) ??
+              scheme.outlineVariant;
     final zahl = SizedBox.square(
       dimension: AppSpacing.xl,
       child: DecoratedBox(
@@ -166,6 +188,8 @@ class _Tag extends StatelessWidget {
         ),
         side: gewaehlt
             ? BorderSide(color: scheme.primary, width: _auswahlRand)
+            : treffer
+            ? BorderSide(color: scheme.primary, width: _treffer)
             : BorderSide.none,
       ),
       clipBehavior: Clip.antiAlias,
@@ -199,15 +223,10 @@ class _Tag extends StatelessWidget {
                           ),
                           decoration: BoxDecoration(
                             shape: BoxShape.circle,
-                            color: e.aufgabe.wichtig
-                                ? scheme.tertiaryContainer
-                                : _nutzerFarbe(
-                                        e.aufgabe,
-                                        (m) =>
-                                            parseHexColor(m.farbe) ??
-                                            scheme.primary,
-                                      ) ??
-                                      scheme.outlineVariant,
+                            color: e.erledigt ? null : punktFarbe(e),
+                            border: e.erledigt
+                                ? Border.all(color: punktFarbe(e))
+                                : null,
                           ),
                           child: const SizedBox.square(dimension: _punkt),
                         ),
