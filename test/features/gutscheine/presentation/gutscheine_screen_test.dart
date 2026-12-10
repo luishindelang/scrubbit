@@ -20,6 +20,7 @@ import '../../../test_app.dart';
 void main() {
   const tablet = Size(1440, 960);
   const handy = Size(390, 844);
+  const hochkant = Size(800, 1000);
 
   final einloesungen = [
     Einloesung(
@@ -137,5 +138,24 @@ void main() {
     final b = tester.getTopLeft(find.byType(GutscheinTicket).last);
     expect(b.dy, greaterThan(a.dy));
     expect(find.text('Bea · 3. Dez.'), findsOneWidget);
+  });
+
+  testWidgets(
+    'Tablet hochkant (800 px): 2 Tickets nebeneinander, Verlauf in Spalten',
+    (tester) async {
+      await pump(tester, size: hochkant);
+      final a = tester.getTopLeft(find.byType(GutscheinTicket).first);
+      final b = tester.getTopLeft(find.byType(GutscheinTicket).last);
+      expect(a.dy, b.dy);
+      expect(b.dx, greaterThan(a.dx));
+      expect(find.text('Noch nichts eingelöst'), findsOneWidget);
+      expect(find.text('Bea · 3. Dez.'), findsNothing);
+    },
+  );
+
+  testWidgets('Person ohne Einlösung zeigt 0 statt −0', (tester) async {
+    await pump(tester);
+    expect(find.text('−0'), findsNothing);
+    expect(find.text('0'), findsWidgets);
   });
 }
