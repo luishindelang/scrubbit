@@ -61,12 +61,8 @@ class _EinloesenState extends ConsumerState<_Einloesen> {
     final guthaben =
         ref.watch(punktestandProvider).value?[widget.person.userId] ?? 0;
     return Dialog(
-      backgroundColor: Theme.of(context).colorScheme.surfaceContainerLow,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(AppRadius.xl),
-      ),
       child: ConstrainedBox(
-        constraints: const BoxConstraints(maxWidth: 480),
+        constraints: const BoxConstraints(maxWidth: AppSpacing.dialogMaxWidth),
         child: SingleChildScrollView(
           child: GutscheinEinloesenAnsicht(
             titel: g.titel,

@@ -62,7 +62,7 @@ class GutscheinEinloesenAnsicht extends StatelessWidget {
                 mainAxisSize: MainAxisSize.min,
                 spacing: AppSpacing.md,
                 children: [
-                  Text(emoji, style: const TextStyle(fontSize: 64)),
+                  Text(emoji, style: theme.textTheme.displayLarge),
                   Text(titel, style: theme.textTheme.headlineMedium),
                   Chip(
                     avatar: stern,
