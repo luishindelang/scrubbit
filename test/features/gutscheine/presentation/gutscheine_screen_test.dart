@@ -95,11 +95,11 @@ void main() {
     expect(find.text('Einlösen'), findsNothing);
   });
 
-  testWidgets('Tipp auf ein Ticket öffnet das Einlösen-Sheet', (tester) async {
+  testWidgets('Tipp auf ein Ticket öffnet das Einlösen', (tester) async {
     await pump(tester);
     await tester.tap(find.text('Kaffee').first);
     await tester.pumpAndSettle();
-    expect(find.byType(BottomSheet), findsOneWidget);
+    expect(find.text('Gutschein einlösen?'), findsOneWidget);
   });
 
   testWidgets('Eltern sehen „+“ und Stift, Kinder nicht', (tester) async {
