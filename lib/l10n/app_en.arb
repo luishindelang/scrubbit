@@ -465,5 +465,11 @@
         "type": "String"
       }
     }
+  },
+  "kalenderJahrAufgaben": "{n, plural, =1{1 task} other{{n} tasks}}",
+  "@kalenderJahrAufgaben": {
+    "placeholders": {
+      "n": { "type": "int" }
+    }
   }
 }
