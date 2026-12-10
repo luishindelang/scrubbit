@@ -250,7 +250,10 @@ class _EintragState extends ConsumerState<_Eintrag> {
             ),
         ],
       ),
-      Text(l10n.aufgabeAbhakenWer, style: theme.textTheme.titleSmall),
+      Text(
+        abzug ? l10n.verlaufAbzugWer : l10n.aufgabeAbhakenWer,
+        style: theme.textTheme.titleSmall,
+      ),
       Wrap(
         spacing: AppSpacing.md,
         runSpacing: AppSpacing.sm,
