@@ -20,7 +20,25 @@
   "@kalenderAnzahl": {
     "placeholders": {"n": {"type": "int"}}
   },
+  "gutscheinFormularEmoji": "Emoji",
+  "gutscheinFormularNameHinweis": "Wofür ist der Gutschein?",
+  "gutscheinFormularBearbeiten": "Gutschein bearbeiten",
+  "gutscheinFormularPreisTitel": "Preis ändern",
+  "gutscheinFormularFarbeTitel": "Farbe",
+  "gutscheinFormularWeniger": "Weniger",
+  "gutscheinFormularMehr": "Mehr",
+  "gutscheinFormularSpeichern": "Speichern",
+  "gutscheinFormularLoeschen": "Löschen",
+  "gutscheinFormularLoeschenTitel": "„{name}“ löschen?",
+  "@gutscheinFormularLoeschenTitel": {
+    "placeholders": {
+      "name": { "type": "String" }
+    }
+  },
+  "gutscheinFormularLoeschenText": "Der Gutschein verschwindet für alle. Der Einlöse-Verlauf bleibt.",
   "gutscheineTitle": "Gutscheine",
+  "gutscheinEinloesenTitel": "Gutschein einlösen?",
+  "gutscheinEinloesenAbbrechen": "Abbrechen",
   "gutscheineWerLoestEin": "Wer löst ein?",
   "gutscheineVerlauf": "Verlauf",
   "gutscheineNochNichts": "Noch nichts eingelöst",
@@ -31,6 +49,7 @@
   "gutscheinGeloescht": "Gelöschter Gutschein",
   "gutscheinFehlen": "Fehlen {n}",
   "@gutscheinFehlen": { "placeholders": { "n": { "type": "int" } } },
+  "gutscheinZuWenig": "Nicht genug Punkte",
   "nutzerTitle": "Nutzer-Einstellungen",
   "nutzerAdd": "Nutzer hinzufügen",
   "nutzerRemove": "Nutzer entfernen",

@@ -24,6 +24,7 @@ import '../../../core/widgets/wichtig_zeichen.dart';
 import '../application/aufgabe_abhaken_controller.dart';
 import '../domain/erledigt_zeit.dart';
 import '../../../core/widgets/geschafft_overlay.dart';
+import '../../../core/widgets/app_flaeche.dart';
 import 'aufgabe_formular.dart';
 import 'aufgabe_verschieben.dart';
 
@@ -40,7 +41,7 @@ Future<AbhakErgebnis?> showAufgabe(
 }) async {
   // Der Navigator überlebt das Neuladen der Liste, der Karten-Context nicht.
   final navigator = Navigator.of(context, rootNavigator: true);
-  final ergebnis = await zeigeAufgabeFlaeche<AbhakErgebnis>(
+  final ergebnis = await zeigeFlaeche<AbhakErgebnis>(
     context,
     AufgabeAnsicht(aufgabe: aufgabe, termin: termin, pinAbfrage: pinAbfrage),
   );

@@ -13,6 +13,9 @@ abstract final class AppSpacing {
   static const double contentMaxWidth = 600;
   static const double formMaxWidth = 400;
 
+  /// Schmaler Bestätigungs-Dialog (Gutschein einlösen).
+  static const double dialogMaxWidth = 480;
+
   /// Ab dieser Breite zeigt der Start drei Spalten statt eines Umschalters.
   static const double tabletMinWidth = 900;
 

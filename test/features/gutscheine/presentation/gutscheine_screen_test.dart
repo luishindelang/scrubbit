@@ -96,11 +96,11 @@ void main() {
     expect(find.text('Einlösen'), findsNothing);
   });
 
-  testWidgets('Tipp auf ein Ticket öffnet das Einlösen-Sheet', (tester) async {
+  testWidgets('Tipp auf ein Ticket öffnet das Einlösen', (tester) async {
     await pump(tester);
     await tester.tap(find.text('Kaffee').first);
     await tester.pumpAndSettle();
-    expect(find.byType(BottomSheet), findsOneWidget);
+    expect(find.text('Gutschein einlösen?'), findsOneWidget);
   });
 
   testWidgets('Eltern sehen „+“ und Stift, Kinder nicht', (tester) async {
@@ -109,7 +109,9 @@ void main() {
     expect(find.byIcon(Icons.edit_outlined), findsNWidgets(2));
     await tester.tap(find.byTooltip('Neuer Gutschein'));
     await tester.pumpAndSettle();
-    expect(find.byType(BottomSheet), findsOneWidget);
+    // Tablet: Leiste rechts wie bei den Aufgaben, kein Sheet.
+    expect(find.byType(Dialog), findsOneWidget);
+    expect(find.byType(BottomSheet), findsNothing);
   });
 
   testWidgets('Kinder-Modus blendet „+“ und Stift aus', (tester) async {

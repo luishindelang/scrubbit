@@ -6,6 +6,7 @@ import 'package:scrubbit/core/datum/datums_auswahl.dart';
 import 'package:scrubbit/core/household/household_repository.dart';
 import 'package:scrubbit/core/kategorien/kategorien_repository.dart';
 import 'package:scrubbit/core/nutzer/members_repository.dart';
+import 'package:scrubbit/core/widgets/app_flaeche.dart';
 import 'package:scrubbit/core/widgets/bild_knopf.dart';
 import 'package:scrubbit/core/network/network.dart';
 import 'package:scrubbit/features/aufgaben/presentation/aufgabe_formular.dart';
@@ -67,7 +68,7 @@ void main() {
     );
     await tester.pumpAndSettle();
     final context = tester.element(find.byType(Scaffold).first);
-    zeigeAufgabeFlaeche<void>(context, AufgabeFormular(vorlage: v));
+    zeigeFlaeche<void>(context, AufgabeFormular(vorlage: v));
     await tester.pumpAndSettle();
   }
 
