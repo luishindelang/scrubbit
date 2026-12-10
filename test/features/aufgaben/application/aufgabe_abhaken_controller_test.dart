@@ -7,6 +7,8 @@ import 'package:scrubbit/core/aufgaben/aufgaben_repository.dart';
 import 'package:scrubbit/core/erledigungen/erledigungen_repository.dart';
 import 'package:scrubbit/core/household/household_providers.dart';
 import 'package:scrubbit/core/network/network.dart';
+import 'package:scrubbit/core/neuigkeiten/neuigkeit.dart';
+import 'package:scrubbit/core/neuigkeiten/neuigkeiten_repository.dart';
 import 'package:scrubbit/core/punkte/punkte_provider.dart';
 import 'package:scrubbit/core/punkte/punkte_repository.dart';
 import 'package:scrubbit/features/aufgaben/application/aufgabe_abhaken_controller.dart';
@@ -14,6 +16,7 @@ import 'package:scrubbit/features/aufgaben/application/aufgabe_abhaken_controlle
 import '../../../core/aufgaben/fake_aufgaben_repository.dart';
 import '../../../core/erledigungen/fake_erledigungen_repository.dart';
 import '../../../core/household/fake_household_repository.dart';
+import '../../../core/neuigkeiten/fake_neuigkeiten_repository.dart';
 import '../../../core/punkte/fake_punkte_repository.dart';
 
 void main() {
@@ -114,5 +117,67 @@ void main() {
     await c.read(aufgabenProvider.future);
 
     expect(aufgabenRepo.listed, ['a']);
+  });
+
+  group('Neuigkeiten', () {
+    const entwurf = (art: NeuigkeitArt.nichtMitgemacht, text: 'Ben fehlt');
+
+    Future<bool> mitNews(
+      FakeErledigungenRepository repo,
+      FakeNeuigkeitenRepository news,
+    ) {
+      final c = ProviderContainer.test(
+        overrides: [
+          currentHouseholdProvider.overrideWithValue(const AsyncData(anna)),
+          erledigungenRepositoryProvider.overrideWithValue(repo),
+          aufgabenRepositoryProvider.overrideWithValue(
+            FakeAufgabenRepository(),
+          ),
+          punkteRepositoryProvider.overrideWithValue(FakePunkteRepository()),
+          neuigkeitenRepositoryProvider.overrideWithValue(news),
+        ],
+      );
+      c.listen(aufgabeAbhakenControllerProvider, (_, _) {});
+      return c
+          .read(aufgabeAbhakenControllerProvider.notifier)
+          .abhaken(
+            aufgabe: aufgabe,
+            wer: const ['u1'],
+            punkte: 2,
+            erledigtAm: am,
+            neuigkeiten: [entwurf],
+          );
+    }
+
+    test('legt die Neuigkeiten nach dem Abhaken an', () async {
+      final news = FakeNeuigkeitenRepository();
+
+      await mitNews(FakeErledigungenRepository(), news);
+
+      expect(news.angelegt, [
+        ('a', NeuigkeitArt.nichtMitgemacht, 't1', 'Ben fehlt'),
+      ]);
+    });
+
+    test('Abhakfehler legt keine an', () async {
+      final news = FakeNeuigkeitenRepository();
+
+      final ok = await mitNews(
+        FakeErledigungenRepository(error: const NetworkException('weg')),
+        news,
+      );
+
+      expect(ok, isFalse);
+      expect(news.angelegt, isEmpty);
+    });
+
+    test('Fehler in der Glocke kippt das Abhaken nicht', () async {
+      final ok = await mitNews(
+        FakeErledigungenRepository(),
+        FakeNeuigkeitenRepository(error: const NetworkException('weg')),
+      );
+
+      expect(ok, isTrue);
+    });
   });
 }

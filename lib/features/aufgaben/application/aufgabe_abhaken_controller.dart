@@ -7,6 +7,8 @@ import '../../../core/erledigungen/erledigung.dart';
 import '../../../core/erledigungen/erledigungen_provider.dart';
 import '../../../core/erledigungen/erledigungen_repository.dart';
 import '../../../core/household/household_providers.dart';
+import '../../../core/neuigkeiten/neuigkeit.dart';
+import '../../../core/neuigkeiten/neuigkeiten_provider.dart';
 import '../../../core/punkte/punkte_provider.dart';
 
 final aufgabeAbhakenControllerProvider =
@@ -25,6 +27,7 @@ class AufgabeAbhakenController extends Notifier<AsyncValue<void>> {
     required DateTime erledigtAm,
     String? notiz,
     DateTimeRange? geplant,
+    List<NeuigkeitEntwurf> neuigkeiten = const [],
   }) async {
     state = const AsyncLoading();
     final ergebnis = await AsyncValue.guard(
@@ -42,6 +45,11 @@ class AufgabeAbhakenController extends Notifier<AsyncValue<void>> {
             ),
           ),
     );
+    if (!ergebnis.hasError && neuigkeiten.isNotEmpty && ref.mounted) {
+      await ref
+          .read(neuigkeitenProvider.notifier)
+          .melden(aufgabe.id!, neuigkeiten);
+    }
     // Die Ansicht kann schon zu sein, bevor der Server geantwortet hat.
     if (ref.mounted) {
       state = ergebnis;

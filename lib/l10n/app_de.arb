@@ -574,6 +574,10 @@
   "@neuigkeitTextVerschoben": {
     "placeholders": { "datum": { "type": "String" } }
   },
+  "neuigkeitTextNichtMitgemacht": "{name} hat nicht mitgemacht · {wer} {punkte, plural, =1{+1 Punkt} other{+{punkte} Punkte}}",
+  "@neuigkeitTextNichtMitgemacht": {
+    "placeholders": { "name": { "type": "String" }, "wer": { "type": "String" }, "punkte": { "type": "int" } }
+  },
   "neuigkeitMitVon": "{text} · von {von}",
   "@neuigkeitMitVon": {
     "placeholders": { "text": { "type": "String" }, "von": { "type": "String" } }
