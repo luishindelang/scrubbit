@@ -8,6 +8,9 @@ import '../../../core/theme/theme.dart';
 typedef JahresTag = ({int anzahl, bool wichtig, List<Color> farben});
 
 const _maxPunkte = 3;
+
+/// Unter dieser Kachelbreite stehen Name und Anzahl untereinander.
+const _schmalBreite = 260.0;
 const _tagKreis = 24.0;
 const _punkt = 5.0;
 const _punktZeile = _punkt + 4;
@@ -33,8 +36,17 @@ class KalenderJahrAnsicht extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final spalten = MediaQuery.sizeOf(context).width < 600 ? 2 : 4;
     final heuteTag = DateUtils.dateOnly(heute);
+    return LayoutBuilder(
+      builder: (context, box) => _jahr(heuteTag, box.maxWidth),
+    );
+  }
+
+  // Spalten nach verfügbarer Breite, damit jede Kachel den Monatsnamen fasst.
+  Widget _jahr(DateTime heuteTag, double breite) {
+    final spalten = breite < 650 ? 2 : (breite < 950 ? 3 : 4);
+    final schmal =
+        (breite - (spalten - 1) * AppSpacing.md) / spalten < _schmalBreite;
     return Column(
       mainAxisSize: MainAxisSize.min,
       children: [
@@ -53,7 +65,7 @@ class KalenderJahrAnsicht extends StatelessWidget {
                         tage: tage,
                         heute: heuteTag,
                         onMonat: onMonat,
-                        schmal: spalten == 2,
+                        schmal: schmal,
                       ),
                     ),
                   ],
