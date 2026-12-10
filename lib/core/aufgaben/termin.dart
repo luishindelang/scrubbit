@@ -130,8 +130,8 @@ Termin? terminFuer(
   // „Ganz“ nur bei einer Spanne über die ganze Woche/den ganzen Monat; ein
   // einzelner Tag oder eine Teilspanne bleibt ein Termin mit Tagen.
   final ganz = switch ((aufgabe.wann, eintraege)) {
-    (Wann.woche, [final e]) when _ganzeWoche(e.range) => Spalte.woche,
-    (Wann.monat, [final e]) when _ganzerMonat(e.range) => Spalte.monat,
+    (Wann.woche, [final e]) when ganzeWoche(e.range) => Spalte.woche,
+    (Wann.monat, [final e]) when ganzerMonat(e.range) => Spalte.monat,
     _ => null,
   };
   if (ganz != null) {
@@ -244,13 +244,13 @@ bool erledigt(DateTimeRange range, List<Erledigung> erledigungen, bool und) {
   });
 }
 
-bool _ganzeWoche(DateTimeRange t) {
+bool ganzeWoche(DateTimeRange t) {
   final start = DateUtils.dateOnly(t.start);
   return start.weekday == DateTime.monday &&
       DateUtils.dateOnly(t.end) == DateUtils.addDaysToDate(start, 6);
 }
 
-bool _ganzerMonat(DateTimeRange t) {
+bool ganzerMonat(DateTimeRange t) {
   final start = DateUtils.dateOnly(t.start);
   return start.day == 1 &&
       DateUtils.dateOnly(t.end) == DateTime(start.year, start.month + 1, 0);

@@ -4,6 +4,20 @@
   "homeTitle": "Start",
   "uebersichtTitle": "Overview",
   "kalenderTitle": "Calendar",
+  "kalenderHeute": "Today",
+  "kalenderTaegliche": "Daily",
+  "kalenderMonat": "Month",
+  "kalenderJahr": "Year",
+  "kalenderWeitere": "+{n} more",
+  "@kalenderWeitere": {
+    "placeholders": {"n": {"type": "int"}}
+  },
+  "kalenderAufgabeAnTag": "Task on this day",
+  "kalenderNichts": "Nothing planned 🎉",
+  "kalenderAnzahl": "{n, plural, =1{1 task} other{{n} tasks}}",
+  "@kalenderAnzahl": {
+    "placeholders": {"n": {"type": "int"}}
+  },
   "gutscheineTitle": "Vouchers",
   "nutzerTitle": "User settings",
   "nutzerAdd": "Add user",
