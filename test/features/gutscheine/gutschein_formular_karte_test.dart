@@ -108,18 +108,51 @@ void main() {
     expect(gespeichert?.kosten, 1);
   });
 
-  testWidgets('Preis-Pille in der Karte zeigt den Live-Wert', (tester) async {
+  testWidgets('Preis steht nur in der Pille der Karte, nicht in der Kachel', (
+    tester,
+  ) async {
     await zeige(tester);
-    await tester.tap(find.text('+10'));
-    await tester.pump();
+    expect(find.byType(TextField), findsNWidgets(2)); // Name und Preis
     expect(
       find.descendant(
         of: find.byKey(const ValueKey('gutschein-pille')),
-        matching: find.text('11'),
+        matching: find.byKey(const ValueKey('gutschein-preis')),
       ),
       findsOneWidget,
     );
+    await tester.tap(find.text('+10'));
+    await tester.pump();
+    expect(preisText(tester), '11');
   });
+
+  testWidgets('Name-Platzhalter und Kopfzeile wie im Canvas', (tester) async {
+    await zeige(tester);
+    expect(find.text('Wofür ist der Gutschein?'), findsOneWidget);
+    expect(find.text('Neuer Gutschein'), findsOneWidget);
+  });
+
+  testWidgets(
+    'Neu startet mit Emoji; Tipp wechselt, nach dem letzten von vorn',
+    (tester) async {
+      await zeige(tester);
+      await tippeName(tester, 'A');
+      await haken(tester);
+      final erstes = gespeichert!.emoji;
+      expect(erstes, isNotEmpty);
+
+      await tester.tap(find.byKey(const ValueKey('gutschein-emoji')));
+      await tester.pump();
+      await haken(tester);
+      expect(gespeichert!.emoji, isNot(erstes));
+
+      for (var i = 0; i < 7; i++) {
+        await tester.tap(find.byKey(const ValueKey('gutschein-emoji')));
+      }
+      await tester.pump();
+      await haken(tester);
+      expect(gespeichert!.emoji, erstes);
+    },
+  );
 
   testWidgets('zwölf Farben, die fünfte wählbar', (tester) async {
     await zeige(tester);
@@ -147,6 +180,7 @@ void main() {
     );
     expect(find.text('🎮'), findsOneWidget);
     expect(find.text('Zocken'), findsOneWidget);
+    expect(find.text('Gutschein bearbeiten'), findsOneWidget);
     expect(preisText(tester), '5');
     expect(find.text('Löschen'), findsOneWidget);
     await haken(tester);
@@ -191,18 +225,12 @@ void main() {
     expect(geloescht, 1);
   });
 
-  testWidgets('Handy 390: kein Überlauf, +5 und +10 untereinander der Reihe', (
+  testWidgets('Handy 390: kein Überlauf, alle Preisknöpfe in einer Reihe', (
     tester,
   ) async {
     await zeige(tester, breite: 390);
     expect(tester.takeException(), isNull);
-    final minus = tester.getTopLeft(find.byTooltip('Weniger')).dy;
-    expect(tester.getTopLeft(find.text('+5')).dy, greaterThan(minus));
-  });
-
-  testWidgets('Tablet 520: +5 steht in der Reihe von − und +', (tester) async {
-    await zeige(tester);
     final minus = tester.getCenter(find.byTooltip('Weniger')).dy;
-    expect(tester.getCenter(find.text('+5')).dy, closeTo(minus, 4));
+    expect(tester.getCenter(find.text('+10')).dy, closeTo(minus, 4));
   });
 }

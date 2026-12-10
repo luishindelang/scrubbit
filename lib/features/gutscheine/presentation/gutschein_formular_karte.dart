@@ -7,6 +7,9 @@ import '../../../core/theme/theme.dart';
 import '../../../core/widgets/bild_knopf.dart';
 import '../domain/gutschein_farben.dart';
 
+// Ein Tipp aufs Emoji wechselt zum nächsten; so hat jeder Gutschein eins.
+const _emojis = ['🍰', '🎮', '☕', '🎬', '🍦', '🧽', '🍕', '😴'];
+
 /// Die Gutschein-Karte ist das Formular: Emoji, Name und Preis direkt darin,
 /// darunter Kacheln für Preis und Farbe. Ohne [onLoeschen] (neu) kein Löschen.
 class GutscheinFormularKarte extends StatefulWidget {
@@ -27,7 +30,7 @@ class GutscheinFormularKarte extends StatefulWidget {
 }
 
 class _GutscheinFormularKarteState extends State<GutscheinFormularKarte> {
-  late final _emoji = TextEditingController(text: widget.gutschein?.emoji);
+  late String _emoji = widget.gutschein?.emoji ?? _emojis.first;
   late final _name = TextEditingController(text: widget.gutschein?.titel);
   late final _preis = TextEditingController(
     text: '${widget.gutschein?.kosten ?? 1}',
@@ -36,7 +39,6 @@ class _GutscheinFormularKarteState extends State<GutscheinFormularKarte> {
 
   @override
   void dispose() {
-    _emoji.dispose();
     _name.dispose();
     _preis.dispose();
     super.dispose();
@@ -48,8 +50,12 @@ class _GutscheinFormularKarteState extends State<GutscheinFormularKarte> {
   void _aendere(int delta) =>
       setState(() => _preis.text = '${(_wert + delta).clamp(1, 1 << 30)}');
 
+  void _naechstesEmoji() => setState(
+    () => _emoji = _emojis[(_emojis.indexOf(_emoji) + 1) % _emojis.length],
+  );
+
   void _speichern() =>
-      widget.onSpeichern(_emoji.text.trim(), _name.text.trim(), _wert, _farbe);
+      widget.onSpeichern(_emoji, _name.text.trim(), _wert, _farbe);
 
   Future<void> _loeschen() async {
     final l10n = context.l10n;
@@ -83,174 +89,174 @@ class _GutscheinFormularKarteState extends State<GutscheinFormularKarte> {
     final farbe = parseHexColor(_farbe)!;
     final auf = onDataColor(farbe);
     final kannSpeichern = _name.text.trim().isNotEmpty;
-    return Padding(
-      padding: const EdgeInsets.all(AppSpacing.lg),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        spacing: AppSpacing.lg,
-        children: [
-          Container(
-            padding: const EdgeInsets.all(AppSpacing.xl),
-            decoration: BoxDecoration(
-              color: farbe,
-              borderRadius: BorderRadius.circular(AppRadius.lg),
-            ),
-            child: Column(
-              spacing: AppSpacing.md,
+    return ColoredBox(
+      color: scheme.surface,
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(
+          AppSpacing.xl,
+          AppSpacing.lg,
+          AppSpacing.xl,
+          AppSpacing.lg,
+        ),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          spacing: AppSpacing.md,
+          children: [
+            Row(
               children: [
-                CircleAvatar(
-                  radius: 36,
-                  backgroundColor: scheme.surface,
-                  child: SizedBox(
-                    width: 56,
-                    child: TextField(
+                Expanded(
+                  child: Text(
+                    widget.gutschein == null
+                        ? l10n.gutscheineNeu
+                        : l10n.gutscheinFormularBearbeiten,
+                    style: theme.textTheme.titleSmall?.copyWith(
+                      color: scheme.onSurfaceVariant,
+                    ),
+                  ),
+                ),
+                IconButton(
+                  tooltip: l10n.commonClose,
+                  icon: const Icon(Icons.close_rounded),
+                  onPressed: () => Navigator.pop(context),
+                ),
+              ],
+            ),
+            Container(
+              padding: const EdgeInsets.all(AppSpacing.xl),
+              decoration: BoxDecoration(
+                color: farbe,
+                borderRadius: BorderRadius.circular(AppRadius.xl),
+              ),
+              child: Column(
+                spacing: AppSpacing.md,
+                children: [
+                  Semantics(
+                    button: true,
+                    label: l10n.gutscheinFormularEmoji,
+                    child: InkWell(
                       key: const ValueKey('gutschein-emoji'),
-                      controller: _emoji,
-                      textAlign: TextAlign.center,
-                      style: theme.textTheme.headlineMedium,
-                      inputFormatters: [_nurLetztesZeichen],
-                      decoration: InputDecoration(
-                        filled: false,
-                        border: InputBorder.none,
-                        enabledBorder: InputBorder.none,
-                        focusedBorder: InputBorder.none,
-                        hint: Icon(
-                          Icons.add_reaction_outlined,
-                          semanticLabel: l10n.gutscheinFormularEmoji,
+                      customBorder: const CircleBorder(),
+                      onTap: _naechstesEmoji,
+                      child: CircleAvatar(
+                        radius: 42,
+                        backgroundColor: scheme.surfaceContainerLowest,
+                        child: Text(
+                          _emoji,
+                          style: const TextStyle(fontSize: 44),
                         ),
                       ),
                     ),
                   ),
-                ),
-                TextField(
-                  key: const ValueKey('gutschein-name'),
-                  controller: _name,
-                  textAlign: TextAlign.center,
-                  maxLength: 60,
-                  style: theme.textTheme.titleLarge?.copyWith(color: auf),
-                  decoration: InputDecoration(
-                    filled: false,
-                    border: InputBorder.none,
-                    enabledBorder: InputBorder.none,
-                    focusedBorder: InputBorder.none,
-                    counterText: '',
-                    hintText: l10n.gutscheinFormularName,
-                    hintStyle: theme.textTheme.titleLarge?.copyWith(
-                      color: auf.withValues(alpha: 0.5),
-                    ),
-                  ),
-                  onChanged: (_) => setState(() {}),
-                ),
-                Container(
-                  key: const ValueKey('gutschein-pille'),
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: AppSpacing.lg,
-                    vertical: AppSpacing.xs,
-                  ),
-                  decoration: ShapeDecoration(
-                    shape: const StadiumBorder(),
-                    color: scheme.surface,
-                  ),
-                  child: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    spacing: AppSpacing.xs,
-                    children: [
-                      Icon(
-                        Icons.star_rounded,
-                        color: context.extraColors[ExtraName.star],
+                  TextField(
+                    key: const ValueKey('gutschein-name'),
+                    controller: _name,
+                    textAlign: TextAlign.center,
+                    maxLength: 60,
+                    style: theme.textTheme.headlineSmall?.copyWith(color: auf),
+                    decoration: InputDecoration(
+                      filled: false,
+                      border: InputBorder.none,
+                      enabledBorder: InputBorder.none,
+                      focusedBorder: InputBorder.none,
+                      counterText: '',
+                      hintText: l10n.gutscheinFormularNameHinweis,
+                      hintStyle: theme.textTheme.headlineSmall?.copyWith(
+                        color: auf.withValues(alpha: 0.5),
                       ),
-                      Text('$_wert', style: theme.textTheme.titleMedium),
-                    ],
+                    ),
+                    onChanged: (_) => setState(() {}),
                   ),
+                  _preisPille(l10n),
+                ],
+              ),
+            ),
+            _preisKachel(l10n),
+            _farbKachel(l10n),
+            Row(
+              children: [
+                if (widget.onLoeschen != null)
+                  TextButton.icon(
+                    style: TextButton.styleFrom(foregroundColor: scheme.error),
+                    icon: const Icon(Icons.delete_outline_rounded),
+                    label: Text(l10n.gutscheinFormularLoeschen),
+                    onPressed: _loeschen,
+                  ),
+                const Spacer(),
+                BildKnopf(
+                  bild: 'assets/knoepfe/done-haken.png',
+                  bildAus: 'assets/knoepfe/done-haken-inaktiv.png',
+                  label: l10n.gutscheinFormularSpeichern,
+                  groesse: 60,
+                  onTap: kannSpeichern ? _speichern : null,
                 ),
               ],
             ),
-          ),
-          _preisKachel(l10n),
-          _farbKachel(l10n),
-          Row(
-            children: [
-              if (widget.onLoeschen != null)
-                TextButton.icon(
-                  style: TextButton.styleFrom(foregroundColor: scheme.error),
-                  icon: const Icon(Icons.delete_outline_rounded),
-                  label: Text(l10n.gutscheinFormularLoeschen),
-                  onPressed: _loeschen,
-                ),
-              const Spacer(),
-              BildKnopf(
-                bild: 'assets/knoepfe/done-haken.png',
-                bildAus: 'assets/knoepfe/done-haken-inaktiv.png',
-                label: l10n.gutscheinFormularSpeichern,
-                groesse: 56,
-                onTap: kannSpeichern ? _speichern : null,
-              ),
-            ],
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }
 
-  Widget _preisKachel(AppLocalizations l10n) {
-    final minus = IconButton(
-      tooltip: l10n.gutscheinFormularWeniger,
-      icon: const Icon(Icons.remove_rounded),
-      onPressed: () => _aendere(-1),
-    );
-    final plus = IconButton(
-      tooltip: l10n.gutscheinFormularMehr,
-      icon: const Icon(Icons.add_rounded),
-      onPressed: () => _aendere(1),
-    );
-    final feld = SizedBox(
-      width: 96,
-      child: TextField(
-        key: const ValueKey('gutschein-preis'),
-        controller: _preis,
-        textAlign: TextAlign.center,
-        keyboardType: TextInputType.number,
-        inputFormatters: [FilteringTextInputFormatter.digitsOnly],
-        onChanged: (_) => setState(() {}),
-      ),
-    );
-    final fuenf = ActionChip(
-      label: const Text('+5'),
-      onPressed: () => _aendere(5),
-    );
-    final zehn = ActionChip(
-      label: const Text('+10'),
-      onPressed: () => _aendere(10),
-    );
-    return _Kachel(
-      titel: l10n.gutscheinFormularPreisTitel,
-      child: LayoutBuilder(
-        builder: (context, c) {
-          // Am Handy ist neben − / + kein Platz für +5 / +10.
-          final schmal = c.maxWidth < 380;
-          final zeile = <Widget>[minus, feld, plus];
-          final extra = <Widget>[fuenf, zehn];
-          return Column(
-            spacing: AppSpacing.sm,
-            children: [
-              Row(
-                mainAxisAlignment: MainAxisAlignment.center,
-                spacing: AppSpacing.sm,
-                children: [...zeile, if (!schmal) ...extra],
+  // Der einzige Ort, an dem man den Preis tippt; zeigt ihn zugleich live.
+  Widget _preisPille(AppLocalizations l10n) => Container(
+    key: const ValueKey('gutschein-pille'),
+    padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg),
+    decoration: ShapeDecoration(
+      shape: const StadiumBorder(),
+      color: Theme.of(context).colorScheme.surfaceContainerLowest,
+    ),
+    child: Row(
+      mainAxisSize: MainAxisSize.min,
+      spacing: AppSpacing.xs,
+      children: [
+        Icon(Icons.star_rounded, color: context.extraColors[ExtraName.star]),
+        Semantics(
+          label: l10n.gutscheinFormularPreisTitel,
+          child: SizedBox(
+            width: 72,
+            child: TextField(
+              key: const ValueKey('gutschein-preis'),
+              controller: _preis,
+              textAlign: TextAlign.center,
+              keyboardType: TextInputType.number,
+              inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+              style: Theme.of(context).textTheme.titleLarge,
+              decoration: InputDecoration(
+                filled: false,
+                border: InputBorder.none,
+                enabledBorder: InputBorder.none,
+                focusedBorder: InputBorder.none,
               ),
-              if (schmal)
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  spacing: AppSpacing.sm,
-                  children: extra,
-                ),
-            ],
-          );
-        },
-      ),
-    );
-  }
+              onChanged: (_) => setState(() {}),
+            ),
+          ),
+        ),
+      ],
+    ),
+  );
+
+  Widget _preisKachel(AppLocalizations l10n) => _Kachel(
+    titel: l10n.gutscheinFormularPreisTitel,
+    child: Row(
+      mainAxisAlignment: MainAxisAlignment.center,
+      spacing: AppSpacing.sm,
+      children: [
+        IconButton.filledTonal(
+          tooltip: l10n.gutscheinFormularWeniger,
+          icon: const Icon(Icons.remove_rounded),
+          onPressed: () => _aendere(-1),
+        ),
+        IconButton.filledTonal(
+          tooltip: l10n.gutscheinFormularMehr,
+          icon: const Icon(Icons.add_rounded),
+          onPressed: () => _aendere(1),
+        ),
+        ActionChip(label: const Text('+5'), onPressed: () => _aendere(5)),
+        ActionChip(label: const Text('+10'), onPressed: () => _aendere(10)),
+      ],
+    ),
+  );
 
   Widget _farbKachel(AppLocalizations l10n) => _Kachel(
     titel: l10n.gutscheinFormularFarbeTitel,
@@ -302,16 +308,6 @@ class _GutscheinFormularKarteState extends State<GutscheinFormularKarte> {
     );
   }
 }
-
-// Nur das zuletzt getippte Zeichen, so ersetzt ein Emoji das alte.
-final _nurLetztesZeichen = TextInputFormatter.withFunction((_, neu) {
-  if (neu.text.characters.length <= 1) return neu;
-  final letztes = neu.text.characters.last;
-  return TextEditingValue(
-    text: letztes,
-    selection: TextSelection.collapsed(offset: letztes.length),
-  );
-});
 
 class _Kachel extends StatelessWidget {
   const _Kachel({required this.titel, required this.child});

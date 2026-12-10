@@ -5,7 +5,7 @@ import '../../../core/gutscheine/gutschein.dart';
 import '../../../core/gutscheine/gutscheine_provider.dart';
 import '../../../core/modus/modus_provider.dart';
 import '../../../core/network/network.dart';
-import '../../../core/widgets/app_sheet.dart';
+import '../../../core/widgets/app_flaeche.dart';
 import 'gutschein_formular_karte.dart';
 
 /// Gutschein anlegen ([gutschein] null) oder bearbeiten und löschen; im
@@ -17,10 +17,7 @@ Future<void> showGutscheinFormular(
   if (ProviderScope.containerOf(context).read(modusProvider) == Modus.kind) {
     return Future.value();
   }
-  return showAppSheet<void>(
-    context,
-    builder: (_) => _GutscheinFormular(gutschein),
-  );
+  return zeigeFlaeche<void>(context, _GutscheinFormular(gutschein));
 }
 
 class _GutscheinFormular extends ConsumerStatefulWidget {

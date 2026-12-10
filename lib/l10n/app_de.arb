@@ -21,7 +21,8 @@
     "placeholders": {"n": {"type": "int"}}
   },
   "gutscheinFormularEmoji": "Emoji",
-  "gutscheinFormularName": "Name",
+  "gutscheinFormularNameHinweis": "Wofür ist der Gutschein?",
+  "gutscheinFormularBearbeiten": "Gutschein bearbeiten",
   "gutscheinFormularPreisTitel": "Preis ändern",
   "gutscheinFormularFarbeTitel": "Farbe",
   "gutscheinFormularWeniger": "Weniger",
