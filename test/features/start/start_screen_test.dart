@@ -72,6 +72,7 @@ void main() {
     List<Aufgabe>? liste,
     AppException? listError,
     Map<String, int> punkte = const {'u1': 36, 'u2': 12},
+    DateTime? jetzt,
   }) async {
     tester.view.physicalSize = size;
     tester.view.devicePixelRatio = 1;
@@ -90,7 +91,9 @@ void main() {
           aufgabenRepositoryProvider.overrideWithValue(aufgabenRepo),
           membersRepositoryProvider.overrideWithValue(membersRepo),
           punkteRepositoryProvider.overrideWithValue(punkteRepo),
-          uhrProvider.overrideWithValue(() => DateTime(2025, 7, 23, 10)),
+          uhrProvider.overrideWithValue(
+            () => jetzt ?? DateTime(2025, 7, 23, 10),
+          ),
         ],
       ),
     );
@@ -155,6 +158,13 @@ void main() {
 
       expect(find.text('Mittwoch'), findsOneWidget);
       expect(find.text('23. Juli 2025'), findsOneWidget);
+    });
+
+    testWidgets('Donnerstag bleibt am Handy einzeilig', (tester) async {
+      await pumpStart(tester, size: handy, jetzt: DateTime(2025, 7, 24, 10));
+
+      // Eine Zeile headlineSmall ist unter 40 hoch; zwei Zeilen wären 64.
+      expect(tester.getSize(find.text('Donnerstag')).height, lessThan(40));
     });
 
     testWidgets('Kalender-Icon führt zum Kalender', (tester) async {

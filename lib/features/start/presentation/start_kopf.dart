@@ -38,10 +38,15 @@ class StartKopf extends ConsumerWidget {
                 Row(
                   children: [
                     Flexible(
-                      child: Text(
-                        DateFormat.EEEE(locale).format(heute),
-                        style: text.headlineSmall?.copyWith(
-                          color: farben.primary,
+                      // Schrumpft statt mitten im Wort umzubrechen.
+                      child: FittedBox(
+                        fit: BoxFit.scaleDown,
+                        alignment: Alignment.centerLeft,
+                        child: Text(
+                          DateFormat.EEEE(locale).format(heute),
+                          style: text.headlineSmall?.copyWith(
+                            color: farben.primary,
+                          ),
                         ),
                       ),
                     ),
