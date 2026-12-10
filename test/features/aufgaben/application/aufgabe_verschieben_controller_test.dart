@@ -6,11 +6,14 @@ import 'package:scrubbit/core/aufgaben/verschiebungen_provider.dart';
 import 'package:scrubbit/core/aufgaben/verschiebungen_repository.dart';
 import 'package:scrubbit/core/household/household_providers.dart';
 import 'package:scrubbit/core/network/network.dart';
+import 'package:scrubbit/core/neuigkeiten/neuigkeit.dart';
+import 'package:scrubbit/core/neuigkeiten/neuigkeiten_repository.dart';
 import 'package:scrubbit/features/aufgaben/application/aufgabe_verschieben_controller.dart';
 
 import '../../../core/aufgaben/fake_aufgaben_repository.dart';
 import '../../../core/aufgaben/fake_verschiebungen_repository.dart';
 import '../../../core/household/fake_household_repository.dart';
+import '../../../core/neuigkeiten/fake_neuigkeiten_repository.dart';
 
 void main() {
   const aufgabe = Aufgabe(
@@ -108,4 +111,27 @@ void main() {
       expect(repo.listed, ['a']);
     },
   );
+
+  test('Verschieben legt die Neuigkeit an, bei Fehler nicht', () async {
+    final news = FakeNeuigkeitenRepository();
+    final c = ProviderContainer.test(
+      overrides: [
+        currentHouseholdProvider.overrideWithValue(const AsyncData(anna)),
+        verschiebungenRepositoryProvider.overrideWithValue(
+          FakeVerschiebungenRepository(),
+        ),
+        neuigkeitenRepositoryProvider.overrideWithValue(news),
+      ],
+    );
+    c.listen(aufgabeVerschiebenControllerProvider, (_, _) {});
+    const entwurf = (art: NeuigkeitArt.geaendert, text: 'Verschoben auf Fr');
+
+    await c
+        .read(aufgabeVerschiebenControllerProvider.notifier)
+        .verschieben(aufgabe: aufgabe, von: von, auf: auf, neuigkeit: entwurf);
+
+    expect(news.angelegt, [
+      ('a', NeuigkeitArt.geaendert, 't1', 'Verschoben auf Fr'),
+    ]);
+  });
 }

@@ -11,12 +11,14 @@ import '../../../core/erledigungen/erledigungen_provider.dart';
 import '../../../core/datum/datums_auswahl.dart';
 import '../../../core/l10n/l10n.dart';
 import '../../../core/network/network.dart';
+import '../../../core/neuigkeiten/neuigkeiten_provider.dart';
 import '../../../core/nutzer/members_provider.dart';
 import '../../../core/punkte/punkte_provider.dart';
 import '../../../core/theme/theme.dart';
 import '../../../core/widgets/segment_schalter.dart';
 import '../application/start_filter_provider.dart';
 import '../domain/start_spalten.dart';
+import 'neuigkeiten_fenster.dart';
 import 'nutzer_filter.dart';
 import 'start_kopf.dart';
 import 'start_spalte.dart';
@@ -96,10 +98,19 @@ class _StartScreenState extends ConsumerState<StartScreen> {
       appBar: AppBar(
         title: Text(l10n.homeTitle),
         actions: [
-          IconButton(
-            icon: const Icon(Icons.notifications_rounded),
-            tooltip: l10n.startGlocke,
-            onPressed: null,
+          Consumer(
+            builder: (context, ref, _) {
+              final ungelesen = ref.watch(ungeleseneProvider);
+              return IconButton(
+                icon: Badge(
+                  isLabelVisible: ungelesen > 0,
+                  label: Text('$ungelesen'),
+                  child: const Icon(Icons.notifications_rounded),
+                ),
+                tooltip: l10n.startGlocke,
+                onPressed: () => showNeuigkeiten(context),
+              );
+            },
           ),
           IconButton(
             icon: const Icon(Icons.settings_rounded),

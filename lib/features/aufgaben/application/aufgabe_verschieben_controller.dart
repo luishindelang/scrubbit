@@ -5,6 +5,8 @@ import '../../../core/aufgaben/verschiebung.dart';
 import '../../../core/aufgaben/verschiebungen_provider.dart';
 import '../../../core/aufgaben/verschiebungen_repository.dart';
 import '../../../core/household/household_providers.dart';
+import '../../../core/neuigkeiten/neuigkeit.dart';
+import '../../../core/neuigkeiten/neuigkeiten_provider.dart';
 
 final aufgabeVerschiebenControllerProvider =
     NotifierProvider.autoDispose<
@@ -20,6 +22,7 @@ class AufgabeVerschiebenController extends Notifier<AsyncValue<void>> {
     required Aufgabe aufgabe,
     required DateTime von,
     required DateTime auf,
+    NeuigkeitEntwurf? neuigkeit,
   }) async {
     state = const AsyncLoading();
     final ergebnis = await AsyncValue.guard(
@@ -38,6 +41,11 @@ class AufgabeVerschiebenController extends Notifier<AsyncValue<void>> {
     if (ref.mounted) {
       state = ergebnis;
       if (!ergebnis.hasError) ref.invalidate(verschiebungenProvider);
+    }
+    if (!ergebnis.hasError && neuigkeit != null && ref.mounted) {
+      await ref.read(neuigkeitenProvider.notifier).melden(aufgabe.id!, [
+        neuigkeit,
+      ]);
     }
     return !ergebnis.hasError;
   }

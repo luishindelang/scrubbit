@@ -7,6 +7,8 @@ import '../../../core/aufgaben/termin.dart';
 import '../../../core/datum/datums_auswahl.dart';
 import '../../../core/l10n/l10n.dart';
 import '../../../core/modus/modus_provider.dart';
+import '../../../core/neuigkeiten/neuigkeiten_provider.dart';
+import '../../../core/neuigkeiten/neuigkeiten_regeln.dart';
 import '../../../core/network/network.dart';
 import '../../../core/theme/theme.dart';
 import '../../../core/widgets/scrubbit_kalender.dart';
@@ -50,6 +52,13 @@ class AufgabeVerschieben extends ConsumerWidget {
       aufgabe: aufgabe,
       von: termin.von!,
       auf: auf,
+      neuigkeit: neuigkeitVerschoben(
+        l10n: context.l10n,
+        datum: DateFormat.MMMEd(
+          Localizations.localeOf(context).toString(),
+        ).format(auf),
+        von: ref.read(ichNameProvider),
+      ),
     );
     if (!context.mounted) return;
     if (ok) {

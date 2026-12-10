@@ -500,5 +500,26 @@
     "placeholders": {
       "n": { "type": "int" }
     }
+  },
+  "neuigkeitenAlleGelesen": "Mark all read",
+  "neuigkeitenLeer": "No news yet",
+  "neuigkeitNeu": "New",
+  "neuigkeitArtWichtig": "Now important",
+  "neuigkeitArtGeaendert": "Changed",
+  "neuigkeitArtNotiz": "New note",
+  "neuigkeitArtNichtMitgemacht": "Did not take part",
+  "neuigkeitTextWichtig": "Marked as important",
+  "neuigkeitTextGeaendert": "Task changed",
+  "neuigkeitTextNotiz": "“{notiz}”",
+  "@neuigkeitTextNotiz": {
+    "placeholders": { "notiz": { "type": "String" } }
+  },
+  "neuigkeitTextVerschoben": "Moved to {datum}",
+  "@neuigkeitTextVerschoben": {
+    "placeholders": { "datum": { "type": "String" } }
+  },
+  "neuigkeitMitVon": "{text} · by {von}",
+  "@neuigkeitMitVon": {
+    "placeholders": { "text": { "type": "String" }, "von": { "type": "String" } }
   }
 }

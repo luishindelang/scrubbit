@@ -5,10 +5,13 @@ import 'package:scrubbit/core/aufgaben/aufgaben_provider.dart';
 import 'package:scrubbit/core/aufgaben/aufgaben_repository.dart';
 import 'package:scrubbit/core/household/household_providers.dart';
 import 'package:scrubbit/core/network/network.dart';
+import 'package:scrubbit/core/neuigkeiten/neuigkeit.dart';
+import 'package:scrubbit/core/neuigkeiten/neuigkeiten_repository.dart';
 import 'package:scrubbit/features/aufgaben/application/aufgabe_speichern_controller.dart';
 
 import '../../../core/aufgaben/fake_aufgaben_repository.dart';
 import '../../../core/household/fake_household_repository.dart';
+import '../../../core/neuigkeiten/fake_neuigkeiten_repository.dart';
 
 void main() {
   const aufgabe = Aufgabe(
@@ -165,5 +168,83 @@ void main() {
     expect(ok, isFalse);
     expect(c.read(aufgabeSpeichernProvider).error, fehler);
     expect(repository.geloescht, isEmpty);
+  });
+
+  group('Neuigkeiten', () {
+    const bearbeitet = Aufgabe(
+      id: 't1',
+      householdId: 'a',
+      emoji: '🧹',
+      titel: 'Fegen',
+      art: Art.einmalig,
+    );
+    const entwurf = (art: NeuigkeitArt.jetztWichtig, text: 'Wichtig');
+
+    ProviderContainer mitNeuigkeiten(
+      FakeAufgabenRepository aufgaben,
+      FakeNeuigkeitenRepository news,
+    ) {
+      final c = ProviderContainer.test(
+        overrides: [
+          currentHouseholdProvider.overrideWithValue(const AsyncData(anna)),
+          aufgabenRepositoryProvider.overrideWithValue(aufgaben),
+          neuigkeitenRepositoryProvider.overrideWithValue(news),
+        ],
+      );
+      c.listen(aufgabeSpeichernProvider, (_, _) {});
+      return c;
+    }
+
+    test('Ändern legt die Neuigkeiten an', () async {
+      final news = FakeNeuigkeitenRepository();
+      final c = mitNeuigkeiten(FakeAufgabenRepository(), news);
+
+      await c
+          .read(aufgabeSpeichernProvider.notifier)
+          .speichern(bearbeitet, neuigkeiten: [entwurf]);
+
+      expect(news.angelegt, [
+        ('a', NeuigkeitArt.jetztWichtig, 't1', 'Wichtig'),
+      ]);
+    });
+
+    test('Neu anlegen legt keine an', () async {
+      final news = FakeNeuigkeitenRepository();
+      final c = mitNeuigkeiten(FakeAufgabenRepository(), news);
+
+      await c
+          .read(aufgabeSpeichernProvider.notifier)
+          .speichern(aufgabe, neuigkeiten: [entwurf]);
+
+      expect(news.angelegt, isEmpty);
+    });
+
+    test('Speicherfehler legt keine an', () async {
+      final news = FakeNeuigkeitenRepository();
+      final c = mitNeuigkeiten(
+        FakeAufgabenRepository(error: const NetworkException('weg')),
+        news,
+      );
+
+      final ok = await c
+          .read(aufgabeSpeichernProvider.notifier)
+          .speichern(bearbeitet, neuigkeiten: [entwurf]);
+
+      expect(ok, isFalse);
+      expect(news.angelegt, isEmpty);
+    });
+
+    test('Fehler in der Glocke kippt das Speichern nicht', () async {
+      final c = mitNeuigkeiten(
+        FakeAufgabenRepository(),
+        FakeNeuigkeitenRepository(error: const NetworkException('weg')),
+      );
+
+      final ok = await c
+          .read(aufgabeSpeichernProvider.notifier)
+          .speichern(bearbeitet, neuigkeiten: [entwurf]);
+
+      expect(ok, isTrue);
+    });
   });
 }

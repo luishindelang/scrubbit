@@ -7,8 +7,8 @@ Alles, was mehr als ein Feature braucht. Kein Feature-Wissen hier drin. Wenn etw
 - `einstellungen/` – Haushalts-Schalter aus `scrubbit.settings` (`einstellungenProvider`); hier, weil Start und der Nutzer-Screen sie brauchen.
 - `punkte/` – `punktestandProvider` (View `punktestand`) und `buchungenProvider` (Zeitreihe für die Grafik, Client rechnet; Falle: lädt alle Buchungen ohne Limit), hier, weil Start und Übersicht sie zeigen; `halbe_punkte.dart` ist rein, damit Ansicht und Einstellungen (#33) dieselbe Regel nutzen.
 - `gutscheine/` – `Gutschein`, `Einloesung`, Repository für `scrubbit.vouchers`/`redemptions` und `gutscheineProvider`, `einloesungenProvider` (`einloesen` prüft das Guthaben nur in der App; Löschen ist weich über `geloescht`); hier, weil Liste, Formular und Einlösen sie teilen.
-- `auth/current_user_provider.dart` – Login-Status (`currentUserProvider`); Anmelden/Abmelden bleibt in `features/auth`.
-- `household/` – Board = Haushalt: alle Features lesen `currentHouseholdProvider`.
+- `neuigkeiten/` – `Neuigkeit`, Repository für `scrubbit.news`, `neuigkeitenProvider` (`melden` legt best-effort an: Fehler kippen nie die Aktion davor), `ungeleseneProvider`, `neuigkeitenFuerAenderung`; `gelesen` gilt für den ganzen Haushalt.
+- `auth/current_user_provider.dart` – Login-Status (`currentUserProvider`); Anmelden/Abmelden bleibt in `features/auth`. `household/` – Board = Haushalt: alle Features lesen `currentHouseholdProvider`.
 - `kategorien/` – Aufgaben-Kategorien samt Dialog (`showKategorien`), hier, weil mehrere Seiten sie brauchen.
 - `modus/` – Eltern-/Kinder-Modus (`modusProvider`; PIN in `features/modus`). `portal/` – Portal-Seiten öffnen (`portalOpenerProvider`, `portalUri`).
 - `config/env.dart` – `--dart-define`-Werte. Neue Env-Variable: hier ein `String.fromEnvironment`, nirgends sonst.

@@ -13,6 +13,8 @@ import '../../../core/kategorien/kategorien_dialog.dart';
 import '../../../core/kategorien/kategorien_provider.dart';
 import '../../../core/l10n/l10n.dart';
 import '../../../core/modus/modus_provider.dart';
+import '../../../core/neuigkeiten/neuigkeiten_provider.dart';
+import '../../../core/neuigkeiten/neuigkeiten_regeln.dart';
 import '../../../core/network/network.dart';
 import '../../../core/nutzer/member.dart';
 import '../../../core/nutzer/members_provider.dart';
@@ -283,9 +285,20 @@ class _AufgabeFormularState extends ConsumerState<AufgabeFormular> {
   }
 
   Future<void> _speichern(Aufgabe aufgabe) async {
+    final alt = widget.aufgabe;
     final ok = await ref
         .read(aufgabeSpeichernProvider.notifier)
-        .speichern(aufgabe);
+        .speichern(
+          aufgabe,
+          neuigkeiten: alt == null
+              ? const []
+              : neuigkeitenFuerAenderung(
+                  alt: alt,
+                  neu: aufgabe,
+                  l10n: context.l10n,
+                  von: ref.read(ichNameProvider),
+                ),
+        );
     // isCurrent: Wurde inzwischen geschlossen, träfe pop die Seite darunter.
     if (ok && mounted && ModalRoute.of(context)!.isCurrent) {
       Navigator.pop(context);
