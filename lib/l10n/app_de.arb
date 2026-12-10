@@ -20,6 +20,21 @@
   "@kalenderAnzahl": {
     "placeholders": {"n": {"type": "int"}}
   },
+  "gutscheinFormularEmoji": "Emoji",
+  "gutscheinFormularName": "Name",
+  "gutscheinFormularPreisTitel": "Preis ändern",
+  "gutscheinFormularFarbeTitel": "Farbe",
+  "gutscheinFormularWeniger": "Weniger",
+  "gutscheinFormularMehr": "Mehr",
+  "gutscheinFormularSpeichern": "Speichern",
+  "gutscheinFormularLoeschen": "Löschen",
+  "gutscheinFormularLoeschenTitel": "„{name}“ löschen?",
+  "@gutscheinFormularLoeschenTitel": {
+    "placeholders": {
+      "name": { "type": "String" }
+    }
+  },
+  "gutscheinFormularLoeschenText": "Der Gutschein verschwindet für alle. Der Einlöse-Verlauf bleibt.",
   "gutscheineTitle": "Gutscheine",
   "nutzerTitle": "Nutzer-Einstellungen",
   "nutzerAdd": "Nutzer hinzufügen",

@@ -1,0 +1,201 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:scrubbit/core/theme/theme.dart';
+import 'package:scrubbit/features/gutscheine/domain/gutschein_farben.dart';
+import 'package:scrubbit/features/gutscheine/domain/gutschein_werte.dart';
+import 'package:scrubbit/features/gutscheine/presentation/gutschein_formular_karte.dart';
+import 'package:scrubbit/l10n/generated/app_localizations.dart';
+
+void main() {
+  GutscheinWerte? gespeichert;
+  var geloescht = 0;
+
+  Future<void> zeige(
+    WidgetTester tester, {
+    GutscheinWerte? anfang,
+    bool loeschbar = false,
+    double breite = 520,
+  }) async {
+    gespeichert = null;
+    geloescht = 0;
+    tester.view.physicalSize = Size(breite, 1400);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: AppTheme.light,
+        locale: const Locale('de'),
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        home: Scaffold(
+          body: SingleChildScrollView(
+            child: GutscheinFormularKarte(
+              anfang: anfang,
+              onSpeichern: (w) => gespeichert = w,
+              onLoeschen: loeschbar ? () => geloescht++ : null,
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  Finder preis() => find.byKey(const ValueKey('gutschein-preis'));
+  String preisText(WidgetTester tester) =>
+      tester.widget<TextField>(preis()).controller!.text;
+  Future<void> tippeName(WidgetTester tester, String name) async {
+    await tester.enterText(find.byKey(const ValueKey('gutschein-name')), name);
+    await tester.pump();
+  }
+
+  Future<void> haken(WidgetTester tester) async {
+    await tester.tap(find.bySemanticsLabel('Speichern'));
+    await tester.pump();
+  }
+
+  testWidgets('ohne Namen speichert der Haken nicht', (tester) async {
+    await zeige(tester);
+    await haken(tester);
+    expect(gespeichert, isNull);
+  });
+
+  testWidgets('Name getippt: Speichern liefert Standardwerte', (tester) async {
+    await zeige(tester);
+    await tippeName(tester, 'Zocken');
+    await haken(tester);
+    expect(gespeichert?.name, 'Zocken');
+    expect(gespeichert?.preis, 1);
+    expect(gespeichert?.farbe, gutscheinFarben.first);
+  });
+
+  testWidgets('Preis: − hält bei 1, + / +5 / +10 rechnen', (tester) async {
+    await zeige(tester);
+    await tester.tap(find.byTooltip('Weniger'));
+    await tester.pump();
+    expect(preisText(tester), '1');
+    await tester.tap(find.byTooltip('Mehr'));
+    await tester.pump();
+    expect(preisText(tester), '2');
+    await tester.tap(find.text('+5'));
+    await tester.pump();
+    expect(preisText(tester), '7');
+    await tester.tap(find.text('+10'));
+    await tester.pump();
+    expect(preisText(tester), '17');
+    await tester.tap(find.byTooltip('Weniger'));
+    await tester.pump();
+    expect(preisText(tester), '16');
+  });
+
+  testWidgets('Preis tippen: 12 gilt, 0 und leer werden 1', (tester) async {
+    await zeige(tester);
+    await tippeName(tester, 'A');
+    await tester.enterText(preis(), '12');
+    await haken(tester);
+    expect(gespeichert?.preis, 12);
+
+    await tester.enterText(preis(), '0');
+    await haken(tester);
+    expect(gespeichert?.preis, 1);
+
+    await tester.enterText(preis(), '');
+    await haken(tester);
+    expect(gespeichert?.preis, 1);
+  });
+
+  testWidgets('Preis-Pille in der Karte zeigt den Live-Wert', (tester) async {
+    await zeige(tester);
+    await tester.tap(find.text('+10'));
+    await tester.pump();
+    expect(
+      find.descendant(
+        of: find.byKey(const ValueKey('gutschein-pille')),
+        matching: find.text('11'),
+      ),
+      findsOneWidget,
+    );
+  });
+
+  testWidgets('zwölf Farben, die fünfte wählbar', (tester) async {
+    await zeige(tester);
+    for (var i = 0; i < 12; i++) {
+      expect(find.byKey(ValueKey('farbe-$i')), findsOneWidget);
+    }
+    await tester.tap(find.byKey(const ValueKey('farbe-4')));
+    await tester.pump();
+    await tippeName(tester, 'A');
+    await haken(tester);
+    expect(gespeichert?.farbe, gutscheinFarben[4]);
+  });
+
+  testWidgets('Bearbeiten füllt vor und zeigt Löschen', (tester) async {
+    await zeige(
+      tester,
+      anfang: GutscheinWerte(
+        emoji: '🎮',
+        name: 'Zocken',
+        preis: 5,
+        farbe: gutscheinFarben[2],
+      ),
+      loeschbar: true,
+    );
+    expect(find.text('🎮'), findsOneWidget);
+    expect(find.text('Zocken'), findsOneWidget);
+    expect(preisText(tester), '5');
+    expect(find.text('Löschen'), findsOneWidget);
+    await haken(tester);
+    expect(gespeichert?.farbe, gutscheinFarben[2]);
+  });
+
+  testWidgets('Neu zeigt kein Löschen', (tester) async {
+    await zeige(tester);
+    expect(find.text('Löschen'), findsNothing);
+  });
+
+  testWidgets('Löschen fragt nach: Abbrechen tut nichts, Löschen löscht', (
+    tester,
+  ) async {
+    await zeige(
+      tester,
+      anfang: GutscheinWerte(
+        emoji: '🎮',
+        name: 'Zocken',
+        preis: 5,
+        farbe: gutscheinFarben.first,
+      ),
+      loeschbar: true,
+    );
+    await tester.tap(find.text('Löschen'));
+    await tester.pumpAndSettle();
+    expect(find.text('„Zocken“ löschen?'), findsOneWidget);
+    await tester.tap(find.text('Abbrechen'));
+    await tester.pumpAndSettle();
+    expect(geloescht, 0);
+
+    await tester.tap(find.text('Löschen'));
+    await tester.pumpAndSettle();
+    await tester.tap(
+      find.descendant(
+        of: find.byType(AlertDialog),
+        matching: find.text('Löschen'),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(geloescht, 1);
+  });
+
+  testWidgets('Handy 390: kein Überlauf, +5 und +10 untereinander der Reihe', (
+    tester,
+  ) async {
+    await zeige(tester, breite: 390);
+    expect(tester.takeException(), isNull);
+    final minus = tester.getTopLeft(find.byTooltip('Weniger')).dy;
+    expect(tester.getTopLeft(find.text('+5')).dy, greaterThan(minus));
+  });
+
+  testWidgets('Tablet 520: +5 steht in der Reihe von − und +', (tester) async {
+    await zeige(tester);
+    final minus = tester.getCenter(find.byTooltip('Weniger')).dy;
+    expect(tester.getCenter(find.text('+5')).dy, closeTo(minus, 4));
+  });
+}
