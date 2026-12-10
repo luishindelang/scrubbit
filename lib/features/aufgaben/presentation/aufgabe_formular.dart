@@ -58,11 +58,12 @@ Future<void> showAufgabeZurueckholen(
   final container = ProviderScope.containerOf(context);
   if (container.read(modusProvider) == Modus.kind) return;
   final messenger = ScaffoldMessenger.of(context);
+  final l10n = context.l10n;
   final Aufgabe? a;
   try {
     a = await container.read(aufgabenRepositoryProvider).nachId(aufgabeId);
   } on AppException catch (e) {
-    messenger.showSnackBar(SnackBar(content: Text(e.message)));
+    messenger.showSnackBar(SnackBar(content: Text(e.text(l10n))));
     return;
   }
   if (a == null || !context.mounted) return;
@@ -353,9 +354,9 @@ class _AufgabeFormularState extends ConsumerState<AufgabeFormular> {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       spacing: AppSpacing.md,
       children: [
-        if (speichern.error case AppException(:final message))
+        if (speichern.error case final AppException fehler)
           Text(
-            message,
+            fehler.text(context.l10n),
             style: theme.textTheme.bodyMedium?.copyWith(
               color: theme.colorScheme.error,
             ),
@@ -415,7 +416,7 @@ class _AufgabeFormularState extends ConsumerState<AufgabeFormular> {
             if (_nutzer.contains(m.userId)) m,
         ],
         fehler: speichern.error is AppException
-            ? (speichern.error! as AppException).message
+            ? (speichern.error! as AppException).text(l10n)
             : null,
         onZurueck: () => setState(() => _vorschau = false),
         onSpeichern: speichern.isLoading ? null : () => _speichern(aufgabe),

@@ -50,7 +50,7 @@ class _VerlaufListeState extends ConsumerState<VerlaufListe> {
                   mainAxisSize: MainAxisSize.min,
                   spacing: AppSpacing.md,
                   children: [
-                    Text(mapException(verlauf.error!).message),
+                    Text(mapException(verlauf.error!).text(l10n)),
                     FilledButton(
                       onPressed: () => ref.invalidate(verlaufProvider),
                       child: Text(l10n.startNeuLaden),

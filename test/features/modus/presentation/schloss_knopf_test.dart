@@ -222,7 +222,10 @@ void main() {
     await gibEin(tester, '1234');
     await tippe(tester, find.byTooltip('Entsperren'));
 
-    expect(find.text('Server kaputt'), findsOneWidget);
+    expect(
+      find.text('Der Server hat ein Problem. Bitte später erneut versuchen.'),
+      findsOneWidget,
+    );
     expect(zu, findsOneWidget);
   });
 
@@ -235,7 +238,10 @@ void main() {
 
     await tippe(tester, offen);
 
-    expect(find.text('Server kaputt'), findsOneWidget);
+    expect(
+      find.text('Der Server hat ein Problem. Bitte später erneut versuchen.'),
+      findsOneWidget,
+    );
     expect(offen, findsOneWidget);
   });
 
