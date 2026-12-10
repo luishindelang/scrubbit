@@ -13,6 +13,7 @@ import 'package:scrubbit/core/datum/datums_auswahl.dart';
 import 'package:scrubbit/core/household/household_providers.dart';
 import 'package:scrubbit/core/modus/modus_provider.dart';
 import 'package:scrubbit/core/network/network.dart';
+import 'package:scrubbit/core/neuigkeiten/neuigkeiten_repository.dart';
 import 'package:scrubbit/core/nutzer/members_repository.dart';
 import 'package:scrubbit/core/punkte/punkte_repository.dart';
 import 'package:scrubbit/core/widgets/aufgaben_karte.dart';
@@ -20,6 +21,7 @@ import 'package:scrubbit/core/widgets/person_avatar.dart';
 
 import '../../core/aufgaben/fake_aufgaben_repository.dart';
 import '../../core/household/fake_household_repository.dart';
+import '../../core/neuigkeiten/fake_neuigkeiten_repository.dart';
 import '../../core/nutzer/fake_members_repository.dart';
 import '../../core/punkte/fake_punkte_repository.dart';
 import '../../test_app.dart';
@@ -194,19 +196,49 @@ void main() {
       expect(find.widgetWithText(AppBar, 'Übersicht'), findsOneWidget);
     });
 
-    testWidgets('Glocke ist sichtbar ohne Aktion', (tester) async {
-      await pumpTablet(tester);
+    testWidgets(
+      'Glocke zeigt die Zahl der Ungelesenen und öffnet das Fenster',
+      (tester) async {
+        await tester.binding.setSurfaceSize(tablet);
+        addTearDown(() => tester.binding.setSurfaceSize(null));
+        await tester.pumpWidget(
+          await buildTestApp(
+            overrides: [
+              currentHouseholdProvider.overrideWithValue(const AsyncData(anna)),
+              aufgabenRepositoryProvider.overrideWithValue(
+                FakeAufgabenRepository(aufgaben: aufgaben),
+              ),
+              membersRepositoryProvider.overrideWithValue(
+                FakeMembersRepository(),
+              ),
+              punkteRepositoryProvider.overrideWithValue(
+                FakePunkteRepository(),
+              ),
+              neuigkeitenRepositoryProvider.overrideWithValue(
+                FakeNeuigkeitenRepository(
+                  liste: [
+                    neuigkeit('1'),
+                    neuigkeit('2'),
+                    neuigkeit('3', gelesen: true),
+                  ],
+                ),
+              ),
+              uhrProvider.overrideWithValue(() => DateTime(2025, 7, 23, 10)),
+            ],
+          ),
+        );
+        await tester.pumpAndSettle();
 
-      final glocke = tester.widget<IconButton>(
-        find.ancestor(
-          of: find.byTooltip('Neuigkeiten'),
-          matching: find.byType(IconButton),
-        ),
-      );
+        expect(
+          find.descendant(of: find.byType(Badge), matching: find.text('2')),
+          findsOneWidget,
+        );
 
-      expect(find.byTooltip('Neuigkeiten'), findsOneWidget);
-      expect(glocke.onPressed, isNull);
-    });
+        await tap(tester, find.byTooltip('Neuigkeiten'));
+
+        expect(find.text('Alle gelesen'), findsOneWidget);
+      },
+    );
   });
 
   group('Tablet', () {

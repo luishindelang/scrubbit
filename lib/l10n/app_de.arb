@@ -556,5 +556,26 @@
     "placeholders": {
       "n": { "type": "int" }
     }
+  },
+  "neuigkeitenAlleGelesen": "Alle gelesen",
+  "neuigkeitenLeer": "Noch keine Neuigkeiten",
+  "neuigkeitNeu": "Neu",
+  "neuigkeitArtWichtig": "Jetzt wichtig",
+  "neuigkeitArtGeaendert": "Geändert",
+  "neuigkeitArtNotiz": "Neue Notiz",
+  "neuigkeitArtNichtMitgemacht": "Nicht mitgemacht",
+  "neuigkeitTextWichtig": "Als wichtig markiert",
+  "neuigkeitTextGeaendert": "Aufgabe geändert",
+  "neuigkeitTextNotiz": "„{notiz}“",
+  "@neuigkeitTextNotiz": {
+    "placeholders": { "notiz": { "type": "String" } }
+  },
+  "neuigkeitTextVerschoben": "Verschoben auf {datum}",
+  "@neuigkeitTextVerschoben": {
+    "placeholders": { "datum": { "type": "String" } }
+  },
+  "neuigkeitMitVon": "{text} · von {von}",
+  "@neuigkeitMitVon": {
+    "placeholders": { "text": { "type": "String" }, "von": { "type": "String" } }
   }
 }
