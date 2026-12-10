@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../core/aufgaben/aufgabe.dart';
 import '../../../core/aufgaben/aufgaben_provider.dart';
 import '../../../core/aufgaben/kalender_tage.dart';
 import '../../../core/aufgaben/verschiebungen_provider.dart';
@@ -105,6 +106,16 @@ class KalenderNotifier extends Notifier<KalenderZustand> {
   void taeglichUmschalten() => state = state.kopie(taeglich: !state.taeglich);
 }
 
+/// Aufgaben, die der Nutzer-Filter und „Tägliche“ stehen lassen; ohne Nutzer bleiben sichtbar.
+List<Aufgabe> kalenderAufgaben(KalenderZustand z, List<Aufgabe> aufgaben) => [
+  for (final a in aufgaben)
+    if ((z.nutzerId == null ||
+            a.nutzer.isEmpty ||
+            a.nutzer.contains(z.nutzerId)) &&
+        (z.taeglich || !istTaeglich(a)))
+      a,
+];
+
 /// Aufgaben je Tag des Monatsrasters (Montag bis Sonntag), gefiltert.
 final kalenderTageProvider =
     Provider.autoDispose<Map<DateTime, List<TagesEintrag>>>((ref) {
@@ -116,16 +127,8 @@ final kalenderTageProvider =
       final erledigungen = ref.watch(erledigungenProvider).value ?? const [];
       final ersterTag = DateTime(z.monat.year, z.monat.month);
       final letzterTag = DateTime(z.monat.year, z.monat.month + 1, 0);
-      final nutzerId = z.nutzerId;
       return vorkommenProTag(
-        [
-          for (final a in aufgaben)
-            if ((nutzerId == null ||
-                    a.nutzer.isEmpty ||
-                    a.nutzer.contains(nutzerId)) &&
-                (z.taeglich || !istTaeglich(a)))
-              a,
-        ],
+        kalenderAufgaben(z, aufgaben),
         von: DateUtils.addDaysToDate(ersterTag, 1 - ersterTag.weekday),
         bis: DateUtils.addDaysToDate(letzterTag, 7 - letzterTag.weekday),
         heute: heute,
