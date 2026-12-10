@@ -41,6 +41,22 @@ ColorScheme _scheme(WidgetTester tester) =>
     Theme.of(tester.element(find.byType(KalenderJahrAnsicht))).colorScheme;
 
 void main() {
+  testWidgets('Handy 390: Name steht ganz, „X Aufgaben“ darunter', (
+    tester,
+  ) async {
+    await _pump(tester, breite: 390);
+    final name = find.text('September');
+    expect(tester.widget<Text>(name).maxLines, 1);
+    expect(
+      tester.getSize(name).height,
+      tester.getSize(find.text('Mai')).height,
+    );
+    expect(
+      tester.getTopLeft(find.text('0 Aufgaben').first).dy,
+      greaterThan(tester.getBottomLeft(find.text('Januar')).dy - 1),
+    );
+  });
+
   testWidgets('zeigt alle zwölf Monate', (tester) async {
     await _pump(tester);
     for (final m in [

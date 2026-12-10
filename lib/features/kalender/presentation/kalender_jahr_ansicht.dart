@@ -53,6 +53,7 @@ class KalenderJahrAnsicht extends StatelessWidget {
                         tage: tage,
                         heute: heuteTag,
                         onMonat: onMonat,
+                        schmal: spalten == 2,
                       ),
                     ),
                   ],
@@ -71,8 +72,11 @@ class _Monat extends StatelessWidget {
     required this.tage,
     required this.heute,
     required this.onMonat,
+    required this.schmal,
   });
 
+  /// Zwei Spalten: Name und Anzahl untereinander, sonst brechen Namen im Wort.
+  final bool schmal;
   final DateTime monat;
   final Map<DateTime, JahresTag> tage;
   final DateTime heute;
@@ -94,6 +98,16 @@ class _Monat extends StatelessWidget {
       daten: tage[DateTime(monat.year, monat.month, d)],
       istHeute: DateTime(monat.year, monat.month, d) == heute,
     );
+    final name = Text(
+      DateFormat.MMMM(locale).format(monat),
+      style: text.titleMedium,
+      maxLines: 1,
+      softWrap: false,
+    );
+    final anzahl = Text(
+      context.l10n.kalenderJahrAufgaben(summe),
+      style: text.bodySmall?.copyWith(color: scheme.onSurfaceVariant),
+    );
     final aktuell = monat.year == heute.year && monat.month == heute.month;
     return Material(
       color: scheme.surface,
@@ -111,22 +125,16 @@ class _Monat extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              Row(
-                children: [
-                  Expanded(
-                    child: Text(
-                      DateFormat.MMMM(locale).format(monat),
-                      style: text.titleMedium,
-                    ),
-                  ),
-                  Text(
-                    context.l10n.kalenderJahrAufgaben(summe),
-                    style: text.bodySmall?.copyWith(
-                      color: scheme.onSurfaceVariant,
-                    ),
-                  ),
-                ],
-              ),
+              if (schmal) ...[
+                name,
+                anzahl,
+              ] else
+                Row(
+                  children: [
+                    Expanded(child: name),
+                    anzahl,
+                  ],
+                ),
               const SizedBox(height: AppSpacing.xs),
               for (var zeile = 0; zeile < (versatz + laenge + 6) ~/ 7; zeile++)
                 Row(
