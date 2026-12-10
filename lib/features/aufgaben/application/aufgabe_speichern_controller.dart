@@ -3,6 +3,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/aufgaben/aufgabe.dart';
 import '../../../core/aufgaben/aufgaben_provider.dart';
 import '../../../core/aufgaben/aufgaben_repository.dart';
+import '../../../core/neuigkeiten/neuigkeit.dart';
+import '../../../core/neuigkeiten/neuigkeiten_provider.dart';
 
 final aufgabeSpeichernProvider =
     NotifierProvider.autoDispose<AufgabeSpeichernController, AsyncValue<void>>(
@@ -13,11 +15,17 @@ class AufgabeSpeichernController extends Notifier<AsyncValue<void>> {
   @override
   AsyncValue<void> build() => const AsyncData(null);
 
-  Future<bool> speichern(Aufgabe aufgabe) => _ausfuehren(() {
+  /// [neuigkeiten] landen nach dem Ändern in der Glocke; beim Anlegen gibt es keine.
+  Future<bool> speichern(
+    Aufgabe aufgabe, {
+    List<NeuigkeitEntwurf> neuigkeiten = const [],
+  }) => _ausfuehren(() async {
     final repository = ref.read(aufgabenRepositoryProvider);
-    return aufgabe.id == null
-        ? repository.anlegen(aufgabe)
-        : repository.aendern(aufgabe);
+    final id = aufgabe.id;
+    if (id == null) return repository.anlegen(aufgabe);
+    await repository.aendern(aufgabe);
+    if (neuigkeiten.isEmpty || !ref.mounted) return;
+    await ref.read(neuigkeitenProvider.notifier).melden(id, neuigkeiten);
   });
 
   Future<bool> loeschen(String id) =>
