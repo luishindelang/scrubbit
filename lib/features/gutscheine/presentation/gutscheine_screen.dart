@@ -61,7 +61,7 @@ class _GutscheineScreenState extends ConsumerState<GutscheineScreen> {
                   mainAxisSize: MainAxisSize.min,
                   spacing: AppSpacing.md,
                   children: [
-                    Text(mapException(fehler.error!).message),
+                    Text(mapException(fehler.error!).text(l10n)),
                     FilledButton(
                       onPressed: () => ref
                         ..invalidate(membersProvider)

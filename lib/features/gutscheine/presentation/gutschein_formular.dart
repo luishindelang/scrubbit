@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../core/l10n/l10n.dart';
+
 import '../../../core/gutscheine/gutschein.dart';
 import '../../../core/gutscheine/gutscheine_provider.dart';
 import '../../../core/modus/modus_provider.dart';
@@ -39,12 +41,13 @@ class _GutscheinFormularState extends ConsumerState<_GutscheinFormular> {
     _laeuft = true;
     final messenger = ScaffoldMessenger.of(context);
     final navigator = Navigator.of(context);
+    final l10n = context.l10n;
     try {
       await aktion(ref.read(gutscheineProvider.notifier));
       navigator.pop();
     } on AppException catch (e) {
       _laeuft = false;
-      messenger.showSnackBar(SnackBar(content: Text(e.message)));
+      messenger.showSnackBar(SnackBar(content: Text(e.text(l10n))));
     }
   }
 

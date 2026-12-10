@@ -74,7 +74,7 @@ class _HouseholdGateState extends ConsumerState<HouseholdGate> {
       body = const Center(child: CircularProgressIndicator());
     } else if (loaded.hasError) {
       body = _Message(
-        text: mapException(loaded.error!).message,
+        text: mapException(loaded.error!).text(l10n),
         actions: [reload],
       );
     } else {

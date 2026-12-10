@@ -58,7 +58,7 @@ class NeuigkeitenFenster extends ConsumerWidget {
             ],
           ),
           if (neuigkeiten.hasError && liste.isEmpty)
-            Text(mapException(neuigkeiten.error!).message)
+            Text(mapException(neuigkeiten.error!).text(l10n))
           else if (neuigkeiten.isLoading && liste.isEmpty)
             const Center(child: CircularProgressIndicator())
           else if (liste.isEmpty)
@@ -113,10 +113,11 @@ class NeuigkeitenFenster extends ConsumerWidget {
     Future<void> Function() aktion,
   ) async {
     final messenger = ScaffoldMessenger.of(context);
+    final l10n = context.l10n;
     try {
       await aktion();
     } on AppException catch (e) {
-      messenger.showSnackBar(SnackBar(content: Text(e.message)));
+      messenger.showSnackBar(SnackBar(content: Text(e.text(l10n))));
     }
   }
 }

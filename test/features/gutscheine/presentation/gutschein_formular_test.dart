@@ -104,7 +104,12 @@ void main() {
     await tester.tap(find.bySemanticsLabel('Speichern'));
     // Kein pumpAndSettle: Es würde die SnackBar wieder verschwinden lassen.
     await tester.pump(const Duration(milliseconds: 100));
-    expect(find.text('Kein Netz'), findsOneWidget);
+    expect(
+      find.text(
+        'Keine Verbindung zum Server. Bitte Internet prüfen und erneut versuchen.',
+      ),
+      findsOneWidget,
+    );
     expect(find.byKey(const ValueKey('gutschein-name')), findsOneWidget);
   });
 }

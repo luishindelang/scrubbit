@@ -225,6 +225,16 @@ void main() {
       expect(find.text('−4 Punkte'), findsOneWidget);
       expect(find.text('Bearbeiten'), findsNothing);
     });
+
+    testWidgets(
+      'Abzug fragt „Wer bekam den Abzug?“ statt „Wer hat’s erledigt?“',
+      (tester) async {
+        await oeffne(tester, eintrag(art: VerlaufArt.abzug));
+
+        expect(find.text('Wer bekam den Abzug?'), findsOneWidget);
+        expect(find.text('Wer hat’s erledigt?'), findsNothing);
+      },
+    );
   });
 
   group('Bearbeiten', () {

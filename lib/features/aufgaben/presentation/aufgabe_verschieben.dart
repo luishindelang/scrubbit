@@ -66,9 +66,9 @@ class AufgabeVerschieben extends ConsumerWidget {
       return;
     }
     final fehler = ref.read(aufgabeVerschiebenControllerProvider).error ?? '';
-    ScaffoldMessenger.of(
-      context,
-    ).showSnackBar(SnackBar(content: Text(mapException(fehler).message)));
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(content: Text(mapException(fehler).text(context.l10n))),
+    );
   }
 
   Future<void> _waehleDatum(

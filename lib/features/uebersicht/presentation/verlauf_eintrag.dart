@@ -83,9 +83,9 @@ class _EintragState extends ConsumerState<_Eintrag> {
     } on AppException catch (f) {
       if (!mounted) return;
       setState(() => _laeuft = false);
-      ScaffoldMessenger.of(
-        context,
-      ).showSnackBar(SnackBar(content: Text(mapException(f).message)));
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(mapException(f).text(context.l10n))),
+      );
     }
   }
 
@@ -250,7 +250,10 @@ class _EintragState extends ConsumerState<_Eintrag> {
             ),
         ],
       ),
-      Text(l10n.aufgabeAbhakenWer, style: theme.textTheme.titleSmall),
+      Text(
+        abzug ? l10n.verlaufAbzugWer : l10n.aufgabeAbhakenWer,
+        style: theme.textTheme.titleSmall,
+      ),
       Wrap(
         spacing: AppSpacing.md,
         runSpacing: AppSpacing.sm,

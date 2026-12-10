@@ -58,11 +58,12 @@ Future<void> showAufgabeZurueckholen(
   final container = ProviderScope.containerOf(context);
   if (container.read(modusProvider) == Modus.kind) return;
   final messenger = ScaffoldMessenger.of(context);
+  final l10n = context.l10n;
   final Aufgabe? a;
   try {
     a = await container.read(aufgabenRepositoryProvider).nachId(aufgabeId);
   } on AppException catch (e) {
-    messenger.showSnackBar(SnackBar(content: Text(e.message)));
+    messenger.showSnackBar(SnackBar(content: Text(e.text(l10n))));
     return;
   }
   if (a == null || !context.mounted) return;
@@ -122,6 +123,7 @@ class _AufgabeFormularState extends ConsumerState<AufgabeFormular> {
   // Solange das Wann unberührt ist, bleibt es wie gespeichert; neu berechnet
   // würde „Heute“ einer gestern angelegten Aufgabe auf heute rutschen.
   bool _wannGeaendert = false;
+  bool _fehlerZeigen = false;
 
   @override
   void initState() {
@@ -214,6 +216,14 @@ class _AufgabeFormularState extends ConsumerState<AufgabeFormular> {
       _wann != null &&
       (_wann != Wann.datum || _eintraege > 0) &&
       (_eintraege < 2 || _verknuepfung != null);
+
+  List<String> _fehlende(AppLocalizations l10n) => [
+    if (_emoji.text.trim().isEmpty) l10n.aufgabeEmoji,
+    if (_name.text.trim().isEmpty) l10n.aufgabeName,
+    if (!(_wiederholt ? _wiederholung.vollstaendig : _wannVollstaendig))
+      l10n.aufgabeWann,
+    if (!_zeitGueltig) l10n.aufgabeUhrzeit,
+  ];
 
   bool get _zeitGueltig {
     final von = _von;
@@ -344,9 +354,9 @@ class _AufgabeFormularState extends ConsumerState<AufgabeFormular> {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       spacing: AppSpacing.md,
       children: [
-        if (speichern.error case AppException(:final message))
+        if (speichern.error case final AppException fehler)
           Text(
-            message,
+            fehler.text(context.l10n),
             style: theme.textTheme.bodyMedium?.copyWith(
               color: theme.colorScheme.error,
             ),
@@ -406,7 +416,7 @@ class _AufgabeFormularState extends ConsumerState<AufgabeFormular> {
             if (_nutzer.contains(m.userId)) m,
         ],
         fehler: speichern.error is AppException
-            ? (speichern.error! as AppException).message
+            ? (speichern.error! as AppException).text(l10n)
             : null,
         onZurueck: () => setState(() => _vorschau = false),
         onSpeichern: speichern.isLoading ? null : () => _speichern(aufgabe),
@@ -467,13 +477,26 @@ class _AufgabeFormularState extends ConsumerState<AufgabeFormular> {
                   ? () => _speichern(_aufgabe(householdId, kategorie?.id))
                   : null,
             )
-          else
-            FilledButton(
-              onPressed: vollstaendig && householdId != null
-                  ? () => setState(() => _vorschau = true)
+          else ...[
+            if (_fehlerZeigen && _fehlende(l10n).isNotEmpty)
+              Text(
+                l10n.aufgabeFehltHinweis(_fehlende(l10n).join(', ')),
+                key: const ValueKey('aufgabe-fehlt'),
+                style: TextStyle(color: Theme.of(context).colorScheme.error),
+              ),
+            GestureDetector(
+              behavior: HitTestBehavior.opaque,
+              onTap: _fehlende(l10n).isNotEmpty
+                  ? () => setState(() => _fehlerZeigen = true)
                   : null,
-              child: Text(l10n.aufgabeWeiter),
+              child: FilledButton(
+                onPressed: vollstaendig && householdId != null
+                    ? () => setState(() => _vorschau = true)
+                    : null,
+                child: Text(l10n.aufgabeWeiter),
+              ),
             ),
+          ],
         ],
       ),
     );
@@ -501,6 +524,7 @@ class _AufgabeFormularState extends ConsumerState<AufgabeFormular> {
           ],
           // Ein Text-Label würde in dem schmalen Feld abgeschnitten.
           decoration: InputDecoration(
+            errorText: _fehlerZeigen && _emoji.text.trim().isEmpty ? '' : null,
             hint: Icon(
               Icons.add_reaction_outlined,
               semanticLabel: l10n.aufgabeEmoji,
@@ -516,6 +540,7 @@ class _AufgabeFormularState extends ConsumerState<AufgabeFormular> {
           maxLength: 200,
           decoration: InputDecoration(
             labelText: l10n.aufgabeName,
+            errorText: _fehlerZeigen && _name.text.trim().isEmpty ? '' : null,
             counterText: '',
           ),
           onChanged: (_) => setState(() => _vorlageGewaehlt = false),

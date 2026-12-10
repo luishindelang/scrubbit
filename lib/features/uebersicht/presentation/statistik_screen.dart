@@ -107,7 +107,7 @@ class _StatistikScreenState extends ConsumerState<StatistikScreen> {
         mainAxisSize: MainAxisSize.min,
         spacing: AppSpacing.md,
         children: [
-          Text(mapException(daten.error!).message),
+          Text(mapException(daten.error!).text(l10n)),
           FilledButton(
             onPressed: () => ref.invalidate(statistikProvider),
             child: Text(l10n.startNeuLaden),

@@ -152,7 +152,7 @@ class _WiederkehrendListeState extends ConsumerState<WiederkehrendListe> {
         if (aufgaben.isLoading)
           const Center(child: CircularProgressIndicator())
         else if (aufgaben.hasError)
-          Text(mapException(aufgaben.error!).message)
+          Text(mapException(aufgaben.error!).text(l10n))
         else if (sichtbar.isEmpty)
           Text(l10n.uebersichtLeer)
         else
