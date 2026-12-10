@@ -188,7 +188,12 @@ void main() {
       FakeMembersRepository(listError: const NetworkException()),
     );
 
-    expect(find.text('Keine Verbindung zum Server.'), findsOneWidget);
+    expect(
+      find.text(
+        'Keine Verbindung zum Server. Bitte Internet prüfen und erneut versuchen.',
+      ),
+      findsOneWidget,
+    );
   });
 
   testWidgets('anderer Ladefehler zeigt den allgemeinen Text', (tester) async {
@@ -275,7 +280,10 @@ void main() {
     await tap(tester, schalter(strafpunkte));
 
     expect(
-      find.widgetWithText(SnackBar, 'Keine Verbindung zum Server.'),
+      find.widgetWithText(
+        SnackBar,
+        'Keine Verbindung zum Server. Bitte Internet prüfen und erneut versuchen.',
+      ),
       findsOneWidget,
     );
   });
@@ -300,7 +308,10 @@ void main() {
     await tap(tester, inCard('u1', find.byTooltip('Farbe 4')));
 
     expect(
-      find.widgetWithText(SnackBar, 'Keine Verbindung zum Server.'),
+      find.widgetWithText(
+        SnackBar,
+        'Keine Verbindung zum Server. Bitte Internet prüfen und erneut versuchen.',
+      ),
       findsOneWidget,
     );
   });

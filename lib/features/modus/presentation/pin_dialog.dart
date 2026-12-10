@@ -41,7 +41,8 @@ class _PinDialogState extends ConsumerState<PinDialog> {
 
   Future<void> _absenden() async {
     final falsch = context.l10n.pinFalsch;
-    final zuFrueh = context.l10n.pinCodeZuFrueh;
+    final l10n = context.l10n;
+    final zuFrueh = l10n.pinCodeZuFrueh;
     setState(() {
       _laeuft = true;
       _fehler = null;
@@ -63,7 +64,7 @@ class _PinDialogState extends ConsumerState<PinDialog> {
         if (!ok) fehler = falsch;
       }
     } on AppException catch (e) {
-      fehler = e is RateLimitException ? zuFrueh : e.message;
+      fehler = e is RateLimitException ? zuFrueh : e.text(l10n);
     }
     // Während des Aufrufs abgebrochen: nicht die Seite darunter schließen.
     if (!mounted || !ModalRoute.of(context)!.isCurrent) return;
@@ -76,7 +77,8 @@ class _PinDialogState extends ConsumerState<PinDialog> {
   }
 
   Future<void> _vergessen() async {
-    final zuFrueh = context.l10n.pinCodeZuFrueh;
+    final l10n = context.l10n;
+    final zuFrueh = l10n.pinCodeZuFrueh;
     setState(() {
       _laeuft = true;
       _fehler = null;
@@ -85,7 +87,7 @@ class _PinDialogState extends ConsumerState<PinDialog> {
     try {
       await widget.vergessen!();
     } on AppException catch (e) {
-      fehler = e is RateLimitException ? zuFrueh : e.message;
+      fehler = e is RateLimitException ? zuFrueh : e.text(l10n);
     }
     if (!mounted || !ModalRoute.of(context)!.isCurrent) return;
     if (fehler == null) return Navigator.of(context).pop(false);

@@ -143,7 +143,10 @@ void main() {
 
     await gibNeuePin(tester);
 
-    expect(find.text('Server kaputt'), findsOneWidget);
+    expect(
+      find.text('Der Server hat ein Problem. Bitte später erneut versuchen.'),
+      findsOneWidget,
+    );
     await tippe(tester, find.byTooltip('Abbrechen'));
     expect(zu, findsOneWidget);
   });

@@ -40,7 +40,9 @@ class NutzerScreen extends ConsumerWidget {
               loading: () => const Center(child: CircularProgressIndicator()),
               error: (error, _) => Center(
                 child: Text(
-                  error is AppException ? error.message : l10n.nutzerLoadError,
+                  error is AppException
+                      ? error.text(l10n)
+                      : l10n.nutzerLoadError,
                   textAlign: TextAlign.center,
                 ),
               ),
@@ -205,10 +207,11 @@ class _MemberCard extends ConsumerWidget {
 
 Future<void> _save(BuildContext context, Future<void> saving) async {
   final messenger = ScaffoldMessenger.of(context);
+  final l10n = context.l10n;
   try {
     await saving;
   } on AppException catch (e) {
-    messenger.showSnackBar(SnackBar(content: Text(e.message)));
+    messenger.showSnackBar(SnackBar(content: Text(e.text(l10n))));
   }
 }
 

@@ -1,6 +1,10 @@
+import 'dart:async';
 import 'dart:io';
 
+import 'package:http/http.dart' as http;
 import 'package:supabase_flutter/supabase_flutter.dart';
+
+import '../../l10n/generated/app_localizations.dart';
 
 /// Einheitlicher Fehler für die UI. Screens sehen nur diesen Typ,
 /// nie die rohen Supabase- oder Socket-Fehler.
@@ -45,6 +49,13 @@ class ValidationException extends AppException {
   const ValidationException(super.message);
 }
 
+/// Gibt es schon, oder wurde gleichzeitig geändert (409, Unique-Verstoß).
+class ConflictException extends AppException {
+  const ConflictException([
+    super.message = 'Gibt es schon oder wurde gerade geändert.',
+  ]);
+}
+
 /// Zu viele Anfragen, z. B. zwei Code-Mails innerhalb von 60 Sekunden.
 class RateLimitException extends AppException {
   const RateLimitException([
@@ -52,23 +63,54 @@ class RateLimitException extends AppException {
   ]);
 }
 
+/// Text für den Nutzer in der gewählten Sprache. `message` ist nur Rückfall
+/// und Log-Text: rohe Server-Meldungen sind englisch.
+extension AppExceptionText on AppException {
+  String text(AppLocalizations l10n) => switch (this) {
+    NetworkException() => l10n.fehlerNetz,
+    AuthenticationException() => l10n.fehlerAnmeldung,
+    PermissionException() => l10n.fehlerKeineBerechtigung,
+    NotFoundException() => l10n.fehlerNichtGefunden,
+    ConflictException() => l10n.fehlerKonflikt,
+    ServerException() => l10n.fehlerServer,
+    RateLimitException() => l10n.fehlerZuVieleAnfragen,
+    UnknownException() => l10n.fehlerUnbekannt,
+    ValidationException(:final message) => message,
+  };
+}
+
+/// HTTP-Status (Auth, Storage) oder Postgrest-Code auf eine Art abbilden.
+AppException _nachCode(String? code, AppException rest) => switch (code) {
+  '401' || 'PGRST301' => const AuthenticationException(),
+  '403' || '42501' => const PermissionException(),
+  '404' || 'PGRST116' => const NotFoundException(),
+  '409' || '23505' => const ConflictException(),
+  _ when code != null && code.startsWith('5') => const ServerException(),
+  _ => rest,
+};
+
 /// Übersetzt beliebige Fehler in eine [AppException].
 AppException mapException(Object error) {
   return switch (error) {
     AppException e => e,
-    SocketException() || HttpException() => const NetworkException(),
+    SocketException() ||
+    HttpException() ||
+    http.ClientException() ||
+    TimeoutException() ||
+    AuthRetryableFetchException() => const NetworkException(),
     AuthException(statusCode: '429') ||
     AuthException(
       code: 'over_email_send_rate_limit',
     ) => const RateLimitException(),
-    AuthException e => AuthenticationException(e.message),
-    PostgrestException e => switch (e.code) {
-      'PGRST116' => const NotFoundException(),
-      '42501' => const PermissionException(),
-      'P0001' => ValidationException(e.message),
-      _ => ServerException(e.message),
-    },
-    StorageException e => ServerException(e.message),
+    AuthException e => _nachCode(
+      e.statusCode,
+      AuthenticationException(e.message),
+    ),
+    PostgrestException(code: 'P0001', :final message) => ValidationException(
+      message,
+    ),
+    PostgrestException e => _nachCode(e.code, ServerException(e.message)),
+    StorageException e => _nachCode(e.statusCode, ServerException(e.message)),
     _ => const UnknownException(),
   };
 }
