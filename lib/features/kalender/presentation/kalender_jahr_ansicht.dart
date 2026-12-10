@@ -4,17 +4,15 @@ import 'package:intl/intl.dart';
 import '../../../core/l10n/l10n.dart';
 import '../../../core/theme/theme.dart';
 
-/// Was die Jahresansicht über einen Tag wissen muss: Anzahl, wichtig ja/nein
-/// und die Punktfarben (leer = eine neutrale Farbe). Nur Tage mit Aufgaben.
+/// Ein Tag mit Aufgaben: Anzahl, wichtig ja/nein, Punktfarben (leer = neutral).
 typedef JahresTag = ({int anzahl, bool wichtig, List<Color> farben});
 
 const _maxPunkte = 3;
 const _tagKreis = 24.0;
 const _punkt = 5.0;
+const _punktZeile = _punkt + 4;
 
-/// Zwölf Monate eines Jahres: Punkte unter den Tagen, Tage mit wichtigen
-/// Aufgaben neongelb, je Monat leise die Zahl der Aufgaben. Kein eigener
-/// Scroll-Container, das Gerüst scrollt.
+/// Zwölf Monate eines Jahres ohne eigenen Scroll-Container, das Gerüst scrollt.
 class KalenderJahrAnsicht extends StatelessWidget {
   const KalenderJahrAnsicht({
     super.key,
@@ -86,7 +84,7 @@ class _Monat extends StatelessWidget {
     final text = Theme.of(context).textTheme;
     final locale = Localizations.localeOf(context).toString();
     final laenge = DateUtils.getDaysInMonth(monat.year, monat.month);
-    final versatz = (monat.weekday - 1) % 7; // Montag zuerst
+    final versatz = (monat.weekday - 1) % 7;
     var summe = 0;
     for (var d = 1; d <= laenge; d++) {
       summe += tage[DateTime(monat.year, monat.month, d)]?.anzahl ?? 0;
@@ -138,7 +136,7 @@ class _Monat extends StatelessWidget {
                         child:
                             (zeile * 7 + s - versatz + 1) < 1 ||
                                 (zeile * 7 + s - versatz + 1) > laenge
-                            ? const SizedBox(height: _tagKreis + _punkt + 4)
+                            ? const SizedBox(height: _tagKreis + _punktZeile)
                             : zelle(zeile * 7 + s - versatz + 1),
                       ),
                   ],
@@ -191,7 +189,7 @@ class _Tag extends StatelessWidget {
           ),
         ),
         SizedBox(
-          height: _punkt + 4,
+          height: _punktZeile,
           child: Row(
             mainAxisSize: MainAxisSize.min,
             children: [
