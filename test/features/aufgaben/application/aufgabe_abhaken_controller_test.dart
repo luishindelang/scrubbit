@@ -120,7 +120,11 @@ void main() {
   });
 
   group('Neuigkeiten', () {
-    const entwurf = (art: NeuigkeitArt.nichtMitgemacht, text: 'Ben fehlt');
+    const entwurf = (
+      art: NeuigkeitArt.nichtMitgemacht,
+      text: 'Ben fehlt',
+      empfaenger: null,
+    );
 
     Future<bool> mitNews(
       FakeErledigungenRepository repo,

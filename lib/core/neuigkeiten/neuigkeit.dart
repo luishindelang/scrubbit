@@ -14,7 +14,12 @@ enum NeuigkeitArt {
 }
 
 /// Text und Art einer Neuigkeit, die noch nicht gespeichert ist.
-typedef NeuigkeitEntwurf = ({NeuigkeitArt art, String text});
+/// [empfaenger]: user_ids, null = ganzer Haushalt (Spalte `news.empfaenger`).
+typedef NeuigkeitEntwurf = ({
+  NeuigkeitArt art,
+  String text,
+  List<String>? empfaenger,
+});
 
 /// Eine Zeile aus `scrubbit.news`; `gelesen` gilt für den ganzen Haushalt.
 class Neuigkeit {
@@ -54,4 +59,13 @@ class Neuigkeit {
   /// Null, wenn die Aufgabe gelöscht wurde oder es keine gibt.
   final String? titel;
   final String? emoji;
+}
+
+/// Zeilen aus `news` ohne die Push-only-Arten (`verpasst`, `steht_an`) und alles Unbekannte.
+List<Neuigkeit> neuigkeitenAusJson(List<Map<String, dynamic>> rows) {
+  final arten = NeuigkeitArt.values.map((a) => a.db).toSet();
+  return [
+    for (final row in rows)
+      if (arten.contains(row['art'])) Neuigkeit.fromJson(row),
+  ];
 }

@@ -18,13 +18,27 @@ List<NeuigkeitEntwurf> neuigkeitenFuerAenderung({
   if (alt.geloescht || neu.geloescht) return const [];
   String mit(String text) => _mitVon(l10n, text, von);
   final notiz = neu.notiz;
+  // Leere Nutzerliste = „Alle“ = ganzer Haushalt.
+  final an = neu.nutzer.isEmpty ? null : neu.nutzer;
   return [
     if (!alt.wichtig && neu.wichtig)
-      (art: NeuigkeitArt.jetztWichtig, text: mit(l10n.neuigkeitTextWichtig)),
+      (
+        art: NeuigkeitArt.jetztWichtig,
+        text: mit(l10n.neuigkeitTextWichtig),
+        empfaenger: an,
+      ),
     if (_inhalt(alt) != _inhalt(neu))
-      (art: NeuigkeitArt.geaendert, text: mit(l10n.neuigkeitTextGeaendert)),
+      (
+        art: NeuigkeitArt.geaendert,
+        text: mit(l10n.neuigkeitTextGeaendert),
+        empfaenger: an,
+      ),
     if (notiz != null && notiz.isNotEmpty && notiz != alt.notiz)
-      (art: NeuigkeitArt.neueNotiz, text: mit(l10n.neuigkeitTextNotiz(notiz))),
+      (
+        art: NeuigkeitArt.neueNotiz,
+        text: mit(l10n.neuigkeitTextNotiz(notiz)),
+        empfaenger: an,
+      ),
   ];
 }
 
@@ -33,10 +47,12 @@ NeuigkeitEntwurf neuigkeitVerschoben({
   required AppLocalizations l10n,
   required String datum,
   String? von,
+  List<String>? empfaenger,
 }) {
   return (
     art: NeuigkeitArt.geaendert,
     text: _mitVon(l10n, l10n.neuigkeitTextVerschoben(datum), von),
+    empfaenger: empfaenger,
   );
 }
 
@@ -70,6 +86,7 @@ List<NeuigkeitEntwurf> neuigkeitenNichtMitgemacht({
           (
             art: NeuigkeitArt.nichtMitgemacht,
             text: l10n.neuigkeitTextNichtMitgemacht(m.name, erledigt, punkte),
+            empfaenger: [m.userId],
           ),
   ];
 }

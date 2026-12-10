@@ -138,6 +138,8 @@
   "householdOpenPortal": "Portal öffnen",
   "householdReload": "Neu laden",
   "portalAccountTitle": "Konto verwalten",
+  "pushVerteilerTitel": "Push einrichten",
+  "pushVerteilerText": "Für Benachrichtigungen brauchst du die ntfy-App.",
   "portalOpenError": "Portal konnte nicht geöffnet werden.",
   "modusSperren": "Kinder-Modus starten",
   "modusEntsperren": "Eltern-Modus entsperren",

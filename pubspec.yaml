@@ -42,6 +42,8 @@ dependencies:
     sdk: flutter
   intl: ^0.20.2
   url_launcher: ^6.3.3
+  unifiedpush: 6.2.1
+  flutter_local_notifications: 19.5.0
 
 dev_dependencies:
   flutter_test:
@@ -111,3 +113,7 @@ flutter:
   #
   # For details regarding fonts from package dependencies,
   # see https://flutter.dev/to/font-from-package
+
+dependency_overrides:
+  unifiedpush_linux:
+    path: tool/stubs/unifiedpush_linux

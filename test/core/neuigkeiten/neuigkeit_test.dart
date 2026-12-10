@@ -33,6 +33,41 @@ void main() {
     expect(n.gelesen, isTrue);
   });
 
+  Map<String, dynamic> zeile(String id, String art) => {
+    'id': id,
+    'art': art,
+    'aufgabe_id': null,
+    'text': 'x',
+    'am': '2025-07-23T08:00:00Z',
+    'gelesen': false,
+    'tasks': null,
+  };
+
+  test('neuigkeitenAusJson behält die 4 Glocken-Arten in Reihenfolge', () {
+    final r = neuigkeitenAusJson([
+      for (final (i, a) in NeuigkeitArt.values.indexed) zeile('n$i', a.db),
+    ]);
+    expect([for (final n in r) n.art], NeuigkeitArt.values);
+    expect([for (final n in r) n.id], ['n0', 'n1', 'n2', 'n3']);
+  });
+
+  test('neuigkeitenAusJson überspringt verpasst und steht_an', () {
+    final r = neuigkeitenAusJson([
+      zeile('a', 'verpasst'),
+      zeile('b', 'geaendert'),
+      zeile('c', 'steht_an'),
+    ]);
+    expect([for (final n in r) n.id], ['b']);
+  });
+
+  test('neuigkeitenAusJson stürzt bei unbekannter art nicht ab', () {
+    expect(neuigkeitenAusJson([zeile('a', 'xyz')]), isEmpty);
+  });
+
+  test('neuigkeitenAusJson mit leerer Liste ist leer', () {
+    expect(neuigkeitenAusJson([]), isEmpty);
+  });
+
   test('jede Art kennt ihren DB-Wert', () {
     expect(
       [for (final a in NeuigkeitArt.values) a.db],

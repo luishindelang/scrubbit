@@ -61,8 +61,8 @@ void main() {
     final repo = FakeNeuigkeitenRepository();
     final c = await load(repo);
     await c.read(neuigkeitenProvider.notifier).melden('t1', [
-      (art: NeuigkeitArt.geaendert, text: 'a'),
-      (art: NeuigkeitArt.neueNotiz, text: 'b'),
+      (art: NeuigkeitArt.geaendert, text: 'a', empfaenger: null),
+      (art: NeuigkeitArt.neueNotiz, text: 'b', empfaenger: null),
     ]);
     expect(repo.angelegt.length, 2);
 
@@ -70,7 +70,45 @@ void main() {
       FakeNeuigkeitenRepository(error: const NetworkException('weg')),
     );
     await kaputt.read(neuigkeitenProvider.notifier).melden('t1', [
-      (art: NeuigkeitArt.geaendert, text: 'a'),
+      (art: NeuigkeitArt.geaendert, text: 'a', empfaenger: null),
+    ]);
+  });
+
+  test('melden speichert den Empfänger je Entwurf', () async {
+    final repo = FakeNeuigkeitenRepository();
+    final c = await load(repo);
+    await c.read(neuigkeitenProvider.notifier).melden('t1', [
+      (art: NeuigkeitArt.geaendert, text: 'a', empfaenger: ['u1', 'u2']),
+      (art: NeuigkeitArt.neueNotiz, text: 'b', empfaenger: null),
+    ]);
+    expect(repo.empfaenger, [
+      ['u1', 'u2'],
+      null,
+    ]);
+  });
+
+  test('anlegen ohne empfaenger gibt null ans Repository', () async {
+    final repo = FakeNeuigkeitenRepository();
+    final c = await load(repo);
+    await c
+        .read(neuigkeitenProvider.notifier)
+        .anlegen(art: NeuigkeitArt.geaendert, aufgabeId: 't1', text: 'x');
+    expect(repo.empfaenger, [null]);
+  });
+
+  test('anlegen mit empfaenger gibt die Liste ans Repository', () async {
+    final repo = FakeNeuigkeitenRepository();
+    final c = await load(repo);
+    await c
+        .read(neuigkeitenProvider.notifier)
+        .anlegen(
+          art: NeuigkeitArt.geaendert,
+          aufgabeId: 't1',
+          text: 'x',
+          empfaenger: ['u1'],
+        );
+    expect(repo.empfaenger, [
+      ['u1'],
     ]);
   });
 }

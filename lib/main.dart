@@ -7,10 +7,13 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 
 import 'app/app.dart';
 import 'core/config/env.dart';
+import 'core/push/unified_push_quelle.dart';
 import 'core/storage/preferences_provider.dart';
 
-Future<void> main() async {
+Future<void> main(List<String> args) async {
   WidgetsFlutterBinding.ensureInitialized();
+  // UnifiedPush startet die App für Nachrichten ohne Oberfläche.
+  if (await pushStarten(args)) return;
 
   // Die OFL verlangt, dass der Lizenztext mit den Schriften ausgeliefert wird.
   LicenseRegistry.addLicense(() async* {

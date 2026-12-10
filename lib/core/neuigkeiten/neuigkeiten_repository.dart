@@ -18,7 +18,7 @@ class NeuigkeitenRepository {
         .select('id, art, aufgabe_id, text, am, gelesen, tasks(titel, emoji)')
         .eq('household_id', householdId)
         .order('am', ascending: false);
-    return rows.map(Neuigkeit.fromJson).toList();
+    return neuigkeitenAusJson(rows);
   });
 
   Future<void> anlegen(
@@ -26,12 +26,14 @@ class NeuigkeitenRepository {
     required NeuigkeitArt art,
     String? aufgabeId,
     required String text,
+    List<String>? empfaenger,
   }) => guard(() async {
     await _table.insert({
       'household_id': householdId,
       'art': art.db,
       'aufgabe_id': aufgabeId,
       'text': text,
+      'empfaenger': empfaenger,
     });
   });
 

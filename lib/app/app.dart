@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../core/l10n/l10n.dart';
+import '../core/network/network.dart';
+import '../core/push/push_provider.dart';
 import '../core/theme/theme.dart';
 import '../features/settings/application/locale_provider.dart';
 import '../features/settings/application/theme_mode_provider.dart';
@@ -18,6 +20,8 @@ class App extends ConsumerWidget {
     final spec = ref.watch(themePresetsProvider).active.spec;
     final locale = ref.watch(localeProvider);
     final router = ref.watch(routerProvider);
+    // Push meldet sich nach Login an; ohne Backend gibt es nichts zu melden.
+    if (ref.watch(hasSupabaseProvider)) ref.watch(pushProvider);
 
     return MaterialApp.router(
       onGenerateTitle: (context) => context.l10n.appTitle,

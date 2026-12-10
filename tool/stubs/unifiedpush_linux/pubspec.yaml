@@ -1,0 +1,17 @@
+# Ersetzt unifiedpush_linux: Dessen Abhängigkeit webcrypto baut native Teile (NASM nötig)
+# und bricht damit flutter test/build auf Windows. ScrubbIt hat kein Linux-Ziel.
+name: unifiedpush_linux
+version: 1.0.0
+publish_to: none
+environment:
+  sdk: ^3.0.0
+  flutter: ">=3.0.0"
+dependencies:
+  flutter:
+    sdk: flutter
+flutter:
+  plugin:
+    implements: unifiedpush
+    platforms:
+      linux:
+        dartPluginClass: UnifiedPushLinux

@@ -58,6 +58,7 @@ class AufgabeVerschieben extends ConsumerWidget {
           Localizations.localeOf(context).toString(),
         ).format(auf),
         von: ref.read(ichNameProvider),
+        empfaenger: aufgabe.nutzer.isEmpty ? null : aufgabe.nutzer,
       ),
     );
     if (!context.mounted) return;

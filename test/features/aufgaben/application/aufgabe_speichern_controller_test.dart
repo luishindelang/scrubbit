@@ -178,7 +178,11 @@ void main() {
       titel: 'Fegen',
       art: Art.einmalig,
     );
-    const entwurf = (art: NeuigkeitArt.jetztWichtig, text: 'Wichtig');
+    const entwurf = (
+      art: NeuigkeitArt.jetztWichtig,
+      text: 'Wichtig',
+      empfaenger: ['u1', 'u2'],
+    );
 
     ProviderContainer mitNeuigkeiten(
       FakeAufgabenRepository aufgaben,
@@ -207,6 +211,22 @@ void main() {
         ('a', NeuigkeitArt.jetztWichtig, 't1', 'Wichtig'),
       ]);
     });
+
+    test(
+      'Ändern reicht den Empfänger des Entwurfs unverändert weiter',
+      () async {
+        final news = FakeNeuigkeitenRepository();
+        final c = mitNeuigkeiten(FakeAufgabenRepository(), news);
+
+        await c
+            .read(aufgabeSpeichernProvider.notifier)
+            .speichern(bearbeitet, neuigkeiten: [entwurf]);
+
+        expect(news.empfaenger, [
+          ['u1', 'u2'],
+        ]);
+      },
+    );
 
     test('Neu anlegen legt keine an', () async {
       final news = FakeNeuigkeitenRepository();

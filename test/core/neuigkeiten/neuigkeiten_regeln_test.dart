@@ -65,6 +65,10 @@ void main() {
       expect(r.single.text, 'Victor hat nicht mitgemacht · Maria +2 Punkte');
     });
 
+    test('Empfänger ist je Nicht-Mitmacher nur dessen userId', () {
+      expect(e(und, 2).single.empfaenger, ['b']);
+    });
+
     test('ein Punkt im Singular', () {
       expect(e(und, 1).single.text, endsWith('+1 Punkt'));
     });
@@ -131,6 +135,53 @@ void main() {
     expect(e.art, NeuigkeitArt.geaendert);
     expect(e.text, 'Verschoben auf Do., 12. Dez. · von Maria');
   });
+
+  test('Verschieben ohne empfaenger = null (ganzer Haushalt)', () {
+    final e = neuigkeitVerschoben(l10n: l10n, datum: 'Do., 12. Dez.');
+    expect(e.empfaenger, isNull);
+  });
+
+  test('Verschieben mit empfaenger reicht ihn durch', () {
+    final e = neuigkeitVerschoben(
+      l10n: l10n,
+      datum: 'Do., 12. Dez.',
+      empfaenger: ['a', 'b'],
+    );
+    expect(e.empfaenger, ['a', 'b']);
+  });
+
+  group('Empfänger bei Änderung', () {
+    List<NeuigkeitEntwurf> alle(Aufgabe neu) =>
+        neuigkeitenFuerAenderung(alt: alt, neu: neu, l10n: l10n);
+
+    test('Wichtig, Änderung und Notiz gehen an die Nutzer der Aufgabe', () {
+      final r = alle(
+        _mit(
+          alt.copyWith(wichtig: true),
+          titel: 'Saugen',
+          notiz: 'n',
+          nutzer: ['a', 'b'],
+        ),
+      );
+      expect(r.length, 3);
+      expect(
+        [for (final x in r) x.empfaenger],
+        [
+          ['a', 'b'],
+          ['a', 'b'],
+          ['a', 'b'],
+        ],
+      );
+    });
+
+    test('leere Nutzerliste = null (Alle)', () {
+      final r = alle(
+        _mit(alt.copyWith(wichtig: true), titel: 'Saugen', notiz: 'n'),
+      );
+      expect(r.length, 3);
+      expect([for (final x in r) x.empfaenger], [null, null, null]);
+    });
+  });
 }
 
 Aufgabe _mit(
@@ -139,7 +190,9 @@ Aufgabe _mit(
   String? notiz,
   DateTime? beginnt,
   bool geloescht = false,
+  List<String> nutzer = const [],
 }) => Aufgabe(
+  nutzer: nutzer,
   id: a.id,
   householdId: a.householdId,
   emoji: a.emoji,

@@ -29,6 +29,9 @@ class FakeNeuigkeitenRepository implements NeuigkeitenRepository {
   final Object? error;
 
   final angelegt = <(String, NeuigkeitArt, String?, String)>[];
+
+  /// Parallel zu [angelegt]: der `empfaenger` je Aufruf (null = ganzer Haushalt).
+  final empfaenger = <List<String>?>[];
   final gelesenIds = <String>[];
   var alleGelesenAufrufe = 0;
 
@@ -41,9 +44,11 @@ class FakeNeuigkeitenRepository implements NeuigkeitenRepository {
     required NeuigkeitArt art,
     String? aufgabeId,
     required String text,
+    List<String>? empfaenger,
   }) async {
     if (error case final e?) throw e;
     angelegt.add((householdId, art, aufgabeId, text));
+    this.empfaenger.add(empfaenger);
   }
 
   @override

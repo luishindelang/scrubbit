@@ -138,6 +138,8 @@
   "householdOpenPortal": "Open portal",
   "householdReload": "Reload",
   "portalAccountTitle": "Manage account",
+  "pushVerteilerTitel": "Set up push",
+  "pushVerteilerText": "You need the ntfy app for notifications.",
   "portalOpenError": "Could not open the portal.",
   "modusSperren": "Start child mode",
   "modusEntsperren": "Unlock parent mode",

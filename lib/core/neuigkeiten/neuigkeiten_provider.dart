@@ -33,9 +33,15 @@ class NeuigkeitenNotifier extends AsyncNotifier<List<Neuigkeit>> {
     required NeuigkeitArt art,
     String? aufgabeId,
     required String text,
+    List<String>? empfaenger,
   }) => _write(
-    (repo, householdId) =>
-        repo.anlegen(householdId, art: art, aufgabeId: aufgabeId, text: text),
+    (repo, householdId) => repo.anlegen(
+      householdId,
+      art: art,
+      aufgabeId: aufgabeId,
+      text: text,
+      empfaenger: empfaenger,
+    ),
   );
 
   Future<void> gelesen(String id) => _write((repo, _) => repo.gelesen(id));
@@ -50,7 +56,12 @@ class NeuigkeitenNotifier extends AsyncNotifier<List<Neuigkeit>> {
   ) async {
     for (final e in entwuerfe) {
       try {
-        await anlegen(art: e.art, aufgabeId: aufgabeId, text: e.text);
+        await anlegen(
+          art: e.art,
+          aufgabeId: aufgabeId,
+          text: e.text,
+          empfaenger: e.empfaenger,
+        );
       } on Object {
         // Die Glocke ist nachrangig; die Aufgabe ist schon gespeichert.
       }

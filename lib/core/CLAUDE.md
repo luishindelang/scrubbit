@@ -9,7 +9,7 @@ Alles, was mehr als ein Feature braucht. Kein Feature-Wissen hier drin. Wenn etw
 - `gutscheine/` – `Gutschein`, `Einloesung`, Repository für `scrubbit.vouchers`/`redemptions` und `gutscheineProvider`, `einloesungenProvider` (`einloesen` prüft das Guthaben nur in der App; Löschen ist weich über `geloescht`); hier, weil Liste, Formular und Einlösen sie teilen.
 - `neuigkeiten/` – `Neuigkeit`, Repository für `scrubbit.news`, `neuigkeitenProvider` (`melden` legt best-effort an: Fehler kippen nie die Aktion davor), `ungeleseneProvider`, `neuigkeitenFuerAenderung`; `gelesen` gilt für den ganzen Haushalt.
 - `auth/current_user_provider.dart` – Login-Status (`currentUserProvider`); Anmelden/Abmelden bleibt in `features/auth`. `household/` – Board = Haushalt: alle Features lesen `currentHouseholdProvider`.
-- `kategorien/` – Aufgaben-Kategorien samt Dialog (`showKategorien`), hier, weil mehrere Seiten sie brauchen.
+- `kategorien/` – Aufgaben-Kategorien samt Dialog (`showKategorien`), hier, weil mehrere Seiten sie brauchen. `push/` – Push über ntfy/UnifiedPush, nur Android (`pushQuelleProvider` ist sonst null); `pushStarten` in `main` (UnifiedPush startet die App auch ohne Oberfläche), `pushProvider` meldet den Endpoint per RPC an, `abmelden` VOR `signOut`. Falle: `unifiedpush_linux` ist in `pubspec.yaml` durch `tool/stubs/` ersetzt (sonst baut `webcrypto` nativ und braucht NASM).
 - `modus/` – Eltern-/Kinder-Modus (`modusProvider`; PIN in `features/modus`). `portal/` – Portal-Seiten öffnen (`portalOpenerProvider`, `portalUri`).
 - `config/env.dart` – `--dart-define`-Werte. Neue Env-Variable: hier ein `String.fromEnvironment`, nirgends sonst.
 - `l10n/l10n.dart` – `context.l10n`. Nicht anfassen.

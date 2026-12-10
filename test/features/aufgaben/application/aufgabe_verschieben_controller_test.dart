@@ -124,7 +124,11 @@ void main() {
       ],
     );
     c.listen(aufgabeVerschiebenControllerProvider, (_, _) {});
-    const entwurf = (art: NeuigkeitArt.geaendert, text: 'Verschoben auf Fr');
+    const entwurf = (
+      art: NeuigkeitArt.geaendert,
+      text: 'Verschoben auf Fr',
+      empfaenger: ['u1'],
+    );
 
     await c
         .read(aufgabeVerschiebenControllerProvider.notifier)
@@ -132,6 +136,9 @@ void main() {
 
     expect(news.angelegt, [
       ('a', NeuigkeitArt.geaendert, 't1', 'Verschoben auf Fr'),
+    ]);
+    expect(news.empfaenger, [
+      ['u1'],
     ]);
   });
 }

@@ -1,12 +1,14 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 import '../../../app/router/routes.dart';
 import '../../../core/household/household_providers.dart';
 import '../../../core/l10n/l10n.dart';
 import '../../../core/network/network.dart';
 import '../../../core/portal/portal_provider.dart';
+import '../../../core/push/push_provider.dart';
 import '../../../core/theme/theme.dart';
 import '../../../core/widgets/content_width.dart';
 import '../../auth/application/auth_provider.dart';
@@ -99,10 +101,25 @@ class SettingsScreen extends ConsumerWidget {
                 onTap: () => _openPortal(context, ref, PortalPage.account),
               ),
               const SizedBox(height: AppSpacing.sm),
+              if (ref.watch(pushProvider.select((s) => s.verteilerFehlt)))
+                ListTile(
+                  leading: const Icon(Icons.notifications_off_outlined),
+                  title: Text(l10n.pushVerteilerTitel),
+                  subtitle: Text(l10n.pushVerteilerText),
+                  trailing: const Icon(Icons.open_in_new),
+                  onTap: () => launchUrl(
+                    Uri.parse('https://f-droid.org/packages/io.heckel.ntfy/'),
+                    mode: LaunchMode.externalApplication,
+                  ),
+                ),
               OutlinedButton.icon(
                 icon: const Icon(Icons.logout),
                 label: Text(l10n.logoutButton),
-                onPressed: () => ref.read(authRepositoryProvider).signOut(),
+                onPressed: () async {
+                  // Der Token muss weg, solange die Sitzung noch gilt.
+                  await ref.read(pushProvider.notifier).abmelden();
+                  await ref.read(authRepositoryProvider).signOut();
+                },
               ),
             ],
           ],
