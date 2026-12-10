@@ -16,7 +16,6 @@ const _maxPillen = 3;
 const _maxPunkte = 4;
 const _auswahlRand = 2.5;
 const _treffer = 1.0;
-const _grau = 0.5;
 // 4 Punkte à 6 mit Lücke 2 (V2HandyKalender) passen in eine Handy-Zelle in eine Reihe.
 const _punkt = 6.0;
 
@@ -63,7 +62,7 @@ class KalenderMonat extends ConsumerWidget {
       return gefiltert && eintraege.isEmpty
           ? Opacity(
               key: ValueKey('tag-grau-${_schluessel(tag)}'),
-              opacity: _grau,
+              opacity: kalenderGedimmt,
               child: zelle,
             )
           : zelle;

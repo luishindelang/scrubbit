@@ -13,6 +13,7 @@ import '../../../core/nutzer/members_provider.dart';
 import '../../../core/theme/theme.dart';
 import '../../../core/widgets/aufgaben_karte.dart';
 import '../application/kalender_provider.dart';
+import 'kalender_pille.dart';
 
 /// Die Aufgaben des gewählten Tages als Karten.
 class KalenderTagesliste extends ConsumerWidget {
@@ -117,6 +118,8 @@ class _Eintrag extends ConsumerWidget {
           ? null
           : () => aufgabeOeffnen!(context, a, termin),
     );
-    return eintrag.erledigt ? Opacity(opacity: 0.5, child: karte) : karte;
+    return eintrag.erledigt
+        ? Opacity(opacity: kalenderGedimmt, child: karte)
+        : karte;
   }
 }

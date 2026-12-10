@@ -5,6 +5,9 @@ import '../../../core/l10n/l10n.dart';
 import '../../../core/theme/theme.dart';
 import '../../../core/widgets/wichtig_zeichen.dart';
 
+/// Deckkraft für Erledigtes und Tage ohne Treffer im Aufgabenfilter.
+const kalenderGedimmt = 0.5;
+
 /// Eine Aufgabe als Pille im Tag; [farbe] ist die Nutzerfarbe bei genau einer Person.
 class KalenderPille extends StatelessWidget {
   const KalenderPille({super.key, required this.eintrag, this.farbe});
@@ -58,7 +61,11 @@ class KalenderPille extends StatelessWidget {
                     ? Row(
                         spacing: AppSpacing.xs,
                         children: [
-                          Icon(Icons.check_rounded, size: 12, color: schrift),
+                          Icon(
+                            Icons.check_rounded,
+                            size: AppSpacing.md,
+                            color: schrift,
+                          ),
                           Flexible(child: text),
                         ],
                       )
@@ -83,7 +90,7 @@ class KalenderPille extends StatelessWidget {
     );
     return eintrag.erledigt
         ? Opacity(
-            opacity: 0.5,
+            opacity: kalenderGedimmt,
             child: Semantics(
               label: context.l10n.kalenderErledigt,
               child: pille,
