@@ -108,7 +108,9 @@ void main() {
     expect(find.byIcon(Icons.edit_outlined), findsNWidgets(2));
     await tester.tap(find.byTooltip('Neuer Gutschein'));
     await tester.pumpAndSettle();
-    expect(find.byType(BottomSheet), findsOneWidget);
+    // Tablet: Leiste rechts wie bei den Aufgaben, kein Sheet.
+    expect(find.byType(Dialog), findsOneWidget);
+    expect(find.byType(BottomSheet), findsNothing);
   });
 
   testWidgets('Kinder-Modus blendet „+“ und Stift aus', (tester) async {

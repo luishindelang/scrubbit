@@ -17,7 +17,7 @@ import '../../../core/network/network.dart';
 import '../../../core/nutzer/member.dart';
 import '../../../core/nutzer/members_provider.dart';
 import '../../../core/theme/theme.dart';
-import '../../../core/widgets/app_sheet.dart';
+import '../../../core/widgets/app_flaeche.dart';
 import '../../../core/widgets/bild_knopf.dart';
 import '../../../core/widgets/scrubbit_kalender.dart';
 import '../../../core/widgets/segment_schalter.dart';
@@ -35,7 +35,7 @@ Future<void> showAufgabeFormular(
   BuildContext context, {
   bool wiederholt = false,
   DateTime? datum,
-}) => zeigeAufgabeFlaeche(
+}) => zeigeFlaeche(
   context,
   AufgabeFormular(wiederholt: wiederholt, datum: datum),
 );
@@ -45,7 +45,7 @@ Future<void> showAufgabeBearbeiten(BuildContext context, Aufgabe aufgabe) {
   if (ProviderScope.containerOf(context).read(modusProvider) == Modus.kind) {
     return Future.value();
   }
-  return zeigeAufgabeFlaeche(context, AufgabeFormular(aufgabe: aufgabe));
+  return zeigeFlaeche(context, AufgabeFormular(aufgabe: aufgabe));
 }
 
 /// Holt eine (gelöschte) Aufgabe als neue zurück; die alte bleibt gelöscht.
@@ -64,24 +64,7 @@ Future<void> showAufgabeZurueckholen(
     return;
   }
   if (a == null || !context.mounted) return;
-  await zeigeAufgabeFlaeche(context, AufgabeFormular(vorlage: a));
-}
-
-/// Gemeinsame Fläche für Formular und Aufgaben-Ansicht.
-Future<T?> zeigeAufgabeFlaeche<T>(BuildContext context, Widget formular) {
-  if (MediaQuery.sizeOf(context).width < AppSpacing.contentMaxWidth) {
-    return showAppSheet<T>(context, builder: (_) => formular);
-  }
-  return showDialog<T>(
-    context: context,
-    builder: (_) => Dialog(
-      alignment: Alignment.centerRight,
-      child: SizedBox(
-        width: 520,
-        child: SingleChildScrollView(child: formular),
-      ),
-    ),
-  );
+  await zeigeFlaeche(context, AufgabeFormular(vorlage: a));
 }
 
 enum _Editor { wann, uhrzeit, wiederholen, kategorie, notiz }

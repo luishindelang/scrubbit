@@ -20,6 +20,22 @@
   "@kalenderAnzahl": {
     "placeholders": {"n": {"type": "int"}}
   },
+  "gutscheinFormularEmoji": "Emoji",
+  "gutscheinFormularNameHinweis": "What is the voucher for?",
+  "gutscheinFormularBearbeiten": "Edit voucher",
+  "gutscheinFormularPreisTitel": "Change price",
+  "gutscheinFormularFarbeTitel": "Color",
+  "gutscheinFormularWeniger": "Less",
+  "gutscheinFormularMehr": "More",
+  "gutscheinFormularSpeichern": "Save",
+  "gutscheinFormularLoeschen": "Delete",
+  "gutscheinFormularLoeschenTitel": "Delete “{name}”?",
+  "@gutscheinFormularLoeschenTitel": {
+    "placeholders": {
+      "name": { "type": "String" }
+    }
+  },
+  "gutscheinFormularLoeschenText": "The voucher disappears for everyone. The redemption history stays.",
   "gutscheineTitle": "Vouchers",
   "gutscheinEinloesenTitel": "Redeem voucher?",
   "gutscheinEinloesenAbbrechen": "Cancel",

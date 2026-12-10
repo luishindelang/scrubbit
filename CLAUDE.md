@@ -96,7 +96,7 @@ Feature-first. `lib/features/<name>/{presentation,application,data,domain}/`, nu
 - `lib/features/start/` – Start: Spalten Heute/Woche/Monat (`startSpalten`), Nutzer-Filter, Wischen = neu laden, Tipp auf Karte öffnet `aufgabeOeffnen` (vom Router hereingereicht).
 - `lib/features/uebersicht/` – Wiederkehrend-Liste (Suche, Kategorie-Filter); `PunkteGrafik`, `VerlaufListe` (Eltern holen Gelöschtes zurück); Eltern-Statistik `StatistikScreen` (rechnet `statistikBerechnen` aus Rohdaten, lädt alles ohne Limit); `aufgabeOeffnen`, `neueWiederkehrend`, `zurueckholen` kommen vom Router.
 - `lib/features/kalender/` – Kalender: Monatsraster mit Pillen (Handy: Farbpunkte) und Tagesliste, Filter Person/Tägliche; `?aufgabe=<id>` zeigt nur diese Aufgabe (Erledigtes markiert, Chip hebt auf); Jahresansicht mit Monatskacheln und Punkten. `aufgabeOeffnen`, `neueAufgabeAmTag` kommen vom Router.
-- `lib/features/gutscheine/` – Gutscheine: Personenwahl, Tickets (`GutscheinTicket`), Verlauf je Person; `showGutscheinFormular` und `showGutscheinEinloesen` öffnen die Fenster, Daten in `lib/core/gutscheine/`.
+- `lib/features/gutscheine/` – Gutscheine: Personenwahl, Tickets (`GutscheinTicket`), Verlauf je Person; `GutscheinFormularKarte` (Karte = Formular), 12 Farben `gutscheinFarben` (Daten, keine Tokens); `showGutscheinFormular` und `showGutscheinEinloesen` öffnen die Fenster, Daten in `lib/core/gutscheine/`.
 - `test/` – spiegelt `lib/`. Einstieg `buildTestApp()` aus `test/test_app.dart`.
 
 ## Regeln

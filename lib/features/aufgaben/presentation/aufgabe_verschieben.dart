@@ -11,7 +11,7 @@ import '../../../core/network/network.dart';
 import '../../../core/theme/theme.dart';
 import '../../../core/widgets/scrubbit_kalender.dart';
 import '../application/aufgabe_verschieben_controller.dart';
-import 'aufgabe_formular.dart';
+import '../../../core/widgets/app_flaeche.dart';
 
 /// Öffnet die Tagesauswahl zum Verschieben; true, wenn verschoben wurde.
 /// Im Kinder-Modus öffnet sich nichts.
@@ -23,7 +23,7 @@ Future<bool> showVerschieben(
   if (ProviderScope.containerOf(context).read(modusProvider) == Modus.kind) {
     return false;
   }
-  return await zeigeAufgabeFlaeche<bool>(
+  return await zeigeFlaeche<bool>(
         context,
         AufgabeVerschieben(aufgabe: aufgabe, termin: termin),
       ) ??
