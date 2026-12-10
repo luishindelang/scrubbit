@@ -60,7 +60,11 @@ List<NeuigkeitEntwurf> neuigkeitenNichtMitgemacht({
 }) {
   final erledigt = wer.map((m) => m.name).join(', ');
   return [
-    for (final id in nichtMitgemacht(aufgabe, [for (final m in wer) m.userId]))
+    for (final id in nichtMitgemacht(
+      aufgabe,
+      [for (final m in wer) m.userId],
+      [for (final m in members) m.userId],
+    ))
       for (final m in members)
         if (m.userId == id)
           (

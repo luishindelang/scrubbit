@@ -50,6 +50,21 @@ void main() {
       expect(r.single.text, 'Victor hat nicht mitgemacht · Maria +2 Punkte');
     });
 
+    test('für alle (nutzer leer): alle anderen Mitglieder', () {
+      final r = e(
+        Aufgabe(
+          id: 't1',
+          householdId: 'a',
+          emoji: '🧹',
+          titel: 'Fegen',
+          art: Art.einmalig,
+          werModus: WerModus.alle,
+        ),
+        2,
+      );
+      expect(r.single.text, 'Victor hat nicht mitgemacht · Maria +2 Punkte');
+    });
+
     test('ein Punkt im Singular', () {
       expect(e(und, 1).single.text, endsWith('+1 Punkt'));
     });
