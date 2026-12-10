@@ -47,7 +47,7 @@ class _KategorienDialog extends ConsumerWidget {
         return true;
       } on AppException catch (e) {
         (route.isActive ? messenger : appMessenger).showSnackBar(
-          SnackBar(content: Text(e.message)),
+          SnackBar(content: Text(e.text(l10n))),
         );
         return false;
       }
@@ -90,7 +90,7 @@ class _KategorienDialog extends ConsumerWidget {
                     error: (error, _) => [
                       Text(
                         error is AppException
-                            ? error.message
+                            ? error.text(l10n)
                             : l10n.kategorienLoadError,
                         textAlign: TextAlign.center,
                       ),

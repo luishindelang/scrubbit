@@ -248,7 +248,10 @@ void main() {
 
     await bisCodeDialog(tester);
 
-    expect(find.text('Mail kaputt'), findsOneWidget);
+    expect(
+      find.text('Der Server hat ein Problem. Bitte später erneut versuchen.'),
+      findsOneWidget,
+    );
     expect(ersterDialog, findsOneWidget);
     expect(codeDialog, findsNothing);
   });
@@ -306,7 +309,10 @@ void main() {
 
     await gibPin(tester, '5678');
 
-    expect(find.text('Server kaputt'), findsOneWidget);
+    expect(
+      find.text('Der Server hat ein Problem. Bitte später erneut versuchen.'),
+      findsOneWidget,
+    );
     expect(find.text('Neue PIN'), findsOneWidget);
     expect(erfolg, findsNothing);
   });

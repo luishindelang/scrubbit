@@ -349,7 +349,12 @@ void main() {
     await tippe(tester, weiter);
     await tippe(tester, speichern);
 
-    expect(find.text('Kaputt'), findsOneWidget);
+    expect(
+      find.text(
+        'Keine Verbindung zum Server. Bitte Internet prüfen und erneut versuchen.',
+      ),
+      findsOneWidget,
+    );
     expect(find.byType(AufgabeFormular), findsOneWidget);
 
     await tippe(tester, find.widgetWithText(TextButton, 'Zurück'));

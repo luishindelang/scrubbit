@@ -157,6 +157,12 @@ void main() {
 
     await anlegen(tester, 'Garten');
 
-    expect(find.widgetWithText(SnackBar, 'Kaputt'), findsWidgets);
+    expect(
+      find.widgetWithText(
+        SnackBar,
+        'Keine Verbindung zum Server. Bitte Internet prüfen und erneut versuchen.',
+      ),
+      findsWidgets,
+    );
   });
 }

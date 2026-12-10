@@ -36,7 +36,7 @@ class _SchlossKnopfState extends ConsumerState<SchlossKnopf> {
       if (!mounted) return;
       ScaffoldMessenger.of(
         context,
-      ).showSnackBar(SnackBar(content: Text(e.message)));
+      ).showSnackBar(SnackBar(content: Text(e.text(context.l10n))));
     } finally {
       if (mounted) setState(() => _laeuft = false);
     }
