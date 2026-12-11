@@ -50,6 +50,8 @@
   "gutscheinFehlen": "{n} short",
   "@gutscheinFehlen": { "placeholders": { "n": { "type": "int" } } },
   "gutscheinZuWenig": "Not enough points",
+  "gutscheinKeinMitglied": "You are not a member of this household.",
+  "gutscheinGeloescht": "This voucher no longer exists.",
   "nutzerTitle": "User settings",
   "nutzerAdd": "Add user",
   "nutzerRemove": "Remove user",

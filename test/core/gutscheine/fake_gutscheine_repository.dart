@@ -29,7 +29,7 @@ class FakeGutscheineRepository implements GutscheineRepository {
   final angelegt = <(String, String, String, int, String)>[];
   final geaendert = <Gutschein>[];
   final geloescht = <String>[];
-  final eingeloest = <(String, String, String)>[];
+  final eingeloest = <(String, String)>[];
 
   @override
   Future<List<Gutschein>> alle(String householdId) async => [...gutscheine];
@@ -72,12 +72,8 @@ class FakeGutscheineRepository implements GutscheineRepository {
   ];
 
   @override
-  Future<void> einloesen(
-    String householdId,
-    Gutschein gutschein,
-    String userId,
-  ) async {
-    eingeloest.add((householdId, gutschein.id, userId));
+  Future<void> einloesen(Gutschein gutschein, String userId) async {
+    eingeloest.add((gutschein.id, userId));
     einloesungenListe.insert(
       0,
       Einloesung(

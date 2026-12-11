@@ -1,5 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:scrubbit/core/gutscheine/gutschein.dart';
 import 'package:scrubbit/core/gutscheine/gutscheine_provider.dart';
 import 'package:scrubbit/core/gutscheine/gutscheine_repository.dart';
 import 'package:scrubbit/core/household/household_providers.dart';
@@ -84,39 +85,42 @@ void main() {
       await c.read(punktestandProvider.future);
       await c.read(buchungenProvider.future);
 
-      expect(repo.eingeloest, [('a', 'g1', 'u1')]);
+      expect(repo.eingeloest, [('g1', 'u1')]);
       expect(c.read(einloesungenProvider).requireValue.single.titel, 'Kaffee');
-      // Prüfung (1) plus Neuladen von Stand und Buchungen (2).
-      expect(punkte.abgefragt.length - vorher, 3);
+      // Nur Neuladen von Stand und Buchungen; die Prüfung macht die DB.
+      expect(punkte.abgefragt.length - vorher, 2);
     },
   );
 
-  test('einloesen mit zu wenig Punkten wirft und schreibt nichts', () async {
-    final repo = FakeGutscheineRepository();
-    final c = await load(
-      repo,
-      punkte: FakePunkteRepository(punkte: {'u1': 14}),
-    );
-    await expectLater(
-      c.read(einloesungenProvider.notifier).einloesen(kaffee, alex),
-      throwsA(
-        isA<ValidationException>().having(
-          (e) => e.message,
-          'message',
-          'zu_wenig_punkte',
+  test(
+    'einloesen prüft das Guthaben nicht selbst, Fehler der DB kommen durch',
+    () async {
+      final repo = _Abgelehnt();
+      final c = await load(
+        repo,
+        punkte: FakePunkteRepository(punkte: {'u1': 0}),
+      );
+      await expectLater(
+        c.read(einloesungenProvider.notifier).einloesen(kaffee, alex),
+        throwsA(
+          isA<ValidationException>().having(
+            (e) => e.message,
+            'message',
+            'zu_wenig_punkte',
+          ),
         ),
-      ),
-    );
-    expect(repo.eingeloest, isEmpty);
-  });
+      );
+      expect(repo.versuche, 1);
+    },
+  );
+}
 
-  test('Person ohne Punkte-Zeile zählt als 0', () async {
-    final repo = FakeGutscheineRepository();
-    final c = await load(repo);
-    await expectLater(
-      c.read(einloesungenProvider.notifier).einloesen(kaffee, bea),
-      throwsA(isA<ValidationException>()),
-    );
-    expect(repo.eingeloest, isEmpty);
-  });
+class _Abgelehnt extends FakeGutscheineRepository {
+  int versuche = 0;
+
+  @override
+  Future<void> einloesen(Gutschein gutschein, String userId) async {
+    versuche++;
+    throw const ValidationException('zu_wenig_punkte');
+  }
 }

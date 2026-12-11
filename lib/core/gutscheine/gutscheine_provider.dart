@@ -3,10 +3,8 @@ import 'dart:async';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../household/household_providers.dart';
-import '../network/network.dart';
 import '../nutzer/member.dart';
 import '../punkte/punkte_provider.dart';
-import '../punkte/punkte_repository.dart';
 import 'gutschein.dart';
 import 'gutscheine_repository.dart';
 
@@ -87,17 +85,12 @@ class EinloesungenNotifier extends AsyncNotifier<List<Einloesung>> {
     return ref.watch(gutscheineRepositoryProvider).einloesungen(id);
   }
 
-  /// Wirft `ValidationException('zu_wenig_punkte')`, wenn [person] zu wenig hat.
+  /// Die DB prüft Mitgliedschaft, Guthaben und Löschstand; ihre Fehler
+  /// kommen als `ValidationException` mit Schlüssel (siehe Repository).
   Future<void> einloesen(Gutschein gutschein, Member person) async {
-    final householdId = ref.read(currentHouseholdProvider).requireValue!.id;
-    // shortcut: nur die App prüft das Guthaben (die DB nicht); bei Bedarf RPC per supabase-Auftrag.
-    final stand = await ref.read(punkteRepositoryProvider).stand(householdId);
-    if ((stand[person.userId] ?? 0) < gutschein.kosten) {
-      throw const ValidationException('zu_wenig_punkte');
-    }
     await ref
         .read(gutscheineRepositoryProvider)
-        .einloesen(householdId, gutschein, person.userId);
+        .einloesen(gutschein, person.userId);
     if (!ref.mounted) return;
     ref
       ..invalidate(punktestandProvider)
