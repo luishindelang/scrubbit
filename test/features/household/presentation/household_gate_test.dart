@@ -2,11 +2,23 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:scrubbit/core/network/network.dart';
 import 'package:scrubbit/features/auth/application/auth_provider.dart';
+import 'package:scrubbit/core/household/household_model.dart';
 import 'package:scrubbit/core/household/household_repository.dart';
 import 'package:scrubbit/core/portal/portal_provider.dart';
 
 import '../../../test_app.dart';
 import '../../../core/household/fake_household_repository.dart';
+
+class _DauerFehler extends FakeHouseholdRepository {
+  _DauerFehler() : super([]);
+  int calls = 0;
+
+  @override
+  Future<List<Household>> list() async {
+    calls++;
+    throw const NetworkException();
+  }
+}
 
 void main() {
   final startPage = find.widgetWithText(AppBar, 'Start');
@@ -87,5 +99,15 @@ void main() {
     await pumpGate(tester, FakeHouseholdRepository([]), hasSupabase: false);
 
     expect(startPage, findsOneWidget);
+  });
+
+  testWidgets('Server weg: Ladefehler löst keine Anfrageschleife aus', (
+    tester,
+  ) async {
+    final repository = _DauerFehler();
+    await pumpGate(tester, repository);
+    await tester.pump(const Duration(seconds: 30));
+
+    expect(repository.calls, 1);
   });
 }
