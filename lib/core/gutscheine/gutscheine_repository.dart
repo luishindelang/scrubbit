@@ -64,18 +64,31 @@ class GutscheineRepository {
     return rows.map(Einloesung.fromJson).toList();
   });
 
-  Future<void> einloesen(
-    String householdId,
-    Gutschein gutschein,
-    String userId,
-  ) => guard(() async {
-    await _table('redemptions').insert({
-      'household_id': householdId,
-      'user_id': userId,
-      'gutschein_id': gutschein.id,
-      'kosten': gutschein.kosten,
-    });
-  });
+  // Die RPC prüft Mitgliedschaft und Guthaben und setzt den aktuellen Preis.
+  Future<void> einloesen(Gutschein gutschein, String userId) async {
+    try {
+      await _client
+          .schema('scrubbit')
+          .rpc(
+            'gutschein_einloesen',
+            params: {'p_gutschein_id': gutschein.id, 'p_user_id': userId},
+          );
+    } catch (e) {
+      throw uebersetze(e);
+    }
+  }
+
+  /// Nur die drei Meldungen der RPC werden zu Schlüsseln für die UI; ein
+  /// anderer 42501 (z. B. RLS) bleibt eine PermissionException.
+  static AppException uebersetze(Object error) => switch (error) {
+    PostgrestException(code: '42501', message: 'kein_mitglied') ||
+    PostgrestException(code: 'P0001', message: 'zu_wenig_punkte') ||
+    PostgrestException(
+      code: '22023',
+      message: 'gutschein_geloescht',
+    ) => ValidationException(error.message),
+    _ => mapException(error),
+  };
 }
 
 final gutscheineRepositoryProvider = Provider<GutscheineRepository>((ref) {

@@ -115,5 +115,18 @@ void main() {
     test('ValidationException zeigt ihre eigene Meldung', () {
       expect(const ValidationException('eigen').text(de), 'eigen');
     });
+
+    test('Einlöse-Schlüssel werden in de und en übersetzt (#115)', () {
+      for (final k in [
+        'zu_wenig_punkte',
+        'kein_mitglied',
+        'gutschein_geloescht',
+      ]) {
+        final e = ValidationException(k);
+        expect(e.text(de), isNot(k));
+        expect(e.text(en), isNot(k));
+        expect(e.text(en), isNot(e.text(de)));
+      }
+    });
   });
 }

@@ -44,11 +44,7 @@ class _EinloesenState extends ConsumerState<_Einloesen> {
           .einloesen(widget.gutschein, widget.person);
       navigator.pop();
     } on AppException catch (e) {
-      // Sonst zeigte der Dialog den technischen Schlüssel.
-      final text = e.message == 'zu_wenig_punkte'
-          ? l10n.gutscheinZuWenig
-          : e.text(l10n);
-      messenger.showSnackBar(SnackBar(content: Text(text)));
+      messenger.showSnackBar(SnackBar(content: Text(e.text(l10n))));
       if (mounted) setState(() => _laeuft = false);
     }
   }

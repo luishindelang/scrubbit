@@ -16,14 +16,18 @@ import '../../../test_app.dart';
 
 class _Kaputt extends FakeGutscheineRepository {
   @override
-  Future<void> einloesen(String h, Gutschein g, String u) =>
+  Future<void> einloesen(Gutschein g, String u) =>
       throw const ValidationException('Server weg');
 }
 
-class _ZuWenig extends FakeGutscheineRepository {
+class _Wirft extends FakeGutscheineRepository {
+  _Wirft(this.meldung);
+
+  final String meldung;
+
   @override
-  Future<void> einloesen(String h, Gutschein g, String u) =>
-      throw const ValidationException('zu_wenig_punkte');
+  Future<void> einloesen(Gutschein g, String u) =>
+      throw ValidationException(meldung);
 }
 
 void main() {
@@ -63,7 +67,7 @@ void main() {
     await oeffne(tester, repo);
     await tester.tap(find.text('Einlösen'));
     await tester.pumpAndSettle();
-    expect(repo.eingeloest, [('a', 'g1', 'u1')]);
+    expect(repo.eingeloest, [('g1', 'u1')]);
     expect(find.text('Gutschein einlösen?'), findsNothing);
   });
 
@@ -84,12 +88,19 @@ void main() {
     expect(find.text('Gutschein einlösen?'), findsOneWidget);
   });
 
-  testWidgets('Schlüssel zu_wenig_punkte wird übersetzt', (tester) async {
-    await oeffne(tester, _ZuWenig());
-    await tester.tap(find.text('Einlösen'));
-    await tester.pumpAndSettle();
-    expect(find.text('Nicht genug Punkte'), findsOneWidget);
-  });
+  for (final (schluessel, text) in [
+    ('zu_wenig_punkte', 'Nicht genug Punkte'),
+    ('kein_mitglied', 'Du bist kein Mitglied dieses Haushalts.'),
+    ('gutschein_geloescht', 'Diesen Gutschein gibt es nicht mehr.'),
+  ]) {
+    testWidgets('Schlüssel $schluessel wird übersetzt', (tester) async {
+      await oeffne(tester, _Wirft(schluessel));
+      await tester.tap(find.text('Einlösen'));
+      await tester.pumpAndSettle();
+      expect(find.text(text), findsOneWidget);
+      expect(find.text(schluessel), findsNothing);
+    });
+  }
 
   testWidgets('zu wenig eigene Punkte: Einlösen gesperrt', (tester) async {
     final repo = FakeGutscheineRepository();

@@ -75,6 +75,11 @@ extension AppExceptionText on AppException {
     ServerException() => l10n.fehlerServer,
     RateLimitException() => l10n.fehlerZuVieleAnfragen,
     UnknownException() => l10n.fehlerUnbekannt,
+    ValidationException(message: 'zu_wenig_punkte') => l10n.gutscheinZuWenig,
+    ValidationException(message: 'kein_mitglied') =>
+      l10n.fehlerGutscheinKeinMitglied,
+    ValidationException(message: 'gutschein_geloescht') =>
+      l10n.fehlerGutscheinGeloescht,
     ValidationException(:final message) => message,
   };
 }
